@@ -1,0 +1,6 @@
+{
+  "name": "Stickman Arena — Gravitron & Boss Fight",
+  "description": "Stickman Arena 2D fighting game with Gravitron, Surgeon, Boss Fight raids, online multiplayer rooms, and GitHub repository setup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
