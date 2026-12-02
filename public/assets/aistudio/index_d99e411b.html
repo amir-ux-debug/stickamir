@@ -1561,7 +1561,7 @@
     <div class="combat-hud">
       <div class="hud-player p1">
         <div class="hud-header">
-          <img id="hud-p1-img" class="hud-avatar" src="image_352bff.png" alt="P1" />
+          <img id="hud-p1-img" class="hud-avatar" src="image_352bff.png" alt="P1" onerror="this.style.display='none';" />
           <div>
             <div style="font-family:'Orbitron',sans-serif; font-weight:800; font-size:0.9rem;" id="hud-p1-name">BLAZE</div>
             <div style="font-size:0.74rem; color:#94a3b8;" id="hud-p1-sub">Lv.0 • YOU</div>
@@ -1586,7 +1586,7 @@
 
       <div class="hud-player p2">
         <div class="hud-header">
-          <img id="hud-p2-img" class="hud-avatar" src="image_352c07.jpg" alt="P2" />
+          <img id="hud-p2-img" class="hud-avatar" src="image_352c07.jpg" alt="P2" onerror="this.style.display='none';" />
           <div>
             <div style="font-family:'Orbitron',sans-serif; font-weight:800; font-size:0.9rem;" id="hud-p2-name">HYDRO</div>
             <div style="font-size:0.74rem; color:#94a3b8;" id="hud-p2-sub">BOT</div>
@@ -1719,6 +1719,7 @@
         <button class="btn-sm" id="btn-auth-login" style="flex:1; padding:10px; font-size:0.98rem;" onclick="handleLoginSubmit()">Login</button>
         <button class="btn-sm" id="btn-auth-register" style="flex:1; padding:10px; font-size:0.98rem; background:linear-gradient(135deg,#16a34a,#15803d);" onclick="handleRegisterSubmit()">Register</button>
       </div>
+      <button class="btn-sm" id="btn-auth-guest" style="width:100%; padding:9px; font-size:0.9rem; background:#334155;" onclick="continueAsGuest()">Play as Guest</button>
     </div>
   </div>
 
@@ -1802,7 +1803,15 @@ const I18N = {
     authFillFields: "Enter login and password (min 3 chars).",
     authInvalidCreds: "Invalid login or password.",
     authExists: "This login already exists.",
-    authWelcome: "Welcome, {name}!"
+    authWelcome: "Welcome, {name}!",
+    mysteryBag: "🎒 MYSTERY BAG",
+    availBags: "Available Bags",
+    openBag: "OPEN BAG",
+    noBags: "No bags available!",
+    close: "CLOSE",
+    victory: "VICTORY!",
+    defeat: "DEFEAT",
+    continueBtn: "CONTINUE"
   },
   ru: {
     wins: "Победы", bags: "Сумки", step1: "Выберите режим", step2: "Выберите зону", step3: "Боец и улучшения",
@@ -2387,6 +2396,7 @@ function handleLoginSubmit() {
   persistSave();
   closeAuthModal();
   renderMenu();
+  if (!matchActive) showHomeMenu();
   showToast(t("authWelcome").replace("{name}", saveData.playerName));
 }
 
@@ -2424,7 +2434,14 @@ function handleRegisterSubmit() {
   persistSave();
   closeAuthModal();
   renderMenu();
+  if (!matchActive) showHomeMenu();
   showToast(t("authWelcome").replace("{name}", saveData.playerName));
+}
+
+function continueAsGuest() {
+  closeAuthModal();
+  renderMenu();
+  if (!matchActive) showHomeMenu();
 }
 
 function logoutAccount() {
@@ -3800,12 +3817,16 @@ function launchCombatEngine(isOnline, modeOverride = null) {
 }
 
 function setupCombatHud(p1, p2) {
-  document.getElementById("hud-p1-img").src = p1.cfg.img;
+  const p1Img = document.getElementById("hud-p1-img");
+  p1Img.style.display = "block";
+  p1Img.src = p1.cfg.img;
   document.getElementById("hud-p1-name").textContent = `${saveData.playerName || t("you")} (${t(p1.cfg.nameKey)})`;
   document.getElementById("hud-p1-name").style.color = p1.cfg.color;
   document.getElementById("hud-p1-sub").textContent = `Lv.${p1.upgradeLv} • ${t("you")}`;
 
-  document.getElementById("hud-p2-img").src = p2.cfg.img;
+  const p2Img = document.getElementById("hud-p2-img");
+  p2Img.style.display = "block";
+  p2Img.src = p2.cfg.img;
   document.getElementById("hud-p2-name").textContent = p2.isBoss ? p2.cfg.nameKey : t(p2.cfg.nameKey);
   document.getElementById("hud-p2-name").style.color = p2.cfg.color;
   document.getElementById("hud-p2-sub").textContent = p2.isBoss
