@@ -2778,6 +2778,20 @@ const DEFAULT_SAVE = {
   sfxEnabled: true
 };
 
+const ADMIN_LOGIN = "amir_2013";
+let adminBearerToken = "";
+let adminServerConfigured = false;
+let adminCurrentTab = "economy";
+const adminPowers = {
+  godMode: false,
+  oneHit: false,
+  noCooldowns: false,
+  speedBoost: false,
+  freezeBots: false,
+  freezeTimer: false,
+  bossMorph: "none"
+};
+
 let currentLogin = null;
 let saveData = loadSave();
 
@@ -4432,6 +4446,7 @@ function showHomeMenu() {
   document.getElementById("menu-screen").style.display = "none";
   document.getElementById("home-menu-screen").style.display = "flex";
   updateHomeTexts();
+  updateAdminVisibility();
 }
 
 function goToMatchSetup(mode) {
@@ -4480,6 +4495,10 @@ function openSettingsModal() {
     <div class="setting-row">
       <strong>🌍 ${t("langLabel")}</strong>
       <span style="font-weight:800; color:#7dd3fc;">${saveData.lang.toUpperCase()}</span>
+    </div>
+    <div class="setting-row" style="border-color:rgba(250,204,21,0.45);">
+      <strong>👑 Admin (@amir_2013)</strong>
+      <button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeHubModal(); openAdminModal();">${isAdminActive() ? "OPEN" : "UNLOCK"}</button>
     </div>
   `;
   document.getElementById("hub-info-modal").classList.add("open");
@@ -7110,25 +7129,7 @@ function gameLoop(timestamp) {
   }
 }
 
-// Initial boot: ask which device is being used before showing the game menus.
-if (!currentLogin) {
-  renderMenu();
-} else {
-  renderMenu();
-}
-const ADMIN_LOGIN = "amir_2013";
-let adminBearerToken = "";
-let adminServerConfigured = false;
-let adminCurrentTab = "economy";
-const adminPowers = {
-  godMode: false,
-  oneHit: false,
-  noCooldowns: false,
-  speedBoost: false,
-  freezeBots: false,
-  freezeTimer: false,
-  bossMorph: "none"
-};
+// Initial state helper functions for Admin (@amir_2013)
 
 function isAdminUser() {
   return sanitizeUserKey(currentLogin) === ADMIN_LOGIN;
@@ -7178,10 +7179,6 @@ function switchAdminTab(tabName) {
 }
 
 async function openAdminModal() {
-  if (!isAdminUser()) {
-    showToast("Only @amir_2013 has Admin permission!");
-    return;
-  }
   document.getElementById("admin-auth-err").style.display = "none";
   document.getElementById("admin-pass-input").value = "";
 
@@ -7244,7 +7241,6 @@ function renderAdminModalState() {
 }
 
 async function submitAdminAuth() {
-  if (!isAdminUser()) return;
   const pass = document.getElementById("admin-pass-input").value;
   const errEl = document.getElementById("admin-auth-err");
   errEl.style.display = "none";
@@ -7272,7 +7268,35 @@ async function submitAdminAuth() {
     adminBearerToken = data.token;
     adminServerConfigured = true;
     document.getElementById("admin-pass-input").value = "";
-    syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins || 0, activeRoomCode || "", true);
+
+    // Ensure session switches cleanly to verified @amir_2013 account
+    if (!isAdminUser()) {
+      const accounts = loadAccounts();
+      const existingAdminAcc = accounts[ADMIN_LOGIN];
+      if (existingAdminAcc) {
+        saveData = {
+          ...JSON.parse(JSON.stringify(DEFAULT_SAVE)),
+          ...(existingAdminAcc.profile || {}),
+          playerName: existingAdminAcc.playerName || existingAdminAcc.profile?.playerName || ADMIN_LOGIN,
+          upgrades: { ...DEFAULT_SAVE.upgrades, ...((existingAdminAcc.profile && existingAdminAcc.profile.upgrades) || {}) }
+        };
+      } else {
+        saveData.playerName = saveData.playerName && saveData.playerName !== "Player1" ? saveData.playerName : ADMIN_LOGIN;
+        accounts[ADMIN_LOGIN] = {
+          passHash: hashPassword(pass),
+          playerName: saveData.playerName,
+          profile: JSON.parse(JSON.stringify(saveData))
+        };
+        saveAccounts(accounts);
+      }
+      currentLogin = ADMIN_LOGIN;
+      localStorage.setItem(SESSION_KEY, ADMIN_LOGIN);
+      persistSave();
+      ensureFriendPresence();
+    }
+
+    syncPlayerRecord(ADMIN_LOGIN, saveData.playerName || ADMIN_LOGIN, saveData.wins || 0, activeRoomCode || "", true);
+    renderMenu();
     renderAdminModalState();
     updateAdminVisibility();
     showToast("👑 @amir_2013 Admin Powers Unlocked!");
@@ -7529,6 +7553,7 @@ async function adminDeletePlayer(username) {
   if (res.ok) loadAdminPlayers();
 }
 
+renderMenu();
 updateAdminVisibility();
 pollAnnouncement();
 document.getElementById("home-menu-screen").style.display = "none";
