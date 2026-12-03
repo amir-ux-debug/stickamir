@@ -177,6 +177,18 @@
       border-color: var(--accent-blue);
     }
 
+    button.icon-btn.audio-on {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(20, 83, 45, 0.45);
+      color: #86efac;
+    }
+
+    button.icon-btn.audio-off {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(127, 29, 29, 0.35);
+      color: #fca5a5;
+    }
+
     #menu-screen {
       flex: 1;
       overflow-y: auto;
@@ -808,6 +820,29 @@
       cursor: pointer;
     }
 
+    .hud-center-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-sound-btn {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      color: #86efac;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hud-sound-btn.audio-off {
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+
     .ability-bar {
       position: absolute;
       bottom: 14px;
@@ -1430,8 +1465,8 @@
         <option value="es">🇪🇸 Español</option>
         <option value="pt">🇵🇹 Português</option>
       </select>
-      <button id="music-btn" class="icon-btn" onclick="toggleMusic()" title="Cozy Synth Music">🎵</button>
-      <button id="mute-btn" class="icon-btn" onclick="toggleMute()" title="Audio">🔊</button>
+      <button id="music-btn" class="icon-btn audio-on" onclick="toggleMusic()" title="Cozy Synth Music">🎵 Music</button>
+      <button id="mute-btn" class="icon-btn audio-on" onclick="toggleMute()" title="Toggle Sound Off/On (M)">🔊 Sound ON</button>
       <button id="logout-btn" class="icon-btn" onclick="logoutAccount()" title="Logout">🚪</button>
     </div>
   </header>
@@ -1632,7 +1667,10 @@
         <div id="hud-match-timer" style="background:rgba(8,12,24,0.92); border:1px solid rgba(56,189,248,0.45); padding:4px 14px; border-radius:999px; font-family:'Orbitron',sans-serif; font-weight:900; font-size:0.98rem; color:#f8fafc; letter-spacing:1px;">02:00</div>
         <div style="background:rgba(8,12,24,0.85); border:1px solid rgba(148,163,184,0.3); padding:4px 12px; border-radius:999px; font-family:'Orbitron',sans-serif; font-weight:800; font-size:0.85rem;" id="hud-zone-label">ZONE 1</div>
         <div id="hud-team-count" style="display:none; background:rgba(15,23,42,0.88); border:1px solid rgba(250,204,21,0.4); padding:2px 10px; border-radius:999px; font-family:'Orbitron',sans-serif; font-size:0.72rem; color:#fde047;">2 vs 2</div>
-        <button class="forfeit-btn" id="btn-exit-match" onclick="exitMatchEarly()">✖ EXIT</button>
+        <div class="hud-center-actions">
+          <button class="hud-sound-btn" id="hud-sound-btn" onclick="toggleMute()" title="Toggle Sound Off/On (M)">🔊 ON</button>
+          <button class="forfeit-btn" id="btn-exit-match" onclick="exitMatchEarly()">✖ EXIT</button>
+        </div>
       </div>
 
       <div class="hud-player p2">
@@ -1856,7 +1894,7 @@ const I18N = {
     homeBoss: "Boss Fight", homeBossSub: "Co-op Raid (Max 5)",
     homeProfile: "Profile", homeProfileSub: "Player, rank & account",
     homeSetting: "Setting", homeSettingSub: "Cozy music, SFX & language",
-    musicLabel: "Cozy Futuristic Music", sfxLabel: "Combat SFX", langLabel: "Language",
+    musicLabel: "Cozy Futuristic Music", sfxLabel: "Combat SFX", soundLabel: "Master Sound", soundOn: "Sound ON", soundOff: "Sound OFF", langLabel: "Language",
     editAccount: "Edit Account / Switch",
     rankGiftTitle: "🎁 RANK UP GIFT!",
     rankGiftDesc: "Reached {rank}! +{coins} 🪙 & +{bags} 🎒 Bag!",
@@ -1951,7 +1989,7 @@ const I18N = {
     homeBoss: "Босс", homeBossSub: "Рейд на Босса (Макс 5)",
     homeProfile: "Профиль", homeProfileSub: "Игрок, ранг и аккаунт",
     homeSetting: "Настройки", homeSettingSub: "Музыка, звук и язык",
-    musicLabel: "Уютная электро-музыка", sfxLabel: "Звуки боя", langLabel: "Язык",
+    musicLabel: "Уютная электро-музыка", sfxLabel: "Звуки боя", soundLabel: "Общий звук", soundOn: "Звук ВКЛ", soundOff: "Звук ВЫКЛ", langLabel: "Язык",
     editAccount: "Аккаунт / Сменить",
     rankGiftTitle: "🎁 ПОДАРОК ЗА РАНГ!",
     rankGiftDesc: "Достигнут {rank}! +{coins} 🪙 и +{bags} 🎒 Сумка!",
@@ -2037,7 +2075,7 @@ const I18N = {
     homeBoss: "Boss Jangi", homeBossSub: "Bossga qarshi (Maks 5)",
     homeProfile: "Profil", homeProfileSub: "Ism, reyting va hisob",
     homeSetting: "Sozlamalar", homeSettingSub: "Musiqa, ovoz va til",
-    musicLabel: "Shinam elektron musiqa", sfxLabel: "Jang ovozlari", langLabel: "Til",
+    musicLabel: "Shinam elektron musiqa", sfxLabel: "Jang ovozlari", soundLabel: "Umumiy ovoz", soundOn: "Ovoz YOQ", soundOff: "Ovoz O‘CH", langLabel: "Til",
     editAccount: "Hisobni o'zgartirish",
     rankGiftTitle: "🎁 YANGI RANG SOVG'ASI!",
     rankGiftDesc: "{rank} darajasiga yetdingiz! +{coins} 🪙 va +{bags} 🎒 Qop!",
@@ -2123,7 +2161,7 @@ const I18N = {
     homeBoss: "Boss", homeBossSub: "Raid Boss (Max 5)",
     homeProfile: "Profil", homeProfileSub: "Joueur, rang & compte",
     homeSetting: "Paramètres", homeSettingSub: "Musique cosy, SFX & langue",
-    musicLabel: "Musique Électro Cosy", sfxLabel: "Effets Sonores", langLabel: "Langue",
+    musicLabel: "Musique Électro Cosy", sfxLabel: "Effets Sonores", soundLabel: "Son Principal", soundOn: "Son ON", soundOff: "Son OFF", langLabel: "Langue",
     editAccount: "Compte / Changer",
     rankGiftTitle: "🎁 CADEAU DE RANG !",
     rankGiftDesc: "{rank} atteint ! +{coins} 🪙 & +{bags} 🎒 Sac !",
@@ -2209,7 +2247,7 @@ const I18N = {
     homeBoss: "Jefe", homeBossSub: "Incursión Jefe (Máx 5)",
     homeProfile: "Perfil", homeProfileSub: "Jugador, rango y cuenta",
     homeSetting: "Ajustes", homeSettingSub: "Música cosy, SFX e idioma",
-    musicLabel: "Música Electrónica Cosy", sfxLabel: "Sonidos SFX", langLabel: "Idioma",
+    musicLabel: "Música Electrónica Cosy", sfxLabel: "Sonidos SFX", soundLabel: "Sonido General", soundOn: "Sonido ON", soundOff: "Sonido OFF", langLabel: "Idioma",
     editAccount: "Cuenta / Cambiar",
     rankGiftTitle: "🎁 ¡REGALO DE RANGO!",
     rankGiftDesc: "¡Alcanzaste {rank}! +{coins} 🪙 y +{bags} 🎒 Bolsa!",
@@ -2295,7 +2333,7 @@ const I18N = {
     homeBoss: "Chefe", homeBossSub: "Raide Chefe (Máx 5)",
     homeProfile: "Perfil", homeProfileSub: "Jogador, rank e conta",
     homeSetting: "Configurações", homeSettingSub: "Música cosy, SFX e idioma",
-    musicLabel: "Música Eletrônica Cosy", sfxLabel: "Efeitos Sonoros", langLabel: "Idioma",
+    musicLabel: "Música Eletrônica Cosy", sfxLabel: "Efeitos Sonoros", soundLabel: "Som Principal", soundOn: "Som ON", soundOff: "Som OFF", langLabel: "Idioma",
     editAccount: "Conta / Trocar",
     rankGiftTitle: "🎁 PRESENTE DE RANK!",
     rankGiftDesc: "Alcançou {rank}! +{coins} 🪙 e +{bags} 🎒 Bolsa!",
@@ -2467,7 +2505,8 @@ const DEFAULT_SAVE = {
   friends: [],
   lang: "uz",
   muted: false,
-  musicEnabled: true
+  musicEnabled: true,
+  sfxEnabled: true
 };
 
 let currentLogin = null;
@@ -2634,6 +2673,8 @@ function handleRegisterSubmit() {
   freshProfile.playerName = nick || login;
   freshProfile.lang = saveData.lang;
   freshProfile.muted = saveData.muted;
+  freshProfile.musicEnabled = saveData.musicEnabled;
+  freshProfile.sfxEnabled = saveData.sfxEnabled;
 
   accounts[login] = {
     passHash: hashPassword(pass),
@@ -2680,6 +2721,7 @@ Object.values(ZONES).forEach(z => {
 });
 
 let audioCtx = null;
+let masterGain = null;
 let musicTimer = null;
 let musicStep = 0;
 
@@ -2692,20 +2734,40 @@ const COZY_CHORDS = [
 ];
 const COZY_ARP_NOTES = [523.25, 659.25, 783.99, 987.77, 880.00, 783.99, 659.25, 587.33];
 
+function applyMasterAudioState() {
+  if (!audioCtx) return;
+  try {
+    if (masterGain) {
+      masterGain.gain.setValueAtTime(saveData.muted ? 0 : 1, audioCtx.currentTime);
+    }
+    if (saveData.muted) {
+      if (audioCtx.state === "running") {
+        audioCtx.suspend().catch(() => {});
+      }
+    } else if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+  } catch (e) {}
+}
+
 function initAudio() {
   if (!audioCtx) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (AudioContextClass) audioCtx = new AudioContextClass();
+    if (AudioContextClass) {
+      audioCtx = new AudioContextClass();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(saveData.muted ? 0 : 1, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+    }
   }
-  if (audioCtx && audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {});
-  }
+  applyMasterAudioState();
 }
 
 function playCozySynthStep() {
   if (!saveData.musicEnabled || saveData.muted || !audioCtx || audioCtx.state !== "running") return;
   try {
     const now = audioCtx.currentTime;
+    const out = masterGain || audioCtx.destination;
     const chordIdx = Math.floor(musicStep / 8) % COZY_CHORDS.length;
     const stepInBar = musicStep % 8;
     const chord = COZY_CHORDS[chordIdx];
@@ -2728,7 +2790,7 @@ function playCozySynthStep() {
 
         osc.connect(filter);
         filter.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(out);
         osc.start(now);
         osc.stop(now + 3.45);
       });
@@ -2745,7 +2807,7 @@ function playCozySynthStep() {
     arpGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.42);
 
     arpOsc.connect(arpGain);
-    arpGain.connect(audioCtx.destination);
+    arpGain.connect(out);
     arpOsc.start(now);
     arpOsc.stop(now + 0.45);
 
@@ -2756,8 +2818,7 @@ function playCozySynthStep() {
 function startCozyMusicLoop() {
   if (musicTimer) return;
   musicTimer = setInterval(() => {
-    if (saveData.musicEnabled && !saveData.muted) {
-      initAudio();
+    if (saveData.musicEnabled && !saveData.muted && audioCtx && audioCtx.state === "running") {
       playCozySynthStep();
     }
   }, 440);
@@ -2773,14 +2834,36 @@ function toggleMusic() {
   }
 }
 
+function toggleSfx() {
+  saveData.sfxEnabled = saveData.sfxEnabled === false;
+  persistSave();
+  updateAudioButtonsUI();
+  if (saveData.sfxEnabled && !saveData.muted) {
+    playSfx("heal");
+  }
+}
+
 function updateAudioButtonsUI() {
+  const soundActive = !saveData.muted;
+  const musicActive = !!saveData.musicEnabled && soundActive;
   const mBtn = document.getElementById("music-btn");
   if (mBtn) {
-    mBtn.textContent = saveData.musicEnabled && !saveData.muted ? "🎵" : "🎶";
-    mBtn.style.opacity = saveData.musicEnabled && !saveData.muted ? "1" : "0.5";
+    mBtn.textContent = musicActive ? "🎵 Music ON" : "🎵 Music OFF";
+    mBtn.classList.toggle("audio-on", musicActive);
+    mBtn.classList.toggle("audio-off", !musicActive);
+    mBtn.style.opacity = musicActive ? "1" : "0.75";
   }
   const muteBtn = document.getElementById("mute-btn");
-  if (muteBtn) muteBtn.textContent = saveData.muted ? "🔇" : "🔊";
+  if (muteBtn) {
+    muteBtn.textContent = soundActive ? `🔊 ${t("soundOn")}` : `🔇 ${t("soundOff")}`;
+    muteBtn.classList.toggle("audio-on", soundActive);
+    muteBtn.classList.toggle("audio-off", !soundActive);
+  }
+  const hudSoundBtn = document.getElementById("hud-sound-btn");
+  if (hudSoundBtn) {
+    hudSoundBtn.textContent = soundActive ? "🔊 ON" : "🔇 OFF";
+    hudSoundBtn.classList.toggle("audio-off", !soundActive);
+  }
 }
 
 let selectedMode = "bot";
@@ -3160,7 +3243,7 @@ function sendPeerPacket(obj) {
 }
 
 function playSfx(type) {
-  if (saveData.muted) return;
+  if (saveData.muted || saveData.sfxEnabled === false) return;
   try {
     initAudio();
     if (!audioCtx) return;
@@ -3168,7 +3251,7 @@ function playSfx(type) {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(masterGain || audioCtx.destination);
 
     if (type === "hit") {
       osc.type = "sawtooth";
@@ -3288,6 +3371,7 @@ function renderMenu() {
   const fTopCnt = document.getElementById("friends-count-top");
   if (fTopCnt) fTopCnt.textContent = Array.isArray(saveData.friends) ? saveData.friends.length : 0;
   updateHomeTexts();
+  updateAudioButtonsUI();
   const bagBtn = document.getElementById("open-bag-top-btn");
   bagBtn.classList.toggle("has-bags", saveData.bags > 0);
 
@@ -3437,11 +3521,28 @@ langSelect.addEventListener("change", e => {
   renderMenu();
 });
 
-function toggleMute() {
+function toggleMute(silent = false) {
   saveData.muted = !saveData.muted;
   persistSave();
+  if (saveData.muted) {
+    applyMasterAudioState();
+  } else {
+    initAudio();
+    if (saveData.musicEnabled) playCozySynthStep();
+    if (saveData.sfxEnabled !== false) playSfx("heal");
+  }
   updateAudioButtonsUI();
+  if (!silent) {
+    showToast(saveData.muted ? `🔇 ${t("soundOff")}` : `🔊 ${t("soundOn")}`);
+  }
 }
+
+["pointerdown", "keydown"].forEach(evtName => {
+  window.addEventListener(evtName, () => {
+    if (!saveData.muted) initAudio();
+  }, { passive: true });
+});
+
 updateAudioButtonsUI();
 startCozyMusicLoop();
 
@@ -4051,12 +4152,16 @@ function openSettingsModal() {
   document.getElementById("hub-modal-title").textContent = `⚙️ ${t("homeSetting")}`;
   document.getElementById("hub-modal-body").innerHTML = `
     <div class="setting-row">
-      <strong>🎵 ${t("musicLabel")}</strong>
-      <button class="btn-sm" onclick="toggleMusic(); openSettingsModal();">${saveData.musicEnabled ? "ON" : "OFF"}</button>
+      <strong>🔊 ${t("soundLabel")}</strong>
+      <button class="btn-sm" style="background:${!saveData.muted ? "linear-gradient(135deg,#16a34a,#15803d)" : "#7f1d1d"};" onclick="toggleMute(); openSettingsModal();">${!saveData.muted ? "ON" : "OFF"}</button>
     </div>
     <div class="setting-row">
-      <strong>🔊 ${t("sfxLabel")}</strong>
-      <button class="btn-sm" onclick="toggleMute(); openSettingsModal();">${!saveData.muted ? "ON" : "OFF"}</button>
+      <strong>🎵 ${t("musicLabel")}</strong>
+      <button class="btn-sm" style="background:${saveData.musicEnabled ? "linear-gradient(135deg,#0284c7,#2563eb)" : "#334155"};" onclick="toggleMusic(); openSettingsModal();">${saveData.musicEnabled ? "ON" : "OFF"}</button>
+    </div>
+    <div class="setting-row">
+      <strong>💥 ${t("sfxLabel")}</strong>
+      <button class="btn-sm" style="background:${saveData.sfxEnabled !== false ? "linear-gradient(135deg,#0284c7,#2563eb)" : "#334155"};" onclick="toggleSfx(); openSettingsModal();">${saveData.sfxEnabled !== false ? "ON" : "OFF"}</button>
     </div>
     <div class="setting-row">
       <strong>🌍 ${t("langLabel")}</strong>
@@ -4069,7 +4174,6 @@ function openSettingsModal() {
 function closeHubModal() {
   document.getElementById("hub-info-modal").classList.remove("open");
 }
-document.getElementById("mute-btn").textContent = saveData.muted ? "🔇" : "🔊";
 
 let isRollingBag = false;
 
@@ -4204,6 +4308,15 @@ let teamInitialJon = { 0: 1, 1: 1 };
 const keys = { left: false, right: false, down: false, jumpPressed: false };
 
 window.addEventListener("keydown", e => {
+  const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+  if (e.code === "KeyM" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+    toggleMute();
+    if (document.getElementById("hub-info-modal").classList.contains("open") &&
+        document.getElementById("hub-modal-title").textContent.includes(t("homeSetting"))) {
+      openSettingsModal();
+    }
+    return;
+  }
   if (!matchActive || activeCutscene) return;
   const code = e.code;
   if (code === "KeyA" || code === "ArrowLeft") keys.left = true;
@@ -4584,6 +4697,7 @@ function setupCombatHud(p1, p2) {
 
   document.getElementById("hud-zone-label").textContent = t(ZONES[selectedZone].nameKey);
   document.getElementById("btn-exit-match").textContent = t("exit");
+  updateAudioButtonsUI();
   const timerEl = document.getElementById("hud-match-timer");
   if (timerEl) {
     timerEl.textContent = "02:00";
