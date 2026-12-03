@@ -2021,19 +2021,10 @@
     <div class="modal-card admin-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
         <h2 style="color:#fde047; font-size:1.25rem;">👑 ADMIN CONTROL — @amir_2013</h2>
-        <span id="admin-auth-badge" style="font-size:0.78rem; font-weight:800; color:#fef08a; background:rgba(161,98,7,0.45); border:1px solid rgba(250,204,21,0.6); padding:4px 10px; border-radius:999px;">LOCKED</span>
+        <span id="admin-auth-badge" style="font-size:0.78rem; font-weight:800; color:#86efac; background:rgba(22,163,74,0.28); border:1px solid rgba(74,222,128,0.55); padding:4px 10px; border-radius:999px;">ACTIVE ✔</span>
       </div>
 
-      <div id="admin-auth-gate" class="admin-section">
-        <div id="admin-gate-desc" style="font-size:0.9rem; color:#e2e8f0; font-weight:700;">Verify @amir_2013 Admin password to unlock full control.</div>
-        <div style="display:flex; gap:8px;">
-          <input type="password" id="admin-pass-input" class="auth-input" maxlength="64" placeholder="Enter Admin Passcode" onkeydown="if(event.key==='Enter') submitAdminAuth();" />
-          <button class="btn-sm" id="btn-admin-unlock" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16; padding:0 16px; white-space:nowrap;" onclick="submitAdminAuth()">Unlock</button>
-        </div>
-        <div id="admin-auth-err" style="display:none; color:#fca5a5; font-size:0.84rem; font-weight:700;"></div>
-      </div>
-
-      <div id="admin-panel-body" style="display:none; flex-direction:column; gap:12px;">
+      <div id="admin-panel-body" style="display:flex; flex-direction:column; gap:12px;">
         <div class="admin-tabs">
           <button class="admin-tab-btn active" id="adm-tab-economy" onclick="switchAdminTab('economy')">💰 Account & Unlocks</button>
           <button class="admin-tab-btn" id="adm-tab-combat" onclick="switchAdminTab('combat')">⚔️ Combat God Powers</button>
@@ -2779,8 +2770,8 @@ const DEFAULT_SAVE = {
 };
 
 const ADMIN_LOGIN = "amir_2013";
+let authBearerToken = "";
 let adminBearerToken = "";
-let adminServerConfigured = false;
 let adminCurrentTab = "economy";
 const adminPowers = {
   godMode: false,
@@ -2903,7 +2894,24 @@ function showAuthError(msg) {
   errEl.style.display = "block";
 }
 
-function handleLoginSubmit() {
+async function postJsonWithRetry(url, payload) {
+  const send = () => fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  let res = await send();
+  if (res.status === 502 || res.status === 503) {
+    await new Promise(resolve => setTimeout(resolve, 750));
+    res = await send();
+  }
+  const rawText = await res.text();
+  let data = null;
+  try { data = rawText ? JSON.parse(rawText) : null; } catch (e) {}
+  return { res, data };
+}
+
+async function handleLoginSubmit() {
   const login = document.getElementById("auth-login-input").value.trim().toLowerCase().replace(/^@/, "");
   const pass = document.getElementById("auth-pass-input").value;
   const nick = document.getElementById("auth-nick-input").value.trim();
@@ -2914,10 +2922,61 @@ function handleLoginSubmit() {
   }
 
   const accounts = loadAccounts();
-  const acc = accounts[login];
-  if (!acc || acc.passHash !== hashPassword(pass)) {
-    showAuthError(t("authInvalidCreds"));
-    return;
+  let acc = accounts[login];
+  let serverLoginSuccess = false;
+
+  try {
+    let { res, data } = await postJsonWithRetry("/api/auth/login", { username: login, password: pass });
+
+    // Migrate legacy localStorage-only accounts seamlessly to the server on first login
+    if (res.status === 404 && acc && acc.passHash === hashPassword(pass)) {
+      const reg = await postJsonWithRetry("/api/auth/register", {
+        username: login,
+        password: pass,
+        playerName: nick || acc.playerName || login
+      });
+      res = reg.res;
+      data = reg.data;
+    }
+
+    if (res.ok && data && data.token) {
+      authBearerToken = data.token;
+      adminBearerToken = data.isAdmin ? data.token : "";
+      serverLoginSuccess = true;
+    } else if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404 || res.status === 409) {
+      showAuthError((data && data.error) || t("authInvalidCreds"));
+      return;
+    }
+  } catch (e) {
+    // Offline fallback handled below against local account store
+  }
+
+  if (!serverLoginSuccess) {
+    if (!acc || acc.passHash !== hashPassword(pass)) {
+      showAuthError(t("authInvalidCreds"));
+      return;
+    }
+    authBearerToken = "";
+    adminBearerToken = "";
+  }
+
+  if (!acc) {
+    const freshProfile = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    freshProfile.playerName = nick || login;
+    freshProfile.lang = saveData.lang;
+    freshProfile.muted = saveData.muted;
+    freshProfile.musicEnabled = saveData.musicEnabled;
+    freshProfile.sfxEnabled = saveData.sfxEnabled;
+    acc = {
+      passHash: hashPassword(pass),
+      playerName: freshProfile.playerName,
+      profile: freshProfile
+    };
+    accounts[login] = acc;
+    saveAccounts(accounts);
+  } else {
+    acc.passHash = hashPassword(pass);
+    saveAccounts(accounts);
   }
 
   currentLogin = login;
@@ -2930,13 +2989,14 @@ function handleLoginSubmit() {
   };
   persistSave();
   ensureFriendPresence();
+  if (typeof updateAdminVisibility === "function") updateAdminVisibility();
   closeAuthModal();
   renderMenu();
   if (!matchActive) showHomeMenu();
-  showToast(t("authWelcome").replace("{name}", saveData.playerName));
+  showToast(login === ADMIN_LOGIN ? "👑 Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
 }
 
-function handleRegisterSubmit() {
+async function handleRegisterSubmit() {
   const login = document.getElementById("auth-login-input").value.trim().toLowerCase().replace(/^@/, "");
   const pass = document.getElementById("auth-pass-input").value;
   const nick = document.getElementById("auth-nick-input").value.trim();
@@ -2952,8 +3012,27 @@ function handleRegisterSubmit() {
     return;
   }
 
+  const displayPlayerName = nick || login;
+  try {
+    const { res, data } = await postJsonWithRetry("/api/auth/register", {
+      username: login,
+      password: pass,
+      playerName: displayPlayerName
+    });
+    if (res.ok && data && data.token) {
+      authBearerToken = data.token;
+      adminBearerToken = data.isAdmin ? data.token : "";
+    } else if (res.status >= 400 && res.status < 500) {
+      showAuthError((data && data.error) || t("authExists"));
+      return;
+    }
+  } catch (e) {
+    authBearerToken = "";
+    adminBearerToken = "";
+  }
+
   const freshProfile = JSON.parse(JSON.stringify(DEFAULT_SAVE));
-  freshProfile.playerName = nick || login;
+  freshProfile.playerName = displayPlayerName;
   freshProfile.lang = saveData.lang;
   freshProfile.muted = saveData.muted;
   freshProfile.musicEnabled = saveData.musicEnabled;
@@ -2971,10 +3050,11 @@ function handleRegisterSubmit() {
   saveData = freshProfile;
   persistSave();
   ensureFriendPresence();
+  if (typeof updateAdminVisibility === "function") updateAdminVisibility();
   closeAuthModal();
   renderMenu();
   if (!matchActive) showHomeMenu();
-  showToast(t("authWelcome").replace("{name}", saveData.playerName));
+  showToast(login === ADMIN_LOGIN ? "👑 Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
 }
 
 function continueAsGuest() {
@@ -2985,14 +3065,16 @@ function continueAsGuest() {
 
 function logoutAccount() {
   persistSave();
-  if (adminBearerToken) {
+  const tok = authBearerToken || adminBearerToken;
+  if (tok) {
     try {
-      fetch("/api/admin/logout", {
+      fetch("/api/auth/logout", {
         method: "POST",
-        headers: { Authorization: "Bearer " + adminBearerToken }
+        headers: { Authorization: "Bearer " + tok }
       });
     } catch (e) {}
   }
+  authBearerToken = "";
   adminBearerToken = "";
   Object.keys(adminPowers).forEach(k => {
     adminPowers[k] = k === "bossMorph" ? "none" : false;
@@ -4498,7 +4580,7 @@ function openSettingsModal() {
     </div>
     <div class="setting-row" style="border-color:rgba(250,204,21,0.45);">
       <strong>👑 Admin (@amir_2013)</strong>
-      <button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeHubModal(); openAdminModal();">${isAdminActive() ? "OPEN" : "UNLOCK"}</button>
+      <button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeHubModal(); openAdminModal();">${isAdminUser() ? "OPEN" : "SIGN IN"}</button>
     </div>
   `;
   document.getElementById("hub-info-modal").classList.add("open");
@@ -7136,7 +7218,7 @@ function isAdminUser() {
 }
 
 function isAdminActive() {
-  return isAdminUser() && Boolean(adminBearerToken);
+  return isAdminUser();
 }
 
 function updateAdminVisibility() {
@@ -7178,19 +7260,16 @@ function switchAdminTab(tabName) {
   if (tabName === "server" && isAdminActive()) loadAdminPlayers();
 }
 
-async function openAdminModal() {
-  document.getElementById("admin-auth-err").style.display = "none";
-  document.getElementById("admin-pass-input").value = "";
-
-  try {
-    const headers = adminBearerToken ? { Authorization: "Bearer " + adminBearerToken } : {};
-    const res = await fetch("/api/admin/status", { headers });
-    if (res.ok) {
-      const status = await res.json();
-      adminServerConfigured = Boolean(status.isConfigured);
-      if (!status.authenticated) adminBearerToken = "";
-    }
-  } catch (e) {}
+function openAdminModal() {
+  if (!isAdminUser()) {
+    openAuthModal(false);
+    const loginInput = document.getElementById("auth-login-input");
+    if (loginInput) loginInput.value = ADMIN_LOGIN;
+    const passInput = document.getElementById("auth-pass-input");
+    if (passInput) passInput.focus();
+    showToast("Sign in as @amir_2013 to open Admin Panel");
+    return;
+  }
 
   renderAdminModalState();
   document.getElementById("admin-modal").classList.add("open");
@@ -7202,132 +7281,25 @@ function closeAdminModal() {
 }
 
 function renderAdminModalState() {
-  const unlocked = isAdminActive();
   const badge = document.getElementById("admin-auth-badge");
-  const gate = document.getElementById("admin-auth-gate");
   const body = document.getElementById("admin-panel-body");
-  const gateDesc = document.getElementById("admin-gate-desc");
-  const unlockBtn = document.getElementById("btn-admin-unlock");
 
   if (badge) {
-    badge.textContent = unlocked ? "UNLOCKED ✔" : "LOCKED";
-    badge.style.color = unlocked ? "#86efac" : "#fef08a";
+    badge.textContent = "ACTIVE ✔";
+    badge.style.color = "#86efac";
   }
-  if (gate) gate.style.display = unlocked ? "none" : "flex";
-  if (body) body.style.display = unlocked ? "flex" : "none";
+  if (body) body.style.display = "flex";
 
-  if (!unlocked && gateDesc && unlockBtn) {
-    if (!adminServerConfigured) {
-      gateDesc.textContent = "Enter the @amir_2013 Admin passcode (if ADMIN_PASSCODE is not set in Secrets yet, this sets it for this preview).";
-      unlockBtn.textContent = "Unlock Admin";
-    } else {
-      gateDesc.textContent = "Enter the @amir_2013 Admin passcode to unlock all admin controls.";
-      unlockBtn.textContent = "Unlock";
-    }
-  }
-
-  if (unlocked) {
-    const coinsEl = document.getElementById("adm-set-coins");
-    const bagsEl = document.getElementById("adm-set-bags");
-    const winsEl = document.getElementById("adm-set-wins");
-    const nameEl = document.getElementById("adm-set-name");
-    if (coinsEl) coinsEl.value = saveData.coins;
-    if (bagsEl) bagsEl.value = saveData.bags;
-    if (winsEl) winsEl.value = saveData.wins;
-    if (nameEl) nameEl.value = saveData.playerName || currentLogin || ADMIN_LOGIN;
-    updateAdminPowerButtons();
-    switchAdminTab(adminCurrentTab);
-  }
-}
-
-async function submitAdminAuth() {
-  const pass = document.getElementById("admin-pass-input").value;
-  const errEl = document.getElementById("admin-auth-err");
-  errEl.style.display = "none";
-  if (!pass || pass.length < 4) {
-    errEl.textContent = "Passcode must be at least 4 characters.";
-    errEl.style.display = "block";
-    return;
-  }
-
-  let endpoint = adminServerConfigured ? "/api/admin/login" : "/api/admin/claim";
-  try {
-    const postAuth = async url => {
-      let r = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: ADMIN_LOGIN, password: pass })
-      });
-      if (r.status === 502 || r.status === 503) {
-        await new Promise(resolve => setTimeout(resolve, 900));
-        r = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username: ADMIN_LOGIN, password: pass })
-        });
-      }
-      return r;
-    };
-
-    let res = await postAuth(endpoint);
-    if (endpoint === "/api/admin/claim" && res.status === 409) {
-      adminServerConfigured = true;
-      endpoint = "/api/admin/login";
-      res = await postAuth(endpoint);
-    }
-
-    const rawText = await res.text();
-    let data = null;
-    try { data = rawText ? JSON.parse(rawText) : null; } catch (parseErr) {}
-
-    if (!res.ok || !data || !data.token) {
-      if (res.status === 409) adminServerConfigured = true;
-      errEl.textContent = (data && data.error)
-        ? data.error
-        : `Server returned HTTP ${res.status}. Please retry in a moment.`;
-      errEl.style.display = "block";
-      renderAdminModalState();
-      return;
-    }
-    adminBearerToken = data.token;
-    adminServerConfigured = true;
-    document.getElementById("admin-pass-input").value = "";
-
-    // Ensure session switches cleanly to verified @amir_2013 account
-    if (!isAdminUser()) {
-      const accounts = loadAccounts();
-      const existingAdminAcc = accounts[ADMIN_LOGIN];
-      if (existingAdminAcc) {
-        saveData = {
-          ...JSON.parse(JSON.stringify(DEFAULT_SAVE)),
-          ...(existingAdminAcc.profile || {}),
-          playerName: existingAdminAcc.playerName || existingAdminAcc.profile?.playerName || ADMIN_LOGIN,
-          upgrades: { ...DEFAULT_SAVE.upgrades, ...((existingAdminAcc.profile && existingAdminAcc.profile.upgrades) || {}) }
-        };
-      } else {
-        saveData.playerName = saveData.playerName && saveData.playerName !== "Player1" ? saveData.playerName : ADMIN_LOGIN;
-        accounts[ADMIN_LOGIN] = {
-          passHash: hashPassword(pass),
-          playerName: saveData.playerName,
-          profile: JSON.parse(JSON.stringify(saveData))
-        };
-        saveAccounts(accounts);
-      }
-      currentLogin = ADMIN_LOGIN;
-      localStorage.setItem(SESSION_KEY, ADMIN_LOGIN);
-      persistSave();
-      ensureFriendPresence();
-    }
-
-    syncPlayerRecord(ADMIN_LOGIN, saveData.playerName || ADMIN_LOGIN, saveData.wins || 0, activeRoomCode || "", true);
-    renderMenu();
-    renderAdminModalState();
-    updateAdminVisibility();
-    showToast("👑 @amir_2013 Admin Powers Unlocked!");
-  } catch (e) {
-    errEl.textContent = "Connection error while verifying admin. Please try again.";
-    errEl.style.display = "block";
-  }
+  const coinsEl = document.getElementById("adm-set-coins");
+  const bagsEl = document.getElementById("adm-set-bags");
+  const winsEl = document.getElementById("adm-set-wins");
+  const nameEl = document.getElementById("adm-set-name");
+  if (coinsEl) coinsEl.value = saveData.coins;
+  if (bagsEl) bagsEl.value = saveData.bags;
+  if (winsEl) winsEl.value = saveData.wins;
+  if (nameEl) nameEl.value = saveData.playerName || currentLogin || ADMIN_LOGIN;
+  updateAdminPowerButtons();
+  switchAdminTab(adminCurrentTab);
 }
 
 function adminAddCoins(amount) {
@@ -7474,6 +7446,10 @@ function adminForceWin() {
 
 async function adminSendAnnouncement() {
   if (!isAdminActive()) return;
+  if (!adminBearerToken) {
+    showToast("Sign in to @amir_2013 once to send global announcements");
+    return;
+  }
   const text = document.getElementById("adm-announce-input").value.trim();
   try {
     const res = await fetch("/api/admin/announcement", {
@@ -7484,6 +7460,12 @@ async function adminSendAnnouncement() {
       },
       body: JSON.stringify({ text })
     });
+    if (res.status === 401) {
+      adminBearerToken = "";
+      loadAdminPlayers();
+      showToast("Session refreshed needed — sign in to @amir_2013 again");
+      return;
+    }
     if (res.ok) {
       const data = await res.json();
       applyAnnouncementBanner(data.announcement);
@@ -7502,13 +7484,18 @@ async function loadAdminPlayers() {
   if (!isAdminActive()) return;
   const box = document.getElementById("adm-players-list");
   if (!box) return;
+  if (!adminBearerToken) {
+    box.innerHTML = `<div class="friend-row" style="justify-content:space-between; gap:10px; flex-wrap:wrap;"><span style="color:#fde047; font-size:0.84rem;">Sign in to @amir_2013 once to manage server players & broadcasts.</span><button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeAdminModal(); openAuthModal(true);">Sign In</button></div>`;
+    return;
+  }
   box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#fde047;">Loading server players...</div>`;
   try {
     const res = await fetch("/api/admin/players", {
       headers: { Authorization: "Bearer " + adminBearerToken }
     });
     if (!res.ok) {
-      box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#fca5a5;">Session expired — unlock Admin again.</div>`;
+      if (res.status === 401) adminBearerToken = "";
+      box.innerHTML = `<div class="friend-row" style="justify-content:space-between; gap:10px; flex-wrap:wrap;"><span style="color:#fca5a5; font-size:0.84rem;">Session expired — sign in to @amir_2013 to refresh.</span><button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeAdminModal(); openAuthModal(true);">Sign In</button></div>`;
       return;
     }
     const data = await res.json();
@@ -7542,12 +7529,13 @@ async function loadAdminPlayers() {
 }
 
 async function adminEditPlayerWins(username, newWins) {
-  if (!isAdminActive()) return;
+  if (!isAdminActive() || !adminBearerToken) { loadAdminPlayers(); return; }
   const res = await fetch("/api/admin/players/update", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + adminBearerToken },
     body: JSON.stringify({ username, wins: newWins })
   });
+  if (res.status === 401) { adminBearerToken = ""; loadAdminPlayers(); return; }
   if (res.ok) {
     if (username === currentLogin) {
       saveData.wins = newWins;
@@ -7559,22 +7547,24 @@ async function adminEditPlayerWins(username, newWins) {
 }
 
 async function adminToggleBan(username, banned) {
-  if (!isAdminActive()) return;
+  if (!isAdminActive() || !adminBearerToken) { loadAdminPlayers(); return; }
   const res = await fetch("/api/admin/players/update", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + adminBearerToken },
     body: JSON.stringify({ username, banned })
   });
-  if (res.ok) loadAdminPlayers();
+  if (res.status === 401) { adminBearerToken = ""; }
+  loadAdminPlayers();
 }
 
 async function adminDeletePlayer(username) {
-  if (!isAdminActive()) return;
+  if (!isAdminActive() || !adminBearerToken) { loadAdminPlayers(); return; }
   const res = await fetch(`/api/admin/players/${encodeURIComponent(username)}`, {
     method: "DELETE",
     headers: { Authorization: "Bearer " + adminBearerToken }
   });
-  if (res.ok) loadAdminPlayers();
+  if (res.status === 401) { adminBearerToken = ""; }
+  loadAdminPlayers();
 }
 
 renderMenu();

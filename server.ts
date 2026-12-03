@@ -21,15 +21,16 @@ interface InviteRecord {
   createdAt: number;
 }
 
-interface AdminCredsRecord {
+interface AuthAccountRecord {
   username: string;
   salt: string;
   hash: string;
-  claimedAt: number;
+  createdAt: number;
 }
 
-interface AdminSession {
+interface SessionRecord {
   username: string;
+  isAdmin: boolean;
   expiresAt: number;
 }
 
@@ -44,15 +45,15 @@ const __dirname = path.dirname(__filename);
 
 const DATA_DIR = path.resolve(__dirname, 'data');
 const PLAYERS_FILE = path.join(DATA_DIR, 'players.json');
-const ADMIN_FILE = path.join(DATA_DIR, 'admin.json');
+const AUTH_FILE = path.join(DATA_DIR, 'auth.json');
 const USERNAME_RE = /^[a-z0-9_-]{2,24}$/;
 const ADMIN_USERNAME = 'amir_2013';
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
 const players = new Map<string, PlayerRecord>();
+const authAccounts = new Map<string, AuthAccountRecord>();
 const pendingInvites = new Map<string, InviteRecord[]>();
-const adminTokens = new Map<string, AdminSession>();
-let memoryAdminCreds: AdminCredsRecord | null = null;
+const sessions = new Map<string, SessionRecord>();
 let announcement: AnnouncementRecord = {text: '', from: ADMIN_USERNAME, updatedAt: 0};
 
 function sanitizeUsername(raw: unknown): string {
@@ -66,59 +67,60 @@ function ensureDataDir(): void {
   }
 }
 
-function hashSecret(secret: string, salt: string): string {
-  return crypto.scryptSync(secret, salt, 64).toString('hex');
+function hashPasswordScrypt(password: string, salt: string): string {
+  return crypto.scryptSync(password, salt, 64).toString('hex');
 }
 
-function safeEqualStrings(a: string, b: string): boolean {
+function safeEqualHex(a: string, b: string): boolean {
   const hashA = crypto.createHash('sha256').update(a, 'utf8').digest();
   const hashB = crypto.createHash('sha256').update(b, 'utf8').digest();
   return crypto.timingSafeEqual(hashA, hashB);
 }
 
-function readAdminCreds(): AdminCredsRecord | null {
-  if (memoryAdminCreds) return memoryAdminCreds;
+function loadAuthAccountsFromDisk(): void {
   try {
-    if (!fs.existsSync(ADMIN_FILE)) return null;
-    const raw = fs.readFileSync(ADMIN_FILE, 'utf8');
+    if (!fs.existsSync(AUTH_FILE)) return;
+    const raw = fs.readFileSync(AUTH_FILE, 'utf8');
     const parsed = JSON.parse(raw);
-    if (
-      parsed &&
-      parsed.username === ADMIN_USERNAME &&
-      typeof parsed.salt === 'string' &&
-      typeof parsed.hash === 'string'
-    ) {
-      memoryAdminCreds = parsed as AdminCredsRecord;
-      return memoryAdminCreds;
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (
+          item &&
+          typeof item.username === 'string' &&
+          USERNAME_RE.test(item.username) &&
+          typeof item.salt === 'string' &&
+          typeof item.hash === 'string'
+        ) {
+          authAccounts.set(item.username, item as AuthAccountRecord);
+        }
+      }
     }
   } catch {
-    // Ignore corrupt admin file
+    // Ignore corrupt auth cache
   }
-  return null;
 }
 
-function getEnvAdminPasscode(): string {
-  return typeof process.env.ADMIN_PASSCODE === 'string' ? process.env.ADMIN_PASSCODE.trim() : '';
-}
-
-function verifyAdminPassword(password: string): boolean {
-  const envPass = getEnvAdminPasscode();
-  if (envPass) {
-    return safeEqualStrings(password, envPass);
+function saveAuthAccountsToDisk(): void {
+  try {
+    ensureDataDir();
+    const list = Array.from(authAccounts.values()).slice(0, 5000);
+    fs.writeFileSync(AUTH_FILE, JSON.stringify(list, null, 2), 'utf8');
+  } catch {
+    // Ignore disk write issues on read-only environments
   }
-  const saved = readAdminCreds();
-  if (!saved) return false;
-  const candidateHash = hashSecret(password, saved.salt);
-  return safeEqualStrings(candidateHash, saved.hash);
 }
 
-function issueAdminToken(): string {
+function issueSessionToken(username: string): string {
   const now = Date.now();
-  for (const [tok, sess] of adminTokens.entries()) {
-    if (sess.expiresAt <= now) adminTokens.delete(tok);
+  for (const [tok, sess] of sessions.entries()) {
+    if (sess.expiresAt <= now) sessions.delete(tok);
   }
   const token = crypto.randomBytes(32).toString('hex');
-  adminTokens.set(token, {username: ADMIN_USERNAME, expiresAt: now + TOKEN_TTL_MS});
+  sessions.set(token, {
+    username,
+    isAdmin: username === ADMIN_USERNAME,
+    expiresAt: now + TOKEN_TTL_MS,
+  });
   return token;
 }
 
@@ -129,23 +131,22 @@ function extractBearerToken(req: Request): string {
   return authHeader.slice(7).trim();
 }
 
-function getAuthenticatedAdmin(req: Request): AdminSession | null {
+function getAuthenticatedSession(req: Request): SessionRecord | null {
   const token = extractBearerToken(req);
   if (!token) return null;
-  const sess = adminTokens.get(token);
+  const sess = sessions.get(token);
   if (!sess) return null;
   if (sess.expiresAt <= Date.now()) {
-    adminTokens.delete(token);
+    sessions.delete(token);
     return null;
   }
-  if (sess.username !== ADMIN_USERNAME) return null;
   return sess;
 }
 
 function requireAdmin(req: Request, res: Response, next: NextFunction): void {
-  const sess = getAuthenticatedAdmin(req);
-  if (!sess) {
-    res.status(401).json({error: 'Admin authentication required'});
+  const sess = getAuthenticatedSession(req);
+  if (!sess || !sess.isAdmin || sess.username !== ADMIN_USERNAME) {
+    res.status(401).json({error: 'Admin session required. Sign in as @amir_2013.'});
     return;
   }
   next();
@@ -185,6 +186,7 @@ function savePlayersToDisk(): void {
   }
 }
 
+loadAuthAccountsFromDisk();
 loadPlayersFromDisk();
 
 async function startServer() {
@@ -195,78 +197,101 @@ async function startServer() {
     res.json(announcement);
   });
 
-  app.get('/api/admin/status', (req, res) => {
-    const envPass = getEnvAdminPasscode();
-    const saved = readAdminCreds();
-    const sess = getAuthenticatedAdmin(req);
+  app.get('/api/auth/status', (req, res) => {
+    const sess = getAuthenticatedSession(req);
     res.json({
-      adminUsername: ADMIN_USERNAME,
-      isConfigured: Boolean(envPass || saved),
-      usingEnvPasscode: Boolean(envPass),
       authenticated: Boolean(sess),
+      username: sess?.username || null,
+      isAdmin: Boolean(sess?.isAdmin),
     });
   });
 
-  app.post('/api/admin/claim', (req, res) => {
+  app.post('/api/auth/register', (req, res) => {
     const username = sanitizeUsername(req.body?.username);
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    if (username !== ADMIN_USERNAME) {
-      res.status(403).json({error: 'Only @amir_2013 can hold admin permission'});
+    const playerNameRaw = typeof req.body?.playerName === 'string' ? req.body.playerName.trim() : '';
+    const playerName = (playerNameRaw || username).slice(0, 24);
+
+    if (!USERNAME_RE.test(username) || username.length < 3) {
+      res.status(400).json({error: 'Username must be 3-24 letters, numbers, _ or -'});
       return;
     }
-    if (getEnvAdminPasscode() || readAdminCreds()) {
-      res.status(409).json({error: 'Admin password already configured; sign in instead'});
+    if (password.length < 3 || password.length > 64) {
+      res.status(400).json({error: 'Password must be 3-64 characters'});
       return;
     }
-    if (password.length < 4 || password.length > 64) {
-      res.status(400).json({error: 'Password must be 4-64 characters'});
+    if (authAccounts.has(username)) {
+      res.status(409).json({error: 'This username already exists. Please use Login.'});
       return;
     }
+
     const salt = crypto.randomBytes(16).toString('hex');
-    const record: AdminCredsRecord = {
-      username: ADMIN_USERNAME,
+    authAccounts.set(username, {
+      username,
       salt,
-      hash: hashSecret(password, salt),
-      claimedAt: Date.now(),
-    };
-    try {
-      ensureDataDir();
-      fs.writeFileSync(ADMIN_FILE, JSON.stringify(record, null, 2), {encoding: 'utf8', flag: 'wx'});
-    } catch (err: unknown) {
-      const code = (err as {code?: string})?.code;
-      if (code === 'EEXIST') {
-        res.status(409).json({error: 'Admin already claimed'});
-        return;
-      }
-      // Fall back to in-memory creds if container filesystem is read-only
+      hash: hashPasswordScrypt(password, salt),
+      createdAt: Date.now(),
+    });
+    saveAuthAccountsToDisk();
+
+    if (!players.has(username)) {
+      players.set(username, {
+        username,
+        playerName,
+        wins: 0,
+        roomCode: '',
+        lastSeen: Date.now(),
+        banned: false,
+      });
+      savePlayersToDisk();
     }
-    memoryAdminCreds = record;
-    const token = issueAdminToken();
-    res.json({ok: true, token, adminUsername: ADMIN_USERNAME});
+
+    const token = issueSessionToken(username);
+    res.json({
+      ok: true,
+      username,
+      isAdmin: username === ADMIN_USERNAME,
+      token,
+    });
   });
 
-  app.post('/api/admin/login', (req, res) => {
+  app.post('/api/auth/login', (req, res) => {
     const username = sanitizeUsername(req.body?.username);
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    if (username !== ADMIN_USERNAME) {
-      res.status(403).json({error: 'Only @amir_2013 has admin permission'});
+
+    if (!USERNAME_RE.test(username) || password.length < 3) {
+      res.status(400).json({error: 'Enter valid username and password'});
       return;
     }
-    if (!getEnvAdminPasscode() && !readAdminCreds()) {
-      res.status(409).json({error: 'Admin password not yet claimed'});
+
+    const account = authAccounts.get(username);
+    if (!account) {
+      res.status(404).json({error: 'Account not registered on server'});
       return;
     }
-    if (!password || !verifyAdminPassword(password)) {
-      res.status(401).json({error: 'Invalid admin password'});
+    const candidate = hashPasswordScrypt(password, account.salt);
+    if (!safeEqualHex(candidate, account.hash)) {
+      res.status(401).json({error: 'Invalid login or password'});
       return;
     }
-    const token = issueAdminToken();
-    res.json({ok: true, token, adminUsername: ADMIN_USERNAME});
+    const rec = players.get(username);
+    if (rec?.banned) {
+      res.status(403).json({error: 'Account banned by admin'});
+      return;
+    }
+
+    const token = issueSessionToken(username);
+    res.json({
+      ok: true,
+      username,
+      isAdmin: username === ADMIN_USERNAME,
+      token,
+    });
   });
 
-  app.post('/api/admin/logout', (req, res) => {
+  app.post('/api/auth/logout', (req, res) => {
     const token = extractBearerToken(req);
-    if (token) adminTokens.delete(token);
+    if (token) sessions.delete(token);
     res.json({ok: true});
   });
 
@@ -343,8 +368,10 @@ async function startServer() {
       return;
     }
     players.delete(username);
+    authAccounts.delete(username);
     pendingInvites.delete(username);
     savePlayersToDisk();
+    saveAuthAccountsToDisk();
     res.json({ok: true});
   });
 
@@ -371,7 +398,8 @@ async function startServer() {
       return;
     }
 
-    if (username === ADMIN_USERNAME && !getAuthenticatedAdmin(req)) {
+    const sess = getAuthenticatedSession(req);
+    if (username === ADMIN_USERNAME && (!sess || !sess.isAdmin)) {
       if (prev) {
         res.json({ok: true, protected: true});
         return;
