@@ -1912,7 +1912,8 @@ const I18N = {
     friendsListTitle: "My Friends ({count})",
     friendsAddedMsg: "@{user} added to friends!",
     friendsInviteSent: "Duel invite sent to @{user}! Room: {code}",
-    friendsInviteRecv: "@{user} invited you to 1v1! Room: {code}"
+    friendsInviteRecv: "@{user} invited you to 1v1! Room: {code}",
+    friendsAddDirect: "+ Add @{user} directly"
   },
   ru: {
     wins: "Победы", bags: "Сумки", step1: "Выберите режим", step2: "Выберите зону", step3: "Боец и улучшения",
@@ -3507,10 +3508,77 @@ let friendsDirectoryChannel = null;
 let friendPresencePeer = null;
 let friendPresenceLogin = null;
 let lastFriendSearchResults = [];
+let lastFriendSearchQuery = "";
 let hasSearchedFriends = false;
+let friendHeartbeatTimer = null;
+let syncedLocalAccountsDone = false;
 const liveOnlineUsers = {};
 
+async function syncPlayerRecord(username, playerName, wins, roomCode = "", touchLastSeen = true) {
+  const clean = sanitizeUserKey(username);
+  if (clean.length < 2) return;
+  try {
+    await fetch("/api/players/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: clean,
+        playerName: playerName || clean,
+        wins: Number(wins) || 0,
+        roomCode: roomCode || "",
+        touchLastSeen
+      })
+    });
+  } catch (e) {}
+}
+
+function syncAllLocalAccountsOnce() {
+  if (syncedLocalAccountsDone) return;
+  syncedLocalAccountsDone = true;
+  const accounts = loadAccounts();
+  Object.entries(accounts).forEach(([loginKey, acc]) => {
+    syncPlayerRecord(
+      loginKey,
+      (acc && acc.playerName) || loginKey,
+      (acc && acc.profile && acc.profile.wins) || 0,
+      "",
+      loginKey === currentLogin
+    );
+  });
+}
+
+async function pollServerInvites() {
+  if (!currentLogin) return;
+  try {
+    const res = await fetch(`/api/players/invites?username=${encodeURIComponent(sanitizeUserKey(currentLogin))}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && Array.isArray(data.invites)) {
+      data.invites.forEach(inv => {
+        if (inv && inv.roomCode) {
+          const input = document.getElementById("join-code-input");
+          if (input) input.value = inv.roomCode;
+          showToast(t("friendsInviteRecv").replace("{user}", inv.fromUser || "Friend").replace("{code}", inv.roomCode));
+        }
+      });
+    }
+  } catch (e) {}
+}
+
 function ensureFriendPresence() {
+  syncAllLocalAccountsOnce();
+  if (currentLogin) {
+    syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins || 0, activeRoomCode || "", true);
+  }
+  if (!friendHeartbeatTimer) {
+    friendHeartbeatTimer = setInterval(() => {
+      if (currentLogin) {
+        syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins || 0, activeRoomCode || "", true);
+        pollServerInvites();
+      }
+    }, 8000);
+  }
+
   if (!friendsDirectoryChannel && typeof BroadcastChannel !== "undefined") {
     friendsDirectoryChannel = new BroadcastChannel("stickman-friends-directory");
     friendsDirectoryChannel.onmessage = ev => {
@@ -3541,6 +3609,8 @@ function ensureFriendPresence() {
         }
         renderFriendsList();
       } else if (msg.type === "duel_invite" && currentLogin && msg.toUser === currentLogin && msg.roomCode) {
+        const input = document.getElementById("join-code-input");
+        if (input) input.value = msg.roomCode;
         showToast(t("friendsInviteRecv").replace("{user}", msg.fromUser).replace("{code}", msg.roomCode));
       }
     };
@@ -3569,6 +3639,8 @@ function ensureFriendPresence() {
                   });
                 } catch (e) {}
               } else if (data.type === "duel_invite" && data.roomCode) {
+                const input = document.getElementById("join-code-input");
+                if (input) input.value = data.roomCode;
                 showToast(t("friendsInviteRecv").replace("{user}", data.fromUser || "Friend").replace("{code}", data.roomCode));
               }
             });
@@ -3577,6 +3649,25 @@ function ensureFriendPresence() {
       });
     }
   }
+}
+
+async function refreshSavedFriendsStatus() {
+  const friends = Array.isArray(saveData.friends) ? saveData.friends : [];
+  if (friends.length === 0) return;
+  try {
+    await Promise.all(friends.map(async f => {
+      const res = await fetch(`/api/players/search?q=${encodeURIComponent(f.username)}&exclude=${encodeURIComponent(currentLogin || "")}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && Array.isArray(data.players)) {
+        const exact = data.players.find(p => p.username === f.username);
+        if (exact) {
+          liveOnlineUsers[f.username] = exact;
+        }
+      }
+    }));
+    renderFriendsList();
+  } catch (e) {}
 }
 
 function openFriendsModal() {
@@ -3593,9 +3684,11 @@ function openFriendsModal() {
   document.getElementById("friends-guest-text").textContent = t("friendsGuestHint");
   hasSearchedFriends = false;
   lastFriendSearchResults = [];
+  lastFriendSearchQuery = "";
   document.getElementById("friend-search-results").style.display = "none";
   document.getElementById("friend-search-input").value = "";
   renderFriendsList();
+  refreshSavedFriendsStatus();
   document.getElementById("friends-modal").classList.add("open");
 }
 
@@ -3612,11 +3705,20 @@ function renderFriendSearchResults() {
     return;
   }
   box.style.display = "flex";
+  const existing = new Set((saveData.friends || []).map(f => f.username));
   if (lastFriendSearchResults.length === 0) {
-    box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#94a3b8; font-weight:700;">${escapeHtml(t("friendsNotFound"))}</div>`;
+    const cleanQ = sanitizeUserKey(lastFriendSearchQuery);
+    const safeQ = escapeHtml(cleanQ);
+    const canDirectAdd = cleanQ.length >= 2 && cleanQ !== sanitizeUserKey(currentLogin) && !existing.has(cleanQ);
+    const directLabel = escapeHtml((t("friendsAddDirect") || "+ Add @{user}").replace("{user}", cleanQ));
+    box.innerHTML = `
+      <div class="friend-row" style="flex-direction:column; align-items:center; gap:8px; text-align:center;">
+        <span style="color:#94a3b8; font-weight:700;">${escapeHtml(t("friendsNotFound"))}</span>
+        ${canDirectAdd ? `<button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#2563eb);" data-add-user="${safeQ}" onclick="addFriendFromSearch(this.dataset.addUser)">${directLabel}</button>` : ""}
+      </div>
+    `;
     return;
   }
-  const existing = new Set((saveData.friends || []).map(f => f.username));
   box.innerHTML = lastFriendSearchResults.map(u => {
     const rank = getRankForWins(u.wins || 0);
     const isAdded = existing.has(u.username);
@@ -3655,19 +3757,32 @@ function renderFriendsList() {
     const rank = getRankForWins(displayWins);
     const safeUser = escapeHtml(f.username);
     const safeName = escapeHtml(displayName);
+    const roomBtn = live && live.roomCode
+      ? `<button class="btn-sm" style="background:linear-gradient(135deg,#16a34a,#15803d);" data-join-code="${escapeHtml(live.roomCode)}" onclick="joinFriendRoomCode(this.dataset.joinCode)">Join ${escapeHtml(live.roomCode)}</button>`
+      : "";
     return `
       <div class="friend-row">
         <div class="friend-meta">
           <div style="font-weight:800; color:#f8fafc;">${safeName} <span style="color:#7dd3fc; font-size:0.82rem;">@${safeUser}</span></div>
-          <div style="font-size:0.8rem; color:#94a3b8;">${rank.icon} ${escapeHtml(rank.name)} • 🏆 ${Number(displayWins) || 0}${live ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
+          <div style="font-size:0.8rem; color:#94a3b8;">${rank.icon} ${escapeHtml(rank.name)} • 🏆 ${Number(displayWins) || 0}${live && live.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
         </div>
         <div class="friend-actions">
+          ${roomBtn}
           <button class="btn-sm" data-duel-user="${safeUser}" onclick="challengeFriend(this.dataset.duelUser)">${escapeHtml(t("friendsChallenge"))}</button>
           <button class="btn-sm" style="background:#334155;" data-rem-user="${safeUser}" onclick="removeFriend(this.dataset.remUser)" title="${escapeHtml(t("friendsRemove"))}">✖</button>
         </div>
       </div>
     `;
   }).join("");
+}
+
+function joinFriendRoomCode(code) {
+  if (!code) return;
+  closeFriendsModal();
+  goToMatchSetup("online");
+  const input = document.getElementById("join-code-input");
+  if (input) input.value = code;
+  joinOnlineRoom();
 }
 
 async function searchFriendsByUsername() {
@@ -3684,6 +3799,7 @@ async function searchFriendsByUsername() {
 
   ensureFriendPresence();
   hasSearchedFriends = true;
+  lastFriendSearchQuery = raw;
   const resultsBox = document.getElementById("friend-search-results");
   resultsBox.style.display = "flex";
   resultsBox.innerHTML = `<div class="friend-row" style="justify-content:center; color:#7dd3fc; font-weight:700;">${escapeHtml(t("friendsSearching"))}</div>`;
@@ -3698,7 +3814,7 @@ async function searchFriendsByUsername() {
         username: loginKey,
         playerName: acc.playerName || loginKey,
         wins: (acc.profile && acc.profile.wins) || 0,
-        online: !!liveOnlineUsers[loginKey]
+        online: !!(liveOnlineUsers[loginKey] && liveOnlineUsers[loginKey].online)
       };
     }
   });
@@ -3709,12 +3825,34 @@ async function searchFriendsByUsername() {
     } catch (e) {}
   }
 
+  // 1) Shared server directory lookup across all devices & browsers
+  try {
+    const controller = new AbortController();
+    const abortTimer = setTimeout(() => controller.abort(), 2500);
+    const res = await fetch(
+      `/api/players/search?q=${encodeURIComponent(raw)}&exclude=${encodeURIComponent(currentLogin || "")}`,
+      { signal: controller.signal }
+    );
+    clearTimeout(abortTimer);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data.players)) {
+        data.players.forEach(p => {
+          if (p && p.username && p.username !== currentLogin) {
+            liveOnlineUsers[p.username] = p;
+            foundMap[p.username] = p;
+          }
+        });
+      }
+    }
+  } catch (e) {}
+
   lastFriendSearchResults = Object.values(foundMap);
   if (lastFriendSearchResults.length > 0) {
     renderFriendSearchResults();
   }
 
-  // Also check online PeerJS presence by exact username if online
+  // 2) Fallback live PeerJS presence check by exact username (for static hosting)
   if (navigator.onLine !== false && clean.length >= 2 && !foundMap[clean]) {
     const ok = await ensurePeerJsLoaded();
     if (ok) {
@@ -3727,7 +3865,7 @@ async function searchFriendsByUsername() {
           setTimeout(() => { try { if (tempPeer) tempPeer.destroy(); } catch (e) {} }, 250);
           resolve();
         };
-        const timer = setTimeout(finish, 2200);
+        const timer = setTimeout(finish, 1800);
         try {
           tempPeer = new Peer(PEER_RTC_CONFIG);
           tempPeer.on("open", () => {
@@ -3758,8 +3896,6 @@ async function searchFriendsByUsername() {
         }
       });
     }
-  } else {
-    await new Promise(r => setTimeout(r, 180));
   }
 
   Object.values(liveOnlineUsers).forEach(u => {
@@ -3810,6 +3946,21 @@ async function challengeFriend(username) {
   await hostOnlineRoom();
   const code = activeRoomCode;
   if (!code) return;
+  if (currentLogin) {
+    syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins || 0, code, true);
+  }
+  try {
+    fetch("/api/players/invite", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        toUser: username,
+        fromUser: currentLogin || (saveData.playerName || "Player1"),
+        fromName: saveData.playerName || currentLogin || "Player1",
+        roomCode: code
+      })
+    });
+  } catch (e) {}
   if (friendsDirectoryChannel) {
     try {
       friendsDirectoryChannel.postMessage({

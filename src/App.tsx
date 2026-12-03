@@ -12,7 +12,7 @@ import {
   Terminal,
 } from 'lucide-react';
 
-const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=5';
+const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=6';
 
 const README_CONTENT = `# Stickman Arena — Gravitron & Boss Fight
 
