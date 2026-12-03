@@ -7252,15 +7252,28 @@ async function submitAdminAuth() {
 
   const endpoint = adminServerConfigured ? "/api/admin/login" : "/api/admin/claim";
   try {
-    const res = await fetch(endpoint, {
+    let res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: ADMIN_LOGIN, password: pass })
     });
-    const data = await res.json();
-    if (!res.ok || !data.token) {
+    if (res.status === 502 || res.status === 503) {
+      await new Promise(r => setTimeout(r, 900));
+      res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: ADMIN_LOGIN, password: pass })
+      });
+    }
+    const rawText = await res.text();
+    let data = null;
+    try { data = rawText ? JSON.parse(rawText) : null; } catch (parseErr) {}
+
+    if (!res.ok || !data || !data.token) {
       if (res.status === 409) adminServerConfigured = true;
-      errEl.textContent = data.error || "Admin verification failed.";
+      errEl.textContent = (data && data.error)
+        ? data.error
+        : `Server returned HTTP ${res.status}. Please retry in a moment.`;
       errEl.style.display = "block";
       renderAdminModalState();
       return;
@@ -7301,7 +7314,7 @@ async function submitAdminAuth() {
     updateAdminVisibility();
     showToast("👑 @amir_2013 Admin Powers Unlocked!");
   } catch (e) {
-    errEl.textContent = "Server error while verifying admin.";
+    errEl.textContent = "Connection error while verifying admin. Please try again.";
     errEl.style.display = "block";
   }
 }

@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import express, {NextFunction, Request, Response} from 'express';
+import express, {type NextFunction, type Request, type Response} from 'express';
 import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
@@ -52,6 +52,7 @@ const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 const players = new Map<string, PlayerRecord>();
 const pendingInvites = new Map<string, InviteRecord[]>();
 const adminTokens = new Map<string, AdminSession>();
+let memoryAdminCreds: AdminCredsRecord | null = null;
 let announcement: AnnouncementRecord = {text: '', from: ADMIN_USERNAME, updatedAt: 0};
 
 function sanitizeUsername(raw: unknown): string {
@@ -76,6 +77,7 @@ function safeEqualStrings(a: string, b: string): boolean {
 }
 
 function readAdminCreds(): AdminCredsRecord | null {
+  if (memoryAdminCreds) return memoryAdminCreds;
   try {
     if (!fs.existsSync(ADMIN_FILE)) return null;
     const raw = fs.readFileSync(ADMIN_FILE, 'utf8');
@@ -86,7 +88,8 @@ function readAdminCreds(): AdminCredsRecord | null {
       typeof parsed.salt === 'string' &&
       typeof parsed.hash === 'string'
     ) {
-      return parsed as AdminCredsRecord;
+      memoryAdminCreds = parsed as AdminCredsRecord;
+      return memoryAdminCreds;
     }
   } catch {
     // Ignore corrupt admin file
@@ -219,21 +222,27 @@ async function startServer() {
       res.status(400).json({error: 'Password must be 4-64 characters'});
       return;
     }
+    const salt = crypto.randomBytes(16).toString('hex');
+    const record: AdminCredsRecord = {
+      username: ADMIN_USERNAME,
+      salt,
+      hash: hashSecret(password, salt),
+      claimedAt: Date.now(),
+    };
     try {
       ensureDataDir();
-      const salt = crypto.randomBytes(16).toString('hex');
-      const record: AdminCredsRecord = {
-        username: ADMIN_USERNAME,
-        salt,
-        hash: hashSecret(password, salt),
-        claimedAt: Date.now(),
-      };
       fs.writeFileSync(ADMIN_FILE, JSON.stringify(record, null, 2), {encoding: 'utf8', flag: 'wx'});
-      const token = issueAdminToken();
-      res.json({ok: true, token, adminUsername: ADMIN_USERNAME});
-    } catch {
-      res.status(409).json({error: 'Admin already claimed'});
+    } catch (err: unknown) {
+      const code = (err as {code?: string})?.code;
+      if (code === 'EEXIST') {
+        res.status(409).json({error: 'Admin already claimed'});
+        return;
+      }
+      // Fall back to in-memory creds if container filesystem is read-only
     }
+    memoryAdminCreds = record;
+    const token = issueAdminToken();
+    res.json({ok: true, token, adminUsername: ADMIN_USERNAME});
   });
 
   app.post('/api/admin/login', (req, res) => {
