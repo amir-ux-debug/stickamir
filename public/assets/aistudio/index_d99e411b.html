@@ -1328,6 +1328,46 @@
       border: 1px solid rgba(148, 163, 184, 0.22);
       text-align: left;
     }
+
+    .friends-card {
+      max-width: 540px;
+      max-height: 86vh;
+      overflow-y: auto;
+      border-color: rgba(56, 189, 248, 0.6);
+      align-items: stretch;
+      text-align: left;
+    }
+
+    .friend-search-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .friend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+
+    .friend-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .friend-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -1378,6 +1418,10 @@
         <span>🎒</span>
         <span id="lbl-bags">Bags</span>: <span id="bags-val">1</span>
       </button>
+      <button class="pill" id="open-friends-top-btn" onclick="openFriendsModal()" style="cursor:pointer; border-color:rgba(56,189,248,0.45); color:#bae6fd;">
+        <span>👥</span>
+        <span id="lbl-friends-top">Friends</span>: <span id="friends-count-top">0</span>
+      </button>
       <select id="lang-select" class="lang-select" aria-label="Language">
         <option value="en">🇬🇧 English</option>
         <option value="ru">🇷🇺 Русский</option>
@@ -1421,6 +1465,12 @@
           <span class="nav-icon">👹</span>
           <span id="home-btn-boss">Boss Fight</span>
           <span class="nav-sub" id="home-sub-boss">Co-op Raid (Max 5)</span>
+        </button>
+
+        <button class="home-nav-btn" style="border-color:rgba(56,189,248,0.45);" onclick="openFriendsModal()">
+          <span class="nav-icon">👥</span>
+          <span id="home-btn-friends">Friends</span>
+          <span class="nav-sub" id="home-sub-friends">Find by username</span>
         </button>
 
         <button class="home-nav-btn" onclick="openProfileModal()">
@@ -1734,6 +1784,34 @@
       <button class="btn-sm" id="btn-close-hub-modal" style="width:100%; padding:10px; font-size:1rem; background:#334155;" onclick="closeHubModal()">CLOSE</button>
     </div>
   </div>
+
+  <!-- FRIENDS MODAL -->
+  <div class="modal-backdrop" id="friends-modal">
+    <div class="modal-card friends-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <h2 id="friends-modal-title" style="color:#7dd3fc; font-size:1.3rem;">👥 FRIENDS</h2>
+        <span id="friends-self-badge" style="font-size:0.82rem; font-weight:700; color:#bae6fd; background:rgba(15,23,42,0.9); border:1px solid rgba(56,189,248,0.4); padding:4px 10px; border-radius:999px;">Guest</span>
+      </div>
+
+      <div id="friends-guest-banner" style="display:none; font-size:0.84rem; color:#fde047; background:rgba(250,204,21,0.1); border:1px solid rgba(250,204,21,0.35); border-radius:10px; padding:8px 10px;">
+        <span id="friends-guest-text">Register or login with a username so friends can find you!</span>
+      </div>
+
+      <div class="friend-search-row">
+        <input type="text" id="friend-search-input" class="auth-input" maxlength="20" placeholder="Search by username..." onkeydown="if(event.key==='Enter') searchFriendsByUsername();" />
+        <button class="btn-sm" id="btn-friend-search" style="padding:0 16px; white-space:nowrap;" onclick="searchFriendsByUsername()">Search</button>
+      </div>
+
+      <div id="friend-search-results" style="display:none; flex-direction:column; gap:8px;"></div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:4px;">
+        <strong id="lbl-my-friends" style="font-family:'Orbitron',sans-serif; font-size:0.86rem; color:#e2e8f0;">My Friends (0)</strong>
+      </div>
+      <div id="friends-list-box" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+      <button class="btn-sm" id="btn-close-friends-modal" style="width:100%; padding:10px; font-size:1rem; background:#334155; margin-top:4px;" onclick="closeFriendsModal()">CLOSE</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1815,7 +1893,26 @@ const I18N = {
     draw: "DRAW!",
     timeUp: "⏱ TIME UP!",
     drawRewards: "+10 🪙 Draw Coins",
-    continueBtn: "CONTINUE"
+    continueBtn: "CONTINUE",
+    homeFriends: "Friends",
+    homeFriendsSub: "Find by username",
+    friendsTitle: "👥 FRIENDS",
+    friendsYourUser: "Your Username: @{user}",
+    friendsSearchPh: "Search by username...",
+    friendsSearchBtn: "Search",
+    friendsAdd: "+ Add",
+    friendsAdded: "Added ✔",
+    friendsRemove: "Remove",
+    friendsEmpty: "No friends yet. Search by username above!",
+    friendsNotFound: "No player found with that username.",
+    friendsSearching: "Searching by username...",
+    friendsChallenge: "⚔️ 1v1",
+    friendsSelfErr: "You cannot add yourself!",
+    friendsGuestHint: "Login or register a username so friends can find you!",
+    friendsListTitle: "My Friends ({count})",
+    friendsAddedMsg: "@{user} added to friends!",
+    friendsInviteSent: "Duel invite sent to @{user}! Room: {code}",
+    friendsInviteRecv: "@{user} invited you to 1v1! Room: {code}"
   },
   ru: {
     wins: "Победы", bags: "Сумки", step1: "Выберите режим", step2: "Выберите зону", step3: "Боец и улучшения",
@@ -1882,7 +1979,26 @@ const I18N = {
     authWelcome: "Добро пожаловать, {name}!",
     draw: "НИЧЬЯ!",
     timeUp: "⏱ ВРЕМЯ ВЫШЛО!",
-    drawRewards: "+10 🪙 Монет за ничью"
+    drawRewards: "+10 🪙 Монет за ничью",
+    homeFriends: "Друзья",
+    homeFriendsSub: "Поиск по логину",
+    friendsTitle: "👥 ДРУЗЬЯ",
+    friendsYourUser: "Ваш логин: @{user}",
+    friendsSearchPh: "Введите username (логин)...",
+    friendsSearchBtn: "Найти",
+    friendsAdd: "+ Добавить",
+    friendsAdded: "В друзьях ✔",
+    friendsRemove: "Удалить",
+    friendsEmpty: "Список друзей пуст. Найдите друга по логину!",
+    friendsNotFound: "Игрок с таким логином не найден.",
+    friendsSearching: "Поиск игрока...",
+    friendsChallenge: "⚔️ 1v1",
+    friendsSelfErr: "Нельзя добавить самого себя!",
+    friendsGuestHint: "Войдите или зарегистрируйтесь, чтобы друзья могли найти вас!",
+    friendsListTitle: "Мои друзья ({count})",
+    friendsAddedMsg: "@{user} добавлен в друзья!",
+    friendsInviteSent: "Приглашение отправлено @{user}! Код: {code}",
+    friendsInviteRecv: "@{user} зовёт на дуэль! Код: {code}"
   },
   uz: {
     wins: "G'alabalar", bags: "Qoplar", step1: "Rejimni tanlang", step2: "Zonani tanlang", step3: "Jangchi va kuchaytirish",
@@ -1949,7 +2065,26 @@ const I18N = {
     authWelcome: "Xush kelibsiz, {name}!",
     draw: "DURRANG!",
     timeUp: "⏱ VAQT TUGADI!",
-    drawRewards: "+10 🪙 Durrang tangasi"
+    drawRewards: "+10 🪙 Durrang tangasi",
+    homeFriends: "Do'stlar",
+    homeFriendsSub: "Username orqali qidirish",
+    friendsTitle: "👥 DO'STLAR",
+    friendsYourUser: "Sizning username: @{user}",
+    friendsSearchPh: "Username kiriting...",
+    friendsSearchBtn: "Qidirish",
+    friendsAdd: "+ Qo'shish",
+    friendsAdded: "Qo'shilgan ✔",
+    friendsRemove: "O'chirish",
+    friendsEmpty: "Hali do'stlar yo'q. Yuqorida username orqali qidiring!",
+    friendsNotFound: "Bunday username topilmadi.",
+    friendsSearching: "Qidirilmoqda...",
+    friendsChallenge: "⚔️ 1v1",
+    friendsSelfErr: "O'zingizni qo'sha olmaysiz!",
+    friendsGuestHint: "Do'stlaringiz sizni topishi uchun login qiling yoki ro'yxatdan o'ting!",
+    friendsListTitle: "Do'stlarim ({count})",
+    friendsAddedMsg: "@{user} do'stlarga qo'shildi!",
+    friendsInviteSent: "@{user} ga duel taklifi yuborildi! Xona: {code}",
+    friendsInviteRecv: "@{user} sizni 1v1 jangga chaqirdi! Xona: {code}"
   },
   fr: {
     wins: "Victoires", bags: "Sacs", step1: "Choisir le Mode", step2: "Choisir la Zone", step3: "Combattant & Amélioration",
@@ -2016,7 +2151,26 @@ const I18N = {
     authWelcome: "Bienvenue, {name} !",
     draw: "ÉGALITÉ !",
     timeUp: "⏱ TEMPS ÉCOULÉ !",
-    drawRewards: "+10 🪙 Pièces d'égalité"
+    drawRewards: "+10 🪙 Pièces d'égalité",
+    homeFriends: "Amis",
+    homeFriendsSub: "Trouver par pseudo",
+    friendsTitle: "👥 AMIS",
+    friendsYourUser: "Votre identifiant : @{user}",
+    friendsSearchPh: "Rechercher par identifiant...",
+    friendsSearchBtn: "Chercher",
+    friendsAdd: "+ Ajouter",
+    friendsAdded: "Ajouté ✔",
+    friendsRemove: "Retirer",
+    friendsEmpty: "Aucun ami. Recherchez par identifiant ci-dessus !",
+    friendsNotFound: "Aucun joueur trouvé avec cet identifiant.",
+    friendsSearching: "Recherche en cours...",
+    friendsChallenge: "⚔️ 1v1",
+    friendsSelfErr: "Vous ne pouvez pas vous ajouter !",
+    friendsGuestHint: "Connectez-vous pour que vos amis puissent vous trouver !",
+    friendsListTitle: "Mes Amis ({count})",
+    friendsAddedMsg: "@{user} ajouté aux amis !",
+    friendsInviteSent: "Invitation envoyée à @{user} ! Salon : {code}",
+    friendsInviteRecv: "@{user} vous invite en 1v1 ! Salon : {code}"
   },
   es: {
     wins: "Victorias", bags: "Bolsas", step1: "Elegir Modo", step2: "Elegir Zona", step3: "Luchador y Mejoras",
@@ -2083,7 +2237,26 @@ const I18N = {
     authWelcome: "¡Bienvenido, {name}!",
     draw: "¡EMPATE!",
     timeUp: "⏱ ¡TIEMPO AGOTADO!",
-    drawRewards: "+10 🪙 Monedas de empate"
+    drawRewards: "+10 🪙 Monedas de empate",
+    homeFriends: "Amigos",
+    homeFriendsSub: "Buscar por usuario",
+    friendsTitle: "👥 AMIGOS",
+    friendsYourUser: "Tu usuario: @{user}",
+    friendsSearchPh: "Buscar por usuario...",
+    friendsSearchBtn: "Buscar",
+    friendsAdd: "+ Añadir",
+    friendsAdded: "Añadido ✔",
+    friendsRemove: "Eliminar",
+    friendsEmpty: "Sin amigos aún. ¡Busca por nombre de usuario!",
+    friendsNotFound: "No se encontró ningún jugador con ese usuario.",
+    friendsSearching: "Buscando jugador...",
+    friendsChallenge: "⚔️ 1v1",
+    friendsSelfErr: "¡No puedes añadirte a ti mismo!",
+    friendsGuestHint: "¡Inicia sesión o regístrate para que tus amigos te encuentren!",
+    friendsListTitle: "Mis Amigos ({count})",
+    friendsAddedMsg: "¡@{user} añadido a amigos!",
+    friendsInviteSent: "¡Invitación enviada a @{user}! Sala: {code}",
+    friendsInviteRecv: "¡@{user} te invitó a 1v1! Sala: {code}"
   },
   pt: {
     wins: "Vitórias", bags: "Bolsas", step1: "Escolher Modo", step2: "Escolher Zona", step3: "Lutador e Melhorias",
@@ -2150,7 +2323,26 @@ const I18N = {
     authWelcome: "Bem-vindo, {name}!",
     draw: "EMPATE!",
     timeUp: "⏱ TEMPO ESGOTADO!",
-    drawRewards: "+10 🪙 Moedas de empate"
+    drawRewards: "+10 🪙 Moedas de empate",
+    homeFriends: "Amigos",
+    homeFriendsSub: "Buscar por usuário",
+    friendsTitle: "👥 AMIGOS",
+    friendsYourUser: "Seu usuário: @{user}",
+    friendsSearchPh: "Buscar por usuário...",
+    friendsSearchBtn: "Buscar",
+    friendsAdd: "+ Adicionar",
+    friendsAdded: "Adicionado ✔",
+    friendsRemove: "Remover",
+    friendsEmpty: "Nenhum amigo ainda. Busque por nome de usuário acima!",
+    friendsNotFound: "Nenhum jogador encontrado com esse usuário.",
+    friendsSearching: "Buscando jogador...",
+    friendsChallenge: "⚔️ 1v1",
+    friendsSelfErr: "Você não pode se adicionar!",
+    friendsGuestHint: "Entre ou cadastre-se para que seus amigos encontrem você!",
+    friendsListTitle: "Meus Amigos ({count})",
+    friendsAddedMsg: "@{user} adicionado aos amigos!",
+    friendsInviteSent: "Convite enviado para @{user}! Sala: {code}",
+    friendsInviteRecv: "@{user} convidou você para 1v1! Sala: {code}"
   }
 };
 
@@ -2271,6 +2463,7 @@ const DEFAULT_SAVE = {
   upgrades: { red: 0, hydro: 0, green: 0, yellow: 0, purple: 0, surgeon: 0 },
   wins: 0,
   highestRankClaimed: 0,
+  friends: [],
   lang: "uz",
   muted: false,
   musicEnabled: true
@@ -2413,6 +2606,7 @@ function handleLoginSubmit() {
     upgrades: { ...DEFAULT_SAVE.upgrades, ...((acc.profile && acc.profile.upgrades) || {}) }
   };
   persistSave();
+  ensureFriendPresence();
   closeAuthModal();
   renderMenu();
   if (!matchActive) showHomeMenu();
@@ -2451,6 +2645,7 @@ function handleRegisterSubmit() {
   localStorage.setItem(SESSION_KEY, login);
   saveData = freshProfile;
   persistSave();
+  ensureFriendPresence();
   closeAuthModal();
   renderMenu();
   if (!matchActive) showHomeMenu();
@@ -3087,6 +3282,10 @@ function renderMenu() {
   document.getElementById("coins-val").textContent = saveData.coins;
   document.getElementById("lbl-bags").textContent = t("bags");
   document.getElementById("bags-val").textContent = saveData.bags;
+  const fTopLbl = document.getElementById("lbl-friends-top");
+  if (fTopLbl) fTopLbl.textContent = t("homeFriends");
+  const fTopCnt = document.getElementById("friends-count-top");
+  if (fTopCnt) fTopCnt.textContent = Array.isArray(saveData.friends) ? saveData.friends.length : 0;
   updateHomeTexts();
   const bagBtn = document.getElementById("open-bag-top-btn");
   bagBtn.classList.toggle("has-bags", saveData.bags > 0);
@@ -3264,6 +3463,10 @@ function updateHomeTexts() {
   if (hbBoss) hbBoss.textContent = t("homeBoss");
   const hsBoss = document.getElementById("home-sub-boss");
   if (hsBoss) hsBoss.textContent = t("homeBossSub");
+  const hbFriends = document.getElementById("home-btn-friends");
+  if (hbFriends) hbFriends.textContent = t("homeFriends");
+  const hsFriends = document.getElementById("home-sub-friends");
+  if (hsFriends) hsFriends.textContent = t("homeFriendsSub");
   const hbProf = document.getElementById("home-btn-profile");
   if (hbProf) hbProf.textContent = t("homeProfile");
   const hsProf = document.getElementById("home-sub-profile");
@@ -3275,6 +3478,370 @@ function updateHomeTexts() {
   const closeHubBtn = document.getElementById("btn-close-hub-modal");
   if (closeHubBtn) closeHubBtn.textContent = t("close");
 }
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function sanitizeUserKey(username) {
+  return String(username || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+}
+
+function getRankForWins(wins) {
+  const rankList = I18N[saveData.lang]?.ranks || I18N.en.ranks;
+  const thresholds = [0,2,4,7,10,14,18,23,28,34,40,47,54,62,70,79,88,98,110,125,145];
+  const icons = ["🛡️","🛡️","🛡️","🥇","🥇","🥇","🔷","🔷","🔷","💎","💎","💎","✳️","✳️","✳️","♦️","♦️","♦️","🔮","🔮","👑"];
+  let idx = 0;
+  for (let i = 0; i < thresholds.length; i++) {
+    if ((Number(wins) || 0) >= thresholds[i]) idx = i;
+  }
+  return { name: rankList[idx] || rankList[0], icon: icons[idx] || "🛡️" };
+}
+
+let friendsDirectoryChannel = null;
+let friendPresencePeer = null;
+let friendPresenceLogin = null;
+let lastFriendSearchResults = [];
+let hasSearchedFriends = false;
+const liveOnlineUsers = {};
+
+function ensureFriendPresence() {
+  if (!friendsDirectoryChannel && typeof BroadcastChannel !== "undefined") {
+    friendsDirectoryChannel = new BroadcastChannel("stickman-friends-directory");
+    friendsDirectoryChannel.onmessage = ev => {
+      const msg = ev.data;
+      if (!msg || typeof msg !== "object") return;
+      if (msg.type === "friend_lookup" && currentLogin && msg.requester !== currentLogin) {
+        const q = sanitizeUserKey(msg.query);
+        const myKey = sanitizeUserKey(currentLogin);
+        if (!q || myKey.includes(q) || (saveData.playerName || "").toLowerCase().includes(q)) {
+          friendsDirectoryChannel.postMessage({
+            type: "friend_lookup_reply",
+            targetRequester: msg.requester,
+            user: {
+              username: currentLogin,
+              playerName: saveData.playerName || currentLogin,
+              wins: saveData.wins || 0,
+              roomCode: activeRoomCode || "",
+              online: true
+            }
+          });
+        }
+      } else if (msg.type === "friend_lookup_reply" && msg.user && msg.user.username !== currentLogin) {
+        liveOnlineUsers[msg.user.username] = msg.user;
+        if (hasSearchedFriends) {
+          const exists = lastFriendSearchResults.some(u => u.username === msg.user.username);
+          if (!exists) lastFriendSearchResults.push(msg.user);
+          renderFriendSearchResults();
+        }
+        renderFriendsList();
+      } else if (msg.type === "duel_invite" && currentLogin && msg.toUser === currentLogin && msg.roomCode) {
+        showToast(t("friendsInviteRecv").replace("{user}", msg.fromUser).replace("{code}", msg.roomCode));
+      }
+    };
+  }
+
+  if (currentLogin && navigator.onLine !== false) {
+    const clean = sanitizeUserKey(currentLogin);
+    if (clean.length >= 2 && friendPresenceLogin !== clean) {
+      if (friendPresencePeer) { try { friendPresencePeer.destroy(); } catch (e) {} friendPresencePeer = null; }
+      friendPresenceLogin = clean;
+      ensurePeerJsLoaded().then(ok => {
+        if (!ok || !currentLogin || sanitizeUserKey(currentLogin) !== clean) return;
+        try {
+          friendPresencePeer = new Peer("animvs-u-" + clean, PEER_RTC_CONFIG);
+          friendPresencePeer.on("connection", conn => {
+            conn.on("data", data => {
+              if (!data || typeof data !== "object") return;
+              if (data.type === "who") {
+                try {
+                  conn.send({
+                    type: "who_reply",
+                    username: currentLogin,
+                    playerName: saveData.playerName || currentLogin,
+                    wins: saveData.wins || 0,
+                    roomCode: activeRoomCode || ""
+                  });
+                } catch (e) {}
+              } else if (data.type === "duel_invite" && data.roomCode) {
+                showToast(t("friendsInviteRecv").replace("{user}", data.fromUser || "Friend").replace("{code}", data.roomCode));
+              }
+            });
+          });
+        } catch (e) {}
+      });
+    }
+  }
+}
+
+function openFriendsModal() {
+  if (!Array.isArray(saveData.friends)) saveData.friends = [];
+  ensureFriendPresence();
+  document.getElementById("friends-modal-title").textContent = t("friendsTitle");
+  document.getElementById("friend-search-input").placeholder = t("friendsSearchPh");
+  document.getElementById("btn-friend-search").textContent = t("friendsSearchBtn");
+  document.getElementById("btn-close-friends-modal").textContent = t("close");
+  document.getElementById("friends-self-badge").textContent = currentLogin
+    ? t("friendsYourUser").replace("{user}", currentLogin)
+    : "Guest";
+  document.getElementById("friends-guest-banner").style.display = currentLogin ? "none" : "block";
+  document.getElementById("friends-guest-text").textContent = t("friendsGuestHint");
+  hasSearchedFriends = false;
+  lastFriendSearchResults = [];
+  document.getElementById("friend-search-results").style.display = "none";
+  document.getElementById("friend-search-input").value = "";
+  renderFriendsList();
+  document.getElementById("friends-modal").classList.add("open");
+}
+
+function closeFriendsModal() {
+  document.getElementById("friends-modal").classList.remove("open");
+  renderMenu();
+}
+
+function renderFriendSearchResults() {
+  const box = document.getElementById("friend-search-results");
+  if (!hasSearchedFriends) {
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+  box.style.display = "flex";
+  if (lastFriendSearchResults.length === 0) {
+    box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#94a3b8; font-weight:700;">${escapeHtml(t("friendsNotFound"))}</div>`;
+    return;
+  }
+  const existing = new Set((saveData.friends || []).map(f => f.username));
+  box.innerHTML = lastFriendSearchResults.map(u => {
+    const rank = getRankForWins(u.wins || 0);
+    const isAdded = existing.has(u.username);
+    const safeUser = escapeHtml(u.username);
+    const safeName = escapeHtml(u.playerName || u.username);
+    return `
+      <div class="friend-row" style="border-color:rgba(56,189,248,0.45);">
+        <div class="friend-meta">
+          <div style="font-weight:800; color:#f8fafc;">${safeName} <span style="color:#7dd3fc; font-size:0.82rem;">@${safeUser}</span></div>
+          <div style="font-size:0.8rem; color:#94a3b8;">${rank.icon} ${escapeHtml(rank.name)} • 🏆 ${Number(u.wins) || 0}${u.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
+        </div>
+        <div class="friend-actions">
+          <button class="btn-sm" ${isAdded ? "disabled style='opacity:0.6; background:#1e293b;'" : "style='background:linear-gradient(135deg,#16a34a,#15803d);'"} data-add-user="${safeUser}" onclick="addFriendFromSearch(this.dataset.addUser)">
+            ${isAdded ? escapeHtml(t("friendsAdded")) : escapeHtml(t("friendsAdd"))}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderFriendsList() {
+  const friends = Array.isArray(saveData.friends) ? saveData.friends : [];
+  document.getElementById("lbl-my-friends").textContent = t("friendsListTitle").replace("{count}", friends.length);
+  const box = document.getElementById("friends-list-box");
+  if (friends.length === 0) {
+    box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#94a3b8; font-weight:700;">${escapeHtml(t("friendsEmpty"))}</div>`;
+    return;
+  }
+  const accounts = loadAccounts();
+  box.innerHTML = friends.map(f => {
+    const acc = accounts[f.username];
+    const live = liveOnlineUsers[f.username];
+    const displayWins = live ? live.wins : (acc && acc.profile ? acc.profile.wins : (f.wins || 0));
+    const displayName = live ? live.playerName : (acc ? acc.playerName : (f.playerName || f.username));
+    const rank = getRankForWins(displayWins);
+    const safeUser = escapeHtml(f.username);
+    const safeName = escapeHtml(displayName);
+    return `
+      <div class="friend-row">
+        <div class="friend-meta">
+          <div style="font-weight:800; color:#f8fafc;">${safeName} <span style="color:#7dd3fc; font-size:0.82rem;">@${safeUser}</span></div>
+          <div style="font-size:0.8rem; color:#94a3b8;">${rank.icon} ${escapeHtml(rank.name)} • 🏆 ${Number(displayWins) || 0}${live ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
+        </div>
+        <div class="friend-actions">
+          <button class="btn-sm" data-duel-user="${safeUser}" onclick="challengeFriend(this.dataset.duelUser)">${escapeHtml(t("friendsChallenge"))}</button>
+          <button class="btn-sm" style="background:#334155;" data-rem-user="${safeUser}" onclick="removeFriend(this.dataset.remUser)" title="${escapeHtml(t("friendsRemove"))}">✖</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function searchFriendsByUsername() {
+  const raw = document.getElementById("friend-search-input").value.trim().toLowerCase().replace(/^@/, "");
+  const clean = sanitizeUserKey(raw);
+  if (raw.length < 2) {
+    showToast(t("friendsSearchPh"));
+    return;
+  }
+  if (currentLogin && raw === currentLogin) {
+    showToast(t("friendsSelfErr"));
+    return;
+  }
+
+  ensureFriendPresence();
+  hasSearchedFriends = true;
+  const resultsBox = document.getElementById("friend-search-results");
+  resultsBox.style.display = "flex";
+  resultsBox.innerHTML = `<div class="friend-row" style="justify-content:center; color:#7dd3fc; font-weight:700;">${escapeHtml(t("friendsSearching"))}</div>`;
+
+  const foundMap = {};
+  const accounts = loadAccounts();
+  Object.entries(accounts).forEach(([loginKey, acc]) => {
+    if (loginKey === currentLogin) return;
+    const nick = (acc.playerName || "").toLowerCase();
+    if (loginKey.includes(raw) || nick.includes(raw)) {
+      foundMap[loginKey] = {
+        username: loginKey,
+        playerName: acc.playerName || loginKey,
+        wins: (acc.profile && acc.profile.wins) || 0,
+        online: !!liveOnlineUsers[loginKey]
+      };
+    }
+  });
+
+  if (friendsDirectoryChannel) {
+    try {
+      friendsDirectoryChannel.postMessage({ type: "friend_lookup", query: raw, requester: currentLogin || "guest" });
+    } catch (e) {}
+  }
+
+  lastFriendSearchResults = Object.values(foundMap);
+  if (lastFriendSearchResults.length > 0) {
+    renderFriendSearchResults();
+  }
+
+  // Also check online PeerJS presence by exact username if online
+  if (navigator.onLine !== false && clean.length >= 2 && !foundMap[clean]) {
+    const ok = await ensurePeerJsLoaded();
+    if (ok) {
+      await new Promise(resolve => {
+        let done = false;
+        let tempPeer = null;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          setTimeout(() => { try { if (tempPeer) tempPeer.destroy(); } catch (e) {} }, 250);
+          resolve();
+        };
+        const timer = setTimeout(finish, 2200);
+        try {
+          tempPeer = new Peer(PEER_RTC_CONFIG);
+          tempPeer.on("open", () => {
+            const c = tempPeer.connect("animvs-u-" + clean, { reliable: true });
+            c.on("open", () => { try { c.send({ type: "who" }); } catch (e) {} });
+            c.on("data", d => {
+              if (d && d.type === "who_reply" && d.username) {
+                clearTimeout(timer);
+                const uObj = {
+                  username: d.username,
+                  playerName: d.playerName || d.username,
+                  wins: d.wins || 0,
+                  roomCode: d.roomCode || "",
+                  online: true
+                };
+                liveOnlineUsers[uObj.username] = uObj;
+                foundMap[uObj.username] = uObj;
+                lastFriendSearchResults = Object.values(foundMap);
+                finish();
+              }
+            });
+            c.on("error", () => { clearTimeout(timer); finish(); });
+          });
+          tempPeer.on("error", () => { clearTimeout(timer); finish(); });
+        } catch (e) {
+          clearTimeout(timer);
+          finish();
+        }
+      });
+    }
+  } else {
+    await new Promise(r => setTimeout(r, 180));
+  }
+
+  Object.values(liveOnlineUsers).forEach(u => {
+    if (u.username !== currentLogin && (u.username.includes(raw) || (u.playerName || "").toLowerCase().includes(raw))) {
+      foundMap[u.username] = u;
+    }
+  });
+
+  lastFriendSearchResults = Object.values(foundMap);
+  renderFriendSearchResults();
+}
+
+function addFriendFromSearch(username) {
+  if (!username || username === currentLogin) return;
+  if (!Array.isArray(saveData.friends)) saveData.friends = [];
+  if (saveData.friends.some(f => f.username === username)) return;
+
+  const match = lastFriendSearchResults.find(u => u.username === username);
+  const accounts = loadAccounts();
+  const acc = accounts[username];
+  const friendObj = {
+    username,
+    playerName: (match && match.playerName) || (acc && acc.playerName) || username,
+    wins: (match && match.wins) || (acc && acc.profile && acc.profile.wins) || 0
+  };
+  saveData.friends.push(friendObj);
+  persistSave();
+  playSfx("heal");
+  renderFriendSearchResults();
+  renderFriendsList();
+  renderMenu();
+  showToast(t("friendsAddedMsg").replace("{user}", username));
+}
+
+function removeFriend(username) {
+  if (!Array.isArray(saveData.friends)) return;
+  saveData.friends = saveData.friends.filter(f => f.username !== username);
+  persistSave();
+  renderFriendsList();
+  renderFriendSearchResults();
+  renderMenu();
+}
+
+async function challengeFriend(username) {
+  closeFriendsModal();
+  goToMatchSetup("online");
+  if (navigator.onLine === false) return;
+  await hostOnlineRoom();
+  const code = activeRoomCode;
+  if (!code) return;
+  if (friendsDirectoryChannel) {
+    try {
+      friendsDirectoryChannel.postMessage({
+        type: "duel_invite",
+        toUser: username,
+        fromUser: currentLogin || (saveData.playerName || "Player1"),
+        roomCode: code
+      });
+    } catch (e) {}
+  }
+  const clean = sanitizeUserKey(username);
+  if (clean.length >= 2) {
+    ensurePeerJsLoaded().then(ok => {
+      if (!ok) return;
+      try {
+        const invPeer = new Peer(PEER_RTC_CONFIG);
+        invPeer.on("open", () => {
+          const c = invPeer.connect("animvs-u-" + clean, { reliable: true });
+          c.on("open", () => {
+            try { c.send({ type: "duel_invite", fromUser: currentLogin || (saveData.playerName || "Player1"), roomCode: code }); } catch (e) {}
+            setTimeout(() => { try { invPeer.destroy(); } catch (e) {} }, 600);
+          });
+          c.on("error", () => { try { invPeer.destroy(); } catch (e) {} });
+        });
+        invPeer.on("error", () => { try { invPeer.destroy(); } catch (e) {} });
+      } catch (e) {}
+    });
+  }
+  showToast(t("friendsInviteSent").replace("{user}", username).replace("{code}", code));
+}
+
+ensureFriendPresence();
 
 let selectedDeviceMode = null;
 
