@@ -1579,6 +1579,7 @@
       </div>
 
       <div class="hud-center">
+        <div id="hud-match-timer" style="background:rgba(8,12,24,0.92); border:1px solid rgba(56,189,248,0.45); padding:4px 14px; border-radius:999px; font-family:'Orbitron',sans-serif; font-weight:900; font-size:0.98rem; color:#f8fafc; letter-spacing:1px;">02:00</div>
         <div style="background:rgba(8,12,24,0.85); border:1px solid rgba(148,163,184,0.3); padding:4px 12px; border-radius:999px; font-family:'Orbitron',sans-serif; font-weight:800; font-size:0.85rem;" id="hud-zone-label">ZONE 1</div>
         <div id="hud-team-count" style="display:none; background:rgba(15,23,42,0.88); border:1px solid rgba(250,204,21,0.4); padding:2px 10px; border-radius:999px; font-family:'Orbitron',sans-serif; font-size:0.72rem; color:#fde047;">2 vs 2</div>
         <button class="forfeit-btn" id="btn-exit-match" onclick="exitMatchEarly()">✖ EXIT</button>
@@ -1811,6 +1812,9 @@ const I18N = {
     close: "CLOSE",
     victory: "VICTORY!",
     defeat: "DEFEAT",
+    draw: "DRAW!",
+    timeUp: "⏱ TIME UP!",
+    drawRewards: "+10 🪙 Draw Coins",
     continueBtn: "CONTINUE"
   },
   ru: {
@@ -1875,7 +1879,10 @@ const I18N = {
     authFillFields: "Введите логин и пароль (мин. 3 символа).",
     authInvalidCreds: "Неверный логин или пароль.",
     authExists: "Такой логин уже занят.",
-    authWelcome: "Добро пожаловать, {name}!"
+    authWelcome: "Добро пожаловать, {name}!",
+    draw: "НИЧЬЯ!",
+    timeUp: "⏱ ВРЕМЯ ВЫШЛО!",
+    drawRewards: "+10 🪙 Монет за ничью"
   },
   uz: {
     wins: "G'alabalar", bags: "Qoplar", step1: "Rejimni tanlang", step2: "Zonani tanlang", step3: "Jangchi va kuchaytirish",
@@ -1939,7 +1946,10 @@ const I18N = {
     authFillFields: "Login va parolni kiriting (kamida 3 belgi).",
     authInvalidCreds: "Login yoki parol noto'g'ri.",
     authExists: "Bu login allaqachon mavjud.",
-    authWelcome: "Xush kelibsiz, {name}!"
+    authWelcome: "Xush kelibsiz, {name}!",
+    draw: "DURRANG!",
+    timeUp: "⏱ VAQT TUGADI!",
+    drawRewards: "+10 🪙 Durrang tangasi"
   },
   fr: {
     wins: "Victoires", bags: "Sacs", step1: "Choisir le Mode", step2: "Choisir la Zone", step3: "Combattant & Amélioration",
@@ -2003,7 +2013,10 @@ const I18N = {
     authFillFields: "Entrez identifiant et mot de passe (min. 3 car.).",
     authInvalidCreds: "Identifiant ou mot de passe incorrect.",
     authExists: "Cet identifiant existe déjà.",
-    authWelcome: "Bienvenue, {name} !"
+    authWelcome: "Bienvenue, {name} !",
+    draw: "ÉGALITÉ !",
+    timeUp: "⏱ TEMPS ÉCOULÉ !",
+    drawRewards: "+10 🪙 Pièces d'égalité"
   },
   es: {
     wins: "Victorias", bags: "Bolsas", step1: "Elegir Modo", step2: "Elegir Zona", step3: "Luchador y Mejoras",
@@ -2067,7 +2080,10 @@ const I18N = {
     authFillFields: "Ingresa usuario y contraseña (mín. 3 car.).",
     authInvalidCreds: "Usuario o contraseña incorrectos.",
     authExists: "Ese usuario ya existe.",
-    authWelcome: "¡Bienvenido, {name}!"
+    authWelcome: "¡Bienvenido, {name}!",
+    draw: "¡EMPATE!",
+    timeUp: "⏱ ¡TIEMPO AGOTADO!",
+    drawRewards: "+10 🪙 Monedas de empate"
   },
   pt: {
     wins: "Vitórias", bags: "Bolsas", step1: "Escolher Modo", step2: "Escolher Zona", step3: "Lutador e Melhorias",
@@ -2131,7 +2147,10 @@ const I18N = {
     authFillFields: "Digite login e senha (mín. 3 car.).",
     authInvalidCreds: "Login ou senha inválidos.",
     authExists: "Esse login já existe.",
-    authWelcome: "Bem-vindo, {name}!"
+    authWelcome: "Bem-vindo, {name}!",
+    draw: "EMPATE!",
+    timeUp: "⏱ TEMPO ESGOTADO!",
+    drawRewards: "+10 🪙 Moedas de empate"
   }
 };
 
@@ -3460,6 +3479,9 @@ const FLOOR_Y = 595;
 const GRAVITY = 1850;
 const DASH_COST = 30;
 const DASH_CD = 1.4;
+const MATCH_DURATION_SEC = 120;
+let matchTimeLeft = MATCH_DURATION_SEC;
+let teamInitialJon = { 0: 1, 1: 1 };
 
 const keys = { left: false, right: false, down: false, jumpPressed: false };
 
@@ -3807,6 +3829,14 @@ function launchCombatEngine(isOnline, modeOverride = null) {
     fighters.push(createFighterEntity(1, enemyId, enemyLv, !isOnline, 1, 970));
   }
 
+  matchTimeLeft = MATCH_DURATION_SEC;
+  const sumTeamStartJon = teamNum => {
+    const activeTotal = fighters.filter(f => f.team === teamNum).reduce((s, f) => s + f.maxJon, 0);
+    const reserveTotal = reserveQueue.filter(r => r.team === teamNum).reduce((s, r) => s + getFighterStats(r.fighterId, r.lv).maxJon, 0);
+    return Math.max(1, activeTotal + reserveTotal);
+  };
+  teamInitialJon = { 0: sumTeamStartJon(0), 1: sumTeamStartJon(1) };
+
   document.getElementById("home-menu-screen").style.display = "none";
   document.getElementById("menu-screen").style.display = "none";
   document.getElementById("arena-screen").style.display = "block";
@@ -3836,6 +3866,12 @@ function setupCombatHud(p1, p2) {
 
   document.getElementById("hud-zone-label").textContent = t(ZONES[selectedZone].nameKey);
   document.getElementById("btn-exit-match").textContent = t("exit");
+  const timerEl = document.getElementById("hud-match-timer");
+  if (timerEl) {
+    timerEl.textContent = "02:00";
+    timerEl.style.color = "#f8fafc";
+    timerEl.style.borderColor = "rgba(56,189,248,0.45)";
+  }
 
   const teamBadge = document.getElementById("hud-team-count");
   if (["2v1", "2v2", "3v3", "4v4", "boss"].includes(matchMode)) {
@@ -4488,11 +4524,30 @@ function healFighter(fighter, amount) {
   }
 }
 
-function endMatch(outcome) {
+function resolveTimeoutMatch() {
+  if (!matchActive) return;
+  const getRemainingTeamJon = teamNum => {
+    const activeNow = fighters.filter(f => f.team === teamNum && f.jon > 0).reduce((s, f) => s + f.jon, 0);
+    const reserveNow = reserveQueue.filter(r => r.team === teamNum).reduce((s, r) => s + getFighterStats(r.fighterId, r.lv).maxJon, 0);
+    return activeNow + reserveNow;
+  };
+  const ratio0 = getRemainingTeamJon(0) / Math.max(1, teamInitialJon[0]);
+  const ratio1 = getRemainingTeamJon(1) / Math.max(1, teamInitialJon[1]);
+
+  if (Math.abs(ratio0 - ratio1) < 0.001) {
+    endMatch("draw", true);
+  } else if (ratio0 > ratio1) {
+    endMatch("win", true);
+  } else {
+    endMatch("loss", true);
+  }
+}
+
+function endMatch(outcome, isTimeout = false) {
   if (!matchActive) return;
   matchActive = false;
   activeCutscene = null;
-  playSfx(outcome === "win" ? "win" : "hit");
+  playSfx(outcome === "win" ? "win" : (outcome === "draw" ? "heal" : "hit"));
 
   const titleEl = document.getElementById("result-title");
   const descEl = document.getElementById("result-desc");
@@ -4522,15 +4577,21 @@ function endMatch(outcome) {
 
     titleEl.textContent = t("victory");
     titleEl.style.color = "#facc15";
-    descEl.textContent = `${rank.icon} ${rank.name} (${saveData.wins} ${t("wins")})`;
+    descEl.textContent = `${isTimeout ? `${t("timeUp")} • ` : ""}${rank.icon} ${rank.name} (${saveData.wins} ${t("wins")})`;
     rewEl.innerHTML = `${t(isBossWin ? "bossWonRewards" : "wonRewards")}${rankBonusMsg}`;
+  } else if (outcome === "draw") {
+    saveData.coins = (Number(saveData.coins) || 0) + 10;
+    titleEl.textContent = t("draw");
+    titleEl.style.color = "#38bdf8";
+    descEl.textContent = t("timeUp");
+    rewEl.textContent = t("drawRewards");
   } else {
     saveData.coins = (Number(saveData.coins) || 0) + 5;
     titleEl.textContent = t("defeat");
     titleEl.style.color = "#f87171";
     const mainEnemy = getActiveMainEnemy();
     const winnerLabel = mainEnemy && mainEnemy.isBoss ? mainEnemy.cfg.nameKey : (mainEnemy ? t(mainEnemy.cfg.nameKey) : "Rival");
-    descEl.textContent = `${winnerLabel} wins!`;
+    descEl.textContent = `${isTimeout ? `${t("timeUp")} • ` : ""}${winnerLabel} wins!`;
     rewEl.textContent = t("lostRewards");
   }
 
@@ -4546,6 +4607,16 @@ function closeResultModal() {
 
 function updateSimulation(dt) {
   dayNightTime += dt;
+
+  // 2-minute match countdown timer for all matches
+  if (!activeCutscene) {
+    matchTimeLeft = Math.max(0, matchTimeLeft - dt);
+    if (matchTimeLeft <= 0) {
+      updateCombatHud();
+      resolveTimeoutMatch();
+      return;
+    }
+  }
 
   // Handle Secret Move Cutscene progression
   if (activeCutscene) {
@@ -4955,6 +5026,24 @@ function updateCombatHud() {
   document.getElementById("hud-p2-hp").style.width = `${p2HpPct}%`;
   document.getElementById("hud-p2-jon-text").textContent = `${t("jon")}: ${Math.ceil(p2.jon)} / ${p2.maxJon}`;
   document.getElementById("hud-p2-stamina").style.width = `${Math.max(0, Math.min(100, (p2.stamina / p2.maxStamina) * 100))}%`;
+
+  const timerEl = document.getElementById("hud-match-timer");
+  if (timerEl) {
+    const secs = Math.max(0, Math.ceil(matchTimeLeft));
+    const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+    const ss = String(secs % 60).padStart(2, "0");
+    timerEl.textContent = `${mm}:${ss}`;
+    if (secs <= 10) {
+      timerEl.style.color = "#ff3b5c";
+      timerEl.style.borderColor = "rgba(255,59,92,0.85)";
+    } else if (secs <= 30) {
+      timerEl.style.color = "#facc15";
+      timerEl.style.borderColor = "rgba(250,204,21,0.7)";
+    } else {
+      timerEl.style.color = "#f8fafc";
+      timerEl.style.borderColor = "rgba(56,189,248,0.45)";
+    }
+  }
 
   const teamBadge = document.getElementById("hud-team-count");
   if (teamBadge && teamBadge.style.display !== "none" && matchMode !== "boss") {
