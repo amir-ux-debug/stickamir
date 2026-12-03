@@ -2027,7 +2027,7 @@
       <div id="admin-auth-gate" class="admin-section">
         <div id="admin-gate-desc" style="font-size:0.9rem; color:#e2e8f0; font-weight:700;">Verify @amir_2013 Admin password to unlock full control.</div>
         <div style="display:flex; gap:8px;">
-          <input type="password" id="admin-pass-input" class="auth-input" maxlength="64" placeholder="Enter Admin Password (min 4 chars)" onkeydown="if(event.key==='Enter') submitAdminAuth();" />
+          <input type="password" id="admin-pass-input" class="auth-input" maxlength="64" placeholder="Enter Admin Passcode" onkeydown="if(event.key==='Enter') submitAdminAuth();" />
           <button class="btn-sm" id="btn-admin-unlock" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16; padding:0 16px; white-space:nowrap;" onclick="submitAdminAuth()">Unlock</button>
         </div>
         <div id="admin-auth-err" style="display:none; color:#fca5a5; font-size:0.84rem; font-weight:700;"></div>
@@ -7218,10 +7218,10 @@ function renderAdminModalState() {
 
   if (!unlocked && gateDesc && unlockBtn) {
     if (!adminServerConfigured) {
-      gateDesc.textContent = "First-time setup: Create an Admin password for @amir_2013 to claim server admin control.";
-      unlockBtn.textContent = "Claim Admin";
+      gateDesc.textContent = "Enter the @amir_2013 Admin passcode (if ADMIN_PASSCODE is not set in Secrets yet, this sets it for this preview).";
+      unlockBtn.textContent = "Unlock Admin";
     } else {
-      gateDesc.textContent = "Enter the @amir_2013 Admin password to unlock all admin controls.";
+      gateDesc.textContent = "Enter the @amir_2013 Admin passcode to unlock all admin controls.";
       unlockBtn.textContent = "Unlock";
     }
   }
@@ -7245,26 +7245,37 @@ async function submitAdminAuth() {
   const errEl = document.getElementById("admin-auth-err");
   errEl.style.display = "none";
   if (!pass || pass.length < 4) {
-    errEl.textContent = "Password must be at least 4 characters.";
+    errEl.textContent = "Passcode must be at least 4 characters.";
     errEl.style.display = "block";
     return;
   }
 
-  const endpoint = adminServerConfigured ? "/api/admin/login" : "/api/admin/claim";
+  let endpoint = adminServerConfigured ? "/api/admin/login" : "/api/admin/claim";
   try {
-    let res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: ADMIN_LOGIN, password: pass })
-    });
-    if (res.status === 502 || res.status === 503) {
-      await new Promise(r => setTimeout(r, 900));
-      res = await fetch(endpoint, {
+    const postAuth = async url => {
+      let r = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: ADMIN_LOGIN, password: pass })
       });
+      if (r.status === 502 || r.status === 503) {
+        await new Promise(resolve => setTimeout(resolve, 900));
+        r = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: ADMIN_LOGIN, password: pass })
+        });
+      }
+      return r;
+    };
+
+    let res = await postAuth(endpoint);
+    if (endpoint === "/api/admin/claim" && res.status === 409) {
+      adminServerConfigured = true;
+      endpoint = "/api/admin/login";
+      res = await postAuth(endpoint);
     }
+
     const rawText = await res.text();
     let data = null;
     try { data = rawText ? JSON.parse(rawText) : null; } catch (parseErr) {}
