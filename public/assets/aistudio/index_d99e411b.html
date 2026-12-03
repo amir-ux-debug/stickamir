@@ -1403,6 +1403,148 @@
       gap: 6px;
       flex-shrink: 0;
     }
+
+    .pill-admin {
+      cursor: pointer;
+      border-color: rgba(250, 204, 21, 0.85);
+      background: linear-gradient(135deg, rgba(161, 98, 7, 0.8), rgba(120, 53, 15, 0.92));
+      color: #fef08a;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.4);
+      animation: pulseAdmin 2.2s infinite;
+    }
+
+    @keyframes pulseAdmin {
+      0%, 100% { box-shadow: 0 0 8px rgba(250, 204, 21, 0.4); }
+      50% { box-shadow: 0 0 18px rgba(250, 204, 21, 0.85); }
+    }
+
+    #global-announcement-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 6px 14px;
+      background: linear-gradient(90deg, rgba(180, 83, 9, 0.9), rgba(202, 138, 4, 0.92), rgba(180, 83, 9, 0.9));
+      color: #fef9c3;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid rgba(253, 224, 71, 0.65);
+      z-index: 29;
+      text-align: center;
+    }
+
+    .admin-card {
+      max-width: 680px;
+      width: 96%;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-color: rgba(250, 204, 21, 0.75);
+      text-align: left;
+      align-items: stretch;
+      box-shadow: 0 0 36px rgba(250, 204, 21, 0.25);
+    }
+
+    .admin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .admin-tab-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      background: rgba(15, 23, 42, 0.9);
+      color: #cbd5e1;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .admin-tab-btn.active {
+      background: linear-gradient(135deg, #eab308, #ca8a04);
+      color: #090d16;
+      border-color: #fde047;
+    }
+
+    .admin-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(8, 13, 28, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .admin-grid-btns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+    }
+
+    .admin-toggle-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .admin-toggle-btn.on {
+      border-color: rgba(250, 204, 21, 0.85);
+      background: rgba(161, 98, 7, 0.45);
+      color: #fef08a;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.25);
+    }
+
+    .hud-admin-bar {
+      position: absolute;
+      top: 98px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      z-index: 22;
+      background: rgba(10, 15, 30, 0.86);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 12px;
+      padding: 5px 8px;
+      max-width: 96%;
+      pointer-events: auto;
+    }
+
+    .hud-admin-btn {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      background: rgba(30, 41, 59, 0.9);
+      color: #fef08a;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hud-admin-btn.on {
+      background: linear-gradient(135deg, #eab308, #ca8a04);
+      color: #090d16;
+    }
   </style>
 </head>
 <body>
@@ -1457,6 +1599,10 @@
         <span>👥</span>
         <span id="lbl-friends-top">Friends</span>: <span id="friends-count-top">0</span>
       </button>
+      <button class="pill pill-admin" id="open-admin-top-btn" onclick="openAdminModal()" style="display:none;">
+        <span>👑</span>
+        <span>ADMIN</span>
+      </button>
       <select id="lang-select" class="lang-select" aria-label="Language">
         <option value="en">🇬🇧 English</option>
         <option value="ru">🇷🇺 Русский</option>
@@ -1470,6 +1616,7 @@
       <button id="logout-btn" class="icon-btn" onclick="logoutAccount()" title="Logout">🚪</button>
     </div>
   </header>
+  <div id="global-announcement-banner"></div>
 
   <!-- HOME HUB MENU -->
   <section id="home-menu-screen">
@@ -1518,6 +1665,12 @@
           <span class="nav-icon">⚙️</span>
           <span id="home-btn-setting">Setting</span>
           <span class="nav-sub" id="home-sub-setting">Music, SFX & Language</span>
+        </button>
+
+        <button class="home-nav-btn" id="home-btn-admin-wrap" onclick="openAdminModal()" style="display:none; border-color:rgba(250,204,21,0.85); background:linear-gradient(155deg, rgba(161,98,7,0.35), rgba(15,23,42,0.92));">
+          <span class="nav-icon">👑</span>
+          <span style="color:#fde047;">Admin Panel</span>
+          <span class="nav-sub" style="color:#fef08a;">@amir_2013 Full Control</span>
         </button>
       </div>
     </div>
@@ -1693,6 +1846,18 @@
       </div>
     </div>
 
+    <div class="hud-admin-bar" id="hud-admin-bar">
+      <button class="hud-admin-btn" id="hud-adm-god" onclick="toggleAdminPower('godMode')">🛡️ GOD</button>
+      <button class="hud-admin-btn" id="hud-adm-ohk" onclick="toggleAdminPower('oneHit')">💥 1-HIT</button>
+      <button class="hud-admin-btn" id="hud-adm-cd" onclick="toggleAdminPower('noCooldowns')">⚡ NO CD</button>
+      <button class="hud-admin-btn" id="hud-adm-freeze" onclick="toggleAdminPower('freezeBots')">❄️ FREEZE AI</button>
+      <button class="hud-admin-btn" onclick="adminHealTeam()">❤️ HEAL</button>
+      <button class="hud-admin-btn" onclick="adminSpawnAlly()">🤖 +ALLY</button>
+      <button class="hud-admin-btn" onclick="adminKillEnemies()">💀 WIPE</button>
+      <button class="hud-admin-btn" onclick="adminForceWin()">🏆 WIN</button>
+      <button class="hud-admin-btn" onclick="openAdminModal()">👑 PANEL</button>
+    </div>
+
     <div class="ability-bar" id="desktop-ability-bar">
       <div class="ab-slot ready" id="ab-slot-z">
         <div class="ab-cd-mask" id="ab-mask-z"></div>
@@ -1848,6 +2013,110 @@
       <div id="friends-list-box" style="display:flex; flex-direction:column; gap:8px;"></div>
 
       <button class="btn-sm" id="btn-close-friends-modal" style="width:100%; padding:10px; font-size:1rem; background:#334155; margin-top:4px;" onclick="closeFriendsModal()">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL (@amir_2013) -->
+  <div class="modal-backdrop" id="admin-modal">
+    <div class="modal-card admin-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <h2 style="color:#fde047; font-size:1.25rem;">👑 ADMIN CONTROL — @amir_2013</h2>
+        <span id="admin-auth-badge" style="font-size:0.78rem; font-weight:800; color:#fef08a; background:rgba(161,98,7,0.45); border:1px solid rgba(250,204,21,0.6); padding:4px 10px; border-radius:999px;">LOCKED</span>
+      </div>
+
+      <div id="admin-auth-gate" class="admin-section">
+        <div id="admin-gate-desc" style="font-size:0.9rem; color:#e2e8f0; font-weight:700;">Verify @amir_2013 Admin password to unlock full control.</div>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="admin-pass-input" class="auth-input" maxlength="64" placeholder="Enter Admin Password (min 4 chars)" onkeydown="if(event.key==='Enter') submitAdminAuth();" />
+          <button class="btn-sm" id="btn-admin-unlock" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16; padding:0 16px; white-space:nowrap;" onclick="submitAdminAuth()">Unlock</button>
+        </div>
+        <div id="admin-auth-err" style="display:none; color:#fca5a5; font-size:0.84rem; font-weight:700;"></div>
+      </div>
+
+      <div id="admin-panel-body" style="display:none; flex-direction:column; gap:12px;">
+        <div class="admin-tabs">
+          <button class="admin-tab-btn active" id="adm-tab-economy" onclick="switchAdminTab('economy')">💰 Account & Unlocks</button>
+          <button class="admin-tab-btn" id="adm-tab-combat" onclick="switchAdminTab('combat')">⚔️ Combat God Powers</button>
+          <button class="admin-tab-btn" id="adm-tab-server" onclick="switchAdminTab('server')">🌐 Players & Broadcast</button>
+        </div>
+
+        <div id="adm-pane-economy" class="admin-section">
+          <div style="font-family:'Orbitron',sans-serif; font-size:0.82rem; color:#fde047;">RESOURCES & RANK</div>
+          <div class="admin-grid-btns">
+            <button class="btn-sm" onclick="adminAddCoins(1000)">+1,000 🪙</button>
+            <button class="btn-sm" onclick="adminAddCoins(100000)">+100,000 🪙</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#9333ea,#6b21a8);" onclick="adminAddBags(10)">+10 🎒 Bags</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#9333ea,#6b21a8);" onclick="adminAddBags(100)">+100 🎒 Bags</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#16a34a,#15803d);" onclick="adminAddWins(10)">+10 🏆 Wins</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="adminUnlockEverything()">👑 UNLOCK ALL & MAX LV.10</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:6px; align-items:end; margin-top:4px;">
+            <div>
+              <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">Set Coins</div>
+              <input type="number" id="adm-set-coins" class="auth-input" min="0" max="99999999" />
+            </div>
+            <div>
+              <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">Set Bags</div>
+              <input type="number" id="adm-set-bags" class="auth-input" min="0" max="999999" />
+            </div>
+            <div>
+              <div style="font-size:0.75rem; color:#94a3b8; font-weight:700;">Set Wins</div>
+              <input type="number" id="adm-set-wins" class="auth-input" min="0" max="999999" />
+            </div>
+            <button class="btn-sm" style="height:38px;" onclick="adminApplyExactStats()">Apply</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; margin-top:4px;">
+            <input type="text" id="adm-set-name" class="auth-input" maxlength="24" placeholder="Display Name" />
+            <button class="btn-sm" onclick="adminRenameSelf()">Rename</button>
+          </div>
+        </div>
+
+        <div id="adm-pane-combat" class="admin-section" style="display:none;">
+          <div style="font-family:'Orbitron',sans-serif; font-size:0.82rem; color:#fde047;">GOD POWERS (ANY MATCH)</div>
+          <div class="admin-grid-btns">
+            <button class="admin-toggle-btn" id="adm-tgl-godMode" onclick="toggleAdminPower('godMode')"><span>🛡️ God Mode</span><span id="adm-val-godMode">OFF</span></button>
+            <button class="admin-toggle-btn" id="adm-tgl-oneHit" onclick="toggleAdminPower('oneHit')"><span>💥 1-Hit KO</span><span id="adm-val-oneHit">OFF</span></button>
+            <button class="admin-toggle-btn" id="adm-tgl-noCooldowns" onclick="toggleAdminPower('noCooldowns')"><span>⚡ Zero Cooldowns</span><span id="adm-val-noCooldowns">OFF</span></button>
+            <button class="admin-toggle-btn" id="adm-tgl-speedBoost" onclick="toggleAdminPower('speedBoost')"><span>🚀 Super Speed</span><span id="adm-val-speedBoost">OFF</span></button>
+            <button class="admin-toggle-btn" id="adm-tgl-freezeBots" onclick="toggleAdminPower('freezeBots')"><span>❄️ Freeze Enemies</span><span id="adm-val-freezeBots">OFF</span></button>
+            <button class="admin-toggle-btn" id="adm-tgl-freezeTimer" onclick="toggleAdminPower('freezeTimer')"><span>⏱️ Freeze Timer</span><span id="adm-val-freezeTimer">OFF</span></button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; margin-top:4px;">
+            <span style="font-size:0.82rem; font-weight:700; color:#bae6fd; white-space:nowrap;">Morph Into Boss:</span>
+            <select id="adm-boss-morph" class="auth-input" onchange="setAdminBossMorph(this.value)">
+              <option value="none">Normal Fighter</option>
+              <option value="magma">🔥 MAGMA TITAN (Colossal Boss)</option>
+              <option value="thunder">⚡ THUNDER EMPEROR (Colossal Boss)</option>
+              <option value="void">🌀 VOID GRAVITRON (Colossal Boss)</option>
+            </select>
+          </div>
+          <div class="admin-grid-btns" style="margin-top:4px;">
+            <button class="btn-sm" style="background:linear-gradient(135deg,#16a34a,#15803d);" onclick="adminHealTeam()">❤️ Full Heal Team</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#2563eb);" onclick="adminSpawnAlly()">🤖 Spawn Ally Bot</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#9333ea,#6b21a8);" onclick="adminSpawnEnemyBoss()">👹 Spawn Enemy Boss</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#ca8a04,#a16207);" onclick="adminAddMatchTime(60)">⏱️ +60s Match Time</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="adminKillEnemies()">💀 Kill All Enemies</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="adminForceWin()">🏆 Instant Victory</button>
+          </div>
+        </div>
+
+        <div id="adm-pane-server" class="admin-section" style="display:none;">
+          <div style="font-family:'Orbitron',sans-serif; font-size:0.82rem; color:#fde047;">GLOBAL BROADCAST</div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="adm-announce-input" class="auth-input" maxlength="180" placeholder="Announcement message for all players..." />
+            <button class="btn-sm" onclick="adminSendAnnouncement()">Send</button>
+            <button class="btn-sm" style="background:#334155;" onclick="adminClearAnnouncement()">Clear</button>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
+            <span style="font-family:'Orbitron',sans-serif; font-size:0.82rem; color:#fde047;">SERVER PLAYERS DIRECTORY</span>
+            <button class="btn-sm" onclick="loadAdminPlayers()">↻ Refresh</button>
+          </div>
+          <div id="adm-players-list" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <button class="btn-sm" style="width:100%; padding:10px; font-size:1rem; background:#334155; margin-top:4px;" onclick="closeAdminModal()">CLOSE</button>
     </div>
   </div>
 </div>
@@ -2621,7 +2890,7 @@ function showAuthError(msg) {
 }
 
 function handleLoginSubmit() {
-  const login = document.getElementById("auth-login-input").value.trim().toLowerCase();
+  const login = document.getElementById("auth-login-input").value.trim().toLowerCase().replace(/^@/, "");
   const pass = document.getElementById("auth-pass-input").value;
   const nick = document.getElementById("auth-nick-input").value.trim();
 
@@ -2654,7 +2923,7 @@ function handleLoginSubmit() {
 }
 
 function handleRegisterSubmit() {
-  const login = document.getElementById("auth-login-input").value.trim().toLowerCase();
+  const login = document.getElementById("auth-login-input").value.trim().toLowerCase().replace(/^@/, "");
   const pass = document.getElementById("auth-pass-input").value;
   const nick = document.getElementById("auth-nick-input").value.trim();
 
@@ -2702,8 +2971,21 @@ function continueAsGuest() {
 
 function logoutAccount() {
   persistSave();
+  if (adminBearerToken) {
+    try {
+      fetch("/api/admin/logout", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + adminBearerToken }
+      });
+    } catch (e) {}
+  }
+  adminBearerToken = "";
+  Object.keys(adminPowers).forEach(k => {
+    adminPowers[k] = k === "bossMorph" ? "none" : false;
+  });
   localStorage.removeItem(SESSION_KEY);
   currentLogin = null;
+  if (typeof updateAdminVisibility === "function") updateAdminVisibility();
   openAuthModal(false);
 }
 
@@ -3372,6 +3654,7 @@ function renderMenu() {
   if (fTopCnt) fTopCnt.textContent = Array.isArray(saveData.friends) ? saveData.friends.length : 0;
   updateHomeTexts();
   updateAudioButtonsUI();
+  updateAdminVisibility();
   const bagBtn = document.getElementById("open-bag-top-btn");
   bagBtn.classList.toggle("has-bags", saveData.bags > 0);
 
@@ -3619,9 +3902,13 @@ async function syncPlayerRecord(username, playerName, wins, roomCode = "", touch
   const clean = sanitizeUserKey(username);
   if (clean.length < 2) return;
   try {
+    const headers = { "Content-Type": "application/json" };
+    if (clean === ADMIN_LOGIN && adminBearerToken) {
+      headers.Authorization = "Bearer " + adminBearerToken;
+    }
     await fetch("/api/players/sync", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({
         username: clean,
         playerName: playerName || clean,
@@ -3648,12 +3935,39 @@ function syncAllLocalAccountsOnce() {
   });
 }
 
+function applyAnnouncementBanner(ann) {
+  const banner = document.getElementById("global-announcement-banner");
+  if (!banner) return;
+  if (ann && ann.text) {
+    banner.style.display = "flex";
+    banner.textContent = `👑 @${ann.from || "amir_2013"}: ${ann.text}`;
+  } else {
+    banner.style.display = "none";
+    banner.textContent = "";
+  }
+}
+
+async function pollAnnouncement() {
+  try {
+    const res = await fetch("/api/announcement");
+    if (!res.ok) return;
+    const ann = await res.json();
+    applyAnnouncementBanner(ann);
+  } catch (e) {}
+}
+
 async function pollServerInvites() {
-  if (!currentLogin) return;
+  if (!currentLogin) {
+    await pollAnnouncement();
+    return;
+  }
   try {
     const res = await fetch(`/api/players/invites?username=${encodeURIComponent(sanitizeUserKey(currentLogin))}`);
     if (!res.ok) return;
     const data = await res.json();
+    if (data && data.announcement) {
+      applyAnnouncementBanner(data.announcement);
+    }
     if (data && Array.isArray(data.invites)) {
       data.invites.forEach(inv => {
         if (inv && inv.roomCode) {
@@ -4610,7 +4924,17 @@ function launchCombatEngine(isOnline, modeOverride = null) {
   };
 
   const botLv = Math.min(5, Math.floor(saveData.wins / 6));
-  const p1 = createFighterEntity(0, selectedFighter, saveData.upgrades[selectedFighter] || 0, false, 0, 220);
+  let p1;
+  if (isAdminActive() && adminPowers.bossMorph && adminPowers.bossMorph !== "none") {
+    const morphTpl = BOSS_TEMPLATES.find(b => b.id === adminPowers.bossMorph) || BOSS_TEMPLATES[0];
+    p1 = createBossEntity(0, morphTpl, Math.max(5, saveData.upgrades[selectedFighter] || 0));
+    p1.team = 0;
+    p1.isBot = false;
+    p1.x = 220;
+    p1.facing = 1;
+  } else {
+    p1 = createFighterEntity(0, selectedFighter, saveData.upgrades[selectedFighter] || 0, false, 0, 220);
+  }
   fighters = [p1];
   let nextSlot = 1;
 
@@ -4698,6 +5022,7 @@ function setupCombatHud(p1, p2) {
   document.getElementById("hud-zone-label").textContent = t(ZONES[selectedZone].nameKey);
   document.getElementById("btn-exit-match").textContent = t("exit");
   updateAudioButtonsUI();
+  updateAdminVisibility();
   const timerEl = document.getElementById("hud-match-timer");
   if (timerEl) {
     timerEl.textContent = "02:00";
@@ -4747,10 +5072,12 @@ function executeRemoteAction(act) {
 function executeBossAction(boss, target, act) {
   if (!boss || !target || boss.jon <= 0) return;
   if (boss.gravLockTimer > 0) return;
+  const ignoreCd = boss.slot === 0 && isAdminActive() && adminPowers.noCooldowns;
+  if (!ignoreCd && boss.cd[act] > 0) return;
 
   boss.facing = target.x >= boss.x ? 1 : -1;
   const rageMult = boss.bossEnraged ? 1.25 : 1.0;
-  const cdScale = boss.bossEnraged ? 0.8 : 1.0;
+  const cdScale = ignoreCd ? 0 : (boss.bossEnraged ? 0.8 : 1.0);
 
   if (act === "dash") {
     boss.cd.dash = boss.maxCd.dash * cdScale;
@@ -4855,6 +5182,20 @@ function executeBossAction(boss, target, act) {
 
 function executeFighterAction(actor, target, act) {
   if (!actor || actor.jon <= 0) return;
+  const isAdmSelf = actor.slot === 0 && isAdminActive();
+
+  // JUMP (also supports Admin morphed Boss)
+  if (act === "jump") {
+    if (actor.jumpsLeft > 0 || (isAdmSelf && adminPowers.noCooldowns)) {
+      const jumpMult = (isAdmSelf && adminPowers.speedBoost) ? 1.32 : 1.0;
+      actor.vy = actor.cfg.jumpForce * jumpMult * actor.gravDir;
+      actor.grounded = false;
+      if (!(isAdmSelf && adminPowers.noCooldowns)) actor.jumpsLeft -= 1;
+      spawnParticles(actor.x, actor.y, actor.cfg.color, 10, 140);
+      if (actor.id === "green") healFighter(actor, 2);
+    }
+    return;
+  }
 
   if (actor.isBoss) {
     executeBossAction(actor, target || getNearestOpponent(actor), act);
@@ -4863,49 +5204,39 @@ function executeFighterAction(actor, target, act) {
 
   if (!target) target = getNearestOpponent(actor);
 
-  if (actor.gravLockTimer > 0 && act !== "q") {
+  if (actor.gravLockTimer > 0 && act !== "q" && !(isAdmSelf && adminPowers.godMode)) {
     addFloatingText(actor.x, actor.y - 135, `🔒 ${t("gravLock")}`, "#c084fc");
     return;
   }
 
   // DASH
   if (act === "dash") {
-    if (actor.cd.dash > 0) return;
-    if (actor.stamina < DASH_COST) {
+    if (actor.cd.dash > 0 && !(isAdmSelf && adminPowers.noCooldowns)) return;
+    if (actor.stamina < DASH_COST && !(isAdmSelf && adminPowers.noCooldowns)) {
       if (actor.slot === 0) addFloatingText(actor.x, actor.y - 130, t("noStamina"), "#38bdf8");
       return;
     }
-    actor.stamina -= DASH_COST;
-    actor.cd.dash = actor.maxCd.dash;
+    if (!(isAdmSelf && adminPowers.noCooldowns)) {
+      actor.stamina -= DASH_COST;
+      actor.cd.dash = actor.maxCd.dash;
+    }
     actor.dashTimer = 0.22;
     actor.invulnTimer = 0.24;
-    actor.vx = actor.facing * 980;
+    actor.vx = actor.facing * ((isAdmSelf && adminPowers.speedBoost) ? 1350 : 980);
     playSfx("teleport");
     spawnParticles(actor.x, actor.y - 60, actor.cfg.color, 18, 240);
     return;
   }
 
-  // JUMP
-  if (act === "jump") {
-    if (actor.jumpsLeft > 0) {
-      actor.vy = actor.cfg.jumpForce * actor.gravDir;
-      actor.grounded = false;
-      actor.jumpsLeft -= 1;
-      spawnParticles(actor.x, actor.y, actor.cfg.color, 10, 140);
-      if (actor.id === "green") healFighter(actor, 2);
-    }
-    return;
-  }
-
   // Secret Move (Q) Level Check
-  if (act === "q" && actor.upgradeLv < actor.cfg.secretReqLv) {
+  if (act === "q" && actor.upgradeLv < actor.cfg.secretReqLv && !isAdmSelf) {
     if (actor.slot === 0) {
       addFloatingText(actor.x, actor.y - 135, t("reqLv").replace("{lv}", actor.cfg.secretReqLv), "#facc15");
     }
     return;
   }
 
-  if (actor.cd[act] > 0) return;
+  if (actor.cd[act] > 0 && !(isAdmSelf && adminPowers.noCooldowns)) return;
 
   if (target && target.x !== actor.x) {
     actor.facing = target.x > actor.x ? 1 : -1;
@@ -5297,12 +5628,19 @@ function checkTeamVictoryState() {
 
 function dealDamage(attacker, defender, amount, knockVx, knockVy) {
   if (!defender || defender.jon <= 0) return;
+  if (defender.slot === 0 && isAdminActive() && adminPowers.godMode) {
+    addFloatingText(defender.x, defender.y - 125, "👑 GOD!", "#fde047");
+    return;
+  }
   if (defender.invulnTimer > 0) {
     addFloatingText(defender.x, defender.y - 125, "DODGE!", "#94a3b8");
     return;
   }
 
   let remaining = amount;
+  if (attacker && attacker.slot === 0 && isAdminActive() && adminPowers.oneHit && remaining > 0) {
+    remaining = 999999;
+  }
   if (defender.armCutTimer > 0) remaining = Math.round(remaining * 0.55);
   if (defender.isBoss && remaining > 0) {
     remaining = Math.max(1, Math.round(remaining * (defender.bossEnraged ? 0.78 : 0.85)));
@@ -5387,7 +5725,7 @@ function endMatch(outcome, isTimeout = false) {
   document.getElementById("btn-result-continue").textContent = t("continueBtn");
 
   if (outcome === "win") {
-    const isBossWin = matchMode === "boss" || fighters.some(f => f.isBoss);
+    const isBossWin = matchMode === "boss" || fighters.some(f => f.isBoss && f.team === 1);
     const bagsEarned = isBossWin ? 3 : 1;
     const coinsEarned = isBossWin ? 45 : 15;
     saveData.wins = (Number(saveData.wins) || 0) + 1;
@@ -5440,8 +5778,8 @@ function closeResultModal() {
 function updateSimulation(dt) {
   dayNightTime += dt;
 
-  // 2-minute match countdown timer for all matches
-  if (!activeCutscene) {
+  // 2-minute match countdown timer for all matches (pausable by Admin)
+  if (!activeCutscene && !(isAdminActive() && adminPowers.freezeTimer)) {
     matchTimeLeft = Math.max(0, matchTimeLeft - dt);
     if (matchTimeLeft <= 0) {
       updateCombatHud();
@@ -5484,12 +5822,16 @@ function updateSimulation(dt) {
     f.animTime += dt;
 
     // Stamina regeneration
-    f.stamina = Math.min(f.maxStamina, f.stamina + f.staminaRegen * dt);
-
-    // Cooldowns & timers
-    ["z", "x", "c", "f", "q", "dash"].forEach(k => {
-      if (f.cd[k] > 0) f.cd[k] = Math.max(0, f.cd[k] - dt);
-    });
+    if (f.slot === 0 && isAdminActive() && adminPowers.noCooldowns) {
+      f.stamina = f.maxStamina;
+      ["z", "x", "c", "f", "q", "dash"].forEach(k => { f.cd[k] = 0; });
+    } else {
+      f.stamina = Math.min(f.maxStamina, f.stamina + f.staminaRegen * dt);
+      // Cooldowns & timers
+      ["z", "x", "c", "f", "q", "dash"].forEach(k => {
+        if (f.cd[k] > 0) f.cd[k] = Math.max(0, f.cd[k] - dt);
+      });
+    }
     if (f.attackAnim > 0) f.attackAnim = Math.max(0, f.attackAnim - dt);
     if (f.hurtFlash > 0) f.hurtFlash = Math.max(0, f.hurtFlash - dt);
     if (f.invulnTimer > 0) f.invulnTimer = Math.max(0, f.invulnTimer - dt);
@@ -5611,7 +5953,7 @@ function updateSimulation(dt) {
     }
 
     // Movement
-    const speedMult = f.infernoTimer > 0 ? 1.22 : 1.0;
+    const speedMult = (f.infernoTimer > 0 ? 1.22 : 1.0) * ((f.slot === 0 && isAdminActive() && adminPowers.speedBoost) ? 1.8 : 1.0);
     const injurySlow = f.legCutTimer > 0 ? 0.58 : 1.0;
     const moveSpeed = f.cfg.speed * speedMult * injurySlow;
 
@@ -5638,7 +5980,11 @@ function updateSimulation(dt) {
             f.vx *= Math.pow(0.001, dt);
           }
         } else if (f.isBot) {
-          updateBotAI(f, opp, dt, moveSpeed * (f.isBoss ? 0.95 : 0.78));
+          if (f.team === 1 && isAdminActive() && adminPowers.freezeBots) {
+            f.vx = 0;
+          } else {
+            updateBotAI(f, opp, dt, moveSpeed * (f.isBoss ? 0.95 : 0.78));
+          }
         } else {
           f.vx *= Math.pow(0.01, dt);
         }
@@ -6770,6 +7116,421 @@ if (!currentLogin) {
 } else {
   renderMenu();
 }
+const ADMIN_LOGIN = "amir_2013";
+let adminBearerToken = "";
+let adminServerConfigured = false;
+let adminCurrentTab = "economy";
+const adminPowers = {
+  godMode: false,
+  oneHit: false,
+  noCooldowns: false,
+  speedBoost: false,
+  freezeBots: false,
+  freezeTimer: false,
+  bossMorph: "none"
+};
+
+function isAdminUser() {
+  return sanitizeUserKey(currentLogin) === ADMIN_LOGIN;
+}
+
+function isAdminActive() {
+  return isAdminUser() && Boolean(adminBearerToken);
+}
+
+function updateAdminVisibility() {
+  const showAdmin = isAdminUser();
+  const topBtn = document.getElementById("open-admin-top-btn");
+  if (topBtn) topBtn.style.display = showAdmin ? "inline-flex" : "none";
+  const homeBtn = document.getElementById("home-btn-admin-wrap");
+  if (homeBtn) homeBtn.style.display = showAdmin ? "flex" : "none";
+  const hudBar = document.getElementById("hud-admin-bar");
+  if (hudBar) hudBar.style.display = (isAdminActive() && matchActive) ? "flex" : "none";
+  updateAdminPowerButtons();
+}
+
+function updateAdminPowerButtons() {
+  ["godMode", "oneHit", "noCooldowns", "speedBoost", "freezeBots", "freezeTimer"].forEach(key => {
+    const on = Boolean(adminPowers[key]);
+    const tgl = document.getElementById("adm-tgl-" + key);
+    if (tgl) tgl.classList.toggle("on", on);
+    const val = document.getElementById("adm-val-" + key);
+    if (val) val.textContent = on ? "ON" : "OFF";
+  });
+  const hudMap = { godMode: "hud-adm-god", oneHit: "hud-adm-ohk", noCooldowns: "hud-adm-cd", freezeBots: "hud-adm-freeze" };
+  Object.entries(hudMap).forEach(([key, elId]) => {
+    const el = document.getElementById(elId);
+    if (el) el.classList.toggle("on", Boolean(adminPowers[key]));
+  });
+  const morphSel = document.getElementById("adm-boss-morph");
+  if (morphSel) morphSel.value = adminPowers.bossMorph || "none";
+}
+
+function switchAdminTab(tabName) {
+  adminCurrentTab = tabName;
+  ["economy", "combat", "server"].forEach(name => {
+    const btn = document.getElementById("adm-tab-" + name);
+    const pane = document.getElementById("adm-pane-" + name);
+    if (btn) btn.classList.toggle("active", name === tabName);
+    if (pane) pane.style.display = name === tabName ? "flex" : "none";
+  });
+  if (tabName === "server" && isAdminActive()) loadAdminPlayers();
+}
+
+async function openAdminModal() {
+  if (!isAdminUser()) {
+    showToast("Only @amir_2013 has Admin permission!");
+    return;
+  }
+  document.getElementById("admin-auth-err").style.display = "none";
+  document.getElementById("admin-pass-input").value = "";
+
+  try {
+    const headers = adminBearerToken ? { Authorization: "Bearer " + adminBearerToken } : {};
+    const res = await fetch("/api/admin/status", { headers });
+    if (res.ok) {
+      const status = await res.json();
+      adminServerConfigured = Boolean(status.isConfigured);
+      if (!status.authenticated) adminBearerToken = "";
+    }
+  } catch (e) {}
+
+  renderAdminModalState();
+  document.getElementById("admin-modal").classList.add("open");
+}
+
+function closeAdminModal() {
+  document.getElementById("admin-modal").classList.remove("open");
+  updateAdminVisibility();
+}
+
+function renderAdminModalState() {
+  const unlocked = isAdminActive();
+  const badge = document.getElementById("admin-auth-badge");
+  const gate = document.getElementById("admin-auth-gate");
+  const body = document.getElementById("admin-panel-body");
+  const gateDesc = document.getElementById("admin-gate-desc");
+  const unlockBtn = document.getElementById("btn-admin-unlock");
+
+  if (badge) {
+    badge.textContent = unlocked ? "UNLOCKED ✔" : "LOCKED";
+    badge.style.color = unlocked ? "#86efac" : "#fef08a";
+  }
+  if (gate) gate.style.display = unlocked ? "none" : "flex";
+  if (body) body.style.display = unlocked ? "flex" : "none";
+
+  if (!unlocked && gateDesc && unlockBtn) {
+    if (!adminServerConfigured) {
+      gateDesc.textContent = "First-time setup: Create an Admin password for @amir_2013 to claim server admin control.";
+      unlockBtn.textContent = "Claim Admin";
+    } else {
+      gateDesc.textContent = "Enter the @amir_2013 Admin password to unlock all admin controls.";
+      unlockBtn.textContent = "Unlock";
+    }
+  }
+
+  if (unlocked) {
+    const coinsEl = document.getElementById("adm-set-coins");
+    const bagsEl = document.getElementById("adm-set-bags");
+    const winsEl = document.getElementById("adm-set-wins");
+    const nameEl = document.getElementById("adm-set-name");
+    if (coinsEl) coinsEl.value = saveData.coins;
+    if (bagsEl) bagsEl.value = saveData.bags;
+    if (winsEl) winsEl.value = saveData.wins;
+    if (nameEl) nameEl.value = saveData.playerName || currentLogin || ADMIN_LOGIN;
+    updateAdminPowerButtons();
+    switchAdminTab(adminCurrentTab);
+  }
+}
+
+async function submitAdminAuth() {
+  if (!isAdminUser()) return;
+  const pass = document.getElementById("admin-pass-input").value;
+  const errEl = document.getElementById("admin-auth-err");
+  errEl.style.display = "none";
+  if (!pass || pass.length < 4) {
+    errEl.textContent = "Password must be at least 4 characters.";
+    errEl.style.display = "block";
+    return;
+  }
+
+  const endpoint = adminServerConfigured ? "/api/admin/login" : "/api/admin/claim";
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: ADMIN_LOGIN, password: pass })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.token) {
+      if (res.status === 409) adminServerConfigured = true;
+      errEl.textContent = data.error || "Admin verification failed.";
+      errEl.style.display = "block";
+      renderAdminModalState();
+      return;
+    }
+    adminBearerToken = data.token;
+    adminServerConfigured = true;
+    document.getElementById("admin-pass-input").value = "";
+    syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins || 0, activeRoomCode || "", true);
+    renderAdminModalState();
+    updateAdminVisibility();
+    showToast("👑 @amir_2013 Admin Powers Unlocked!");
+  } catch (e) {
+    errEl.textContent = "Server error while verifying admin.";
+    errEl.style.display = "block";
+  }
+}
+
+function adminAddCoins(amount) {
+  if (!isAdminActive()) return;
+  saveData.coins = Math.max(0, (Number(saveData.coins) || 0) + amount);
+  persistSave();
+  renderMenu();
+  renderAdminModalState();
+  showToast(`👑 +${amount} Coins`);
+}
+
+function adminAddBags(amount) {
+  if (!isAdminActive()) return;
+  saveData.bags = Math.max(0, (Number(saveData.bags) || 0) + amount);
+  persistSave();
+  renderMenu();
+  renderAdminModalState();
+  showToast(`👑 +${amount} Bags`);
+}
+
+function adminAddWins(amount) {
+  if (!isAdminActive()) return;
+  saveData.wins = Math.max(0, (Number(saveData.wins) || 0) + amount);
+  persistSave();
+  syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins, activeRoomCode || "", true);
+  renderMenu();
+  renderAdminModalState();
+  showToast(`👑 +${amount} Wins`);
+}
+
+function adminUnlockEverything() {
+  if (!isAdminActive()) return;
+  saveData.unlockedFighters = Object.keys(FIGHTERS);
+  saveData.unlockedZones = Object.keys(ZONES);
+  Object.keys(FIGHTERS).forEach(fid => { saveData.upgrades[fid] = 10; });
+  saveData.coins = Math.max(saveData.coins, 999999);
+  saveData.bags = Math.max(saveData.bags, 99);
+  persistSave();
+  renderMenu();
+  renderAdminModalState();
+  playSfx("win");
+  showToast("👑 Everything Unlocked & Maxed Lv.10!");
+}
+
+function adminApplyExactStats() {
+  if (!isAdminActive()) return;
+  const c = Math.max(0, Math.floor(Number(document.getElementById("adm-set-coins").value) || 0));
+  const b = Math.max(0, Math.floor(Number(document.getElementById("adm-set-bags").value) || 0));
+  const w = Math.max(0, Math.floor(Number(document.getElementById("adm-set-wins").value) || 0));
+  saveData.coins = c;
+  saveData.bags = b;
+  saveData.wins = w;
+  persistSave();
+  syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins, activeRoomCode || "", true);
+  renderMenu();
+  renderAdminModalState();
+  showToast("👑 Account stats updated!");
+}
+
+function adminRenameSelf() {
+  if (!isAdminActive()) return;
+  const name = document.getElementById("adm-set-name").value.trim().slice(0, 24);
+  if (!name) return;
+  saveData.playerName = name;
+  persistSave();
+  syncPlayerRecord(currentLogin, saveData.playerName, saveData.wins, activeRoomCode || "", true);
+  renderMenu();
+  showToast(`👑 Renamed to ${name}`);
+}
+
+function toggleAdminPower(key) {
+  if (!isAdminActive()) return;
+  adminPowers[key] = !adminPowers[key];
+  updateAdminPowerButtons();
+  showToast(`👑 ${key}: ${adminPowers[key] ? "ON" : "OFF"}`);
+}
+
+function setAdminBossMorph(val) {
+  if (!isAdminActive()) return;
+  adminPowers.bossMorph = val || "none";
+  updateAdminPowerButtons();
+  showToast(val === "none" ? "👑 Normal Fighter Form" : `👑 Boss Form Selected: ${val.toUpperCase()}`);
+}
+
+function adminHealTeam() {
+  if (!isAdminActive() || !matchActive) { showToast("Start a match first!"); return; }
+  fighters.forEach(f => {
+    if (f.team === 0 && f.jon > 0) {
+      f.jon = f.maxJon;
+      f.stamina = f.maxStamina;
+      f.flameTimer = 0; f.poisonTimer = 0; f.bleedTimer = 0; f.legCutTimer = 0; f.armCutTimer = 0;
+      spawnParticles(f.x, f.y - 60, "#4ade80", 24, 220);
+    }
+  });
+  playSfx("heal");
+  showToast("👑 Team Fully Healed!");
+}
+
+function adminSpawnAlly() {
+  if (!isAdminActive() || !matchActive) { showToast("Start a match first!"); return; }
+  const ids = Object.keys(FIGHTERS);
+  const randId = ids[Math.floor(Math.random() * ids.length)];
+  const ally = createFighterEntity(fighters.length, randId, 10, true, 0, 200 + Math.random() * 140);
+  fighters.push(ally);
+  spawnParticles(ally.x, ally.y - 60, "#38bdf8", 28, 250);
+  playSfx("teleport");
+  showToast("👑 Spawned Lv.10 Ally!");
+}
+
+function adminSpawnEnemyBoss() {
+  if (!isAdminActive() || !matchActive) { showToast("Start a match first!"); return; }
+  const tpl = BOSS_TEMPLATES[Math.floor(Math.random() * BOSS_TEMPLATES.length)];
+  const boss = createBossEntity(fighters.length, tpl, 5);
+  fighters.push(boss);
+  spawnParticles(boss.x, boss.y - 80, "#f43f5e", 40, 320);
+  playSfx("secret");
+  showToast(`👑 Spawned Boss: ${tpl.name}!`);
+}
+
+function adminAddMatchTime(sec) {
+  if (!isAdminActive() || !matchActive) { showToast("Start a match first!"); return; }
+  matchTimeLeft = Math.max(5, matchTimeLeft + sec);
+  updateCombatHud();
+  showToast(`👑 +${sec}s added to match timer`);
+}
+
+function adminKillEnemies() {
+  if (!isAdminActive() || !matchActive) { showToast("Start a match first!"); return; }
+  reserveQueue = reserveQueue.filter(r => r.team === 0);
+  fighters.forEach(f => {
+    if (f.team === 1 && f.jon > 0) {
+      f.jon = 0;
+      spawnParticles(f.x, f.y - 60, "#facc15", 32, 300);
+    }
+  });
+  playSfx("secret");
+  checkTeamVictoryState();
+}
+
+function adminForceWin() {
+  if (!isAdminActive() || !matchActive) { showToast("Start a match first!"); return; }
+  endMatch("win", false);
+}
+
+async function adminSendAnnouncement() {
+  if (!isAdminActive()) return;
+  const text = document.getElementById("adm-announce-input").value.trim();
+  try {
+    const res = await fetch("/api/admin/announcement", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + adminBearerToken
+      },
+      body: JSON.stringify({ text })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      applyAnnouncementBanner(data.announcement);
+      showToast(text ? "📢 Announcement broadcasted!" : "Announcement cleared");
+    }
+  } catch (e) {}
+}
+
+function adminClearAnnouncement() {
+  const input = document.getElementById("adm-announce-input");
+  if (input) input.value = "";
+  adminSendAnnouncement();
+}
+
+async function loadAdminPlayers() {
+  if (!isAdminActive()) return;
+  const box = document.getElementById("adm-players-list");
+  if (!box) return;
+  box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#fde047;">Loading server players...</div>`;
+  try {
+    const res = await fetch("/api/admin/players", {
+      headers: { Authorization: "Bearer " + adminBearerToken }
+    });
+    if (!res.ok) {
+      box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#fca5a5;">Session expired — unlock Admin again.</div>`;
+      return;
+    }
+    const data = await res.json();
+    const list = Array.isArray(data.players) ? data.players : [];
+    if (list.length === 0) {
+      box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#94a3b8;">No players synced yet.</div>`;
+      return;
+    }
+    box.innerHTML = list.map(p => {
+      const safeUser = escapeHtml(p.username);
+      const safeName = escapeHtml(p.playerName || p.username);
+      return `
+        <div class="friend-row" style="flex-wrap:wrap;">
+          <div class="friend-meta">
+            <div style="font-weight:800; color:#f8fafc;">${p.isAdmin ? "👑 " : ""}${safeName} <span style="color:#7dd3fc; font-size:0.8rem;">@${safeUser}</span> ${p.banned ? '<span style="color:#f87171; font-size:0.75rem;">[BANNED]</span>' : ''}</div>
+            <div style="font-size:0.78rem; color:#94a3b8;">🏆 ${Number(p.wins) || 0} wins${p.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}${p.roomCode ? ' • Room: ' + escapeHtml(p.roomCode) : ''}</div>
+          </div>
+          <div class="friend-actions">
+            <button class="btn-sm" data-adm-u="${safeUser}" data-adm-w="${Number(p.wins) || 0}" onclick="adminEditPlayerWins(this.dataset.admU, Number(this.dataset.admW) + 50)">+50 🏆</button>
+            ${!p.isAdmin ? `
+              <button class="btn-sm" style="background:${p.banned ? '#16a34a' : '#b45309'};" data-adm-u="${safeUser}" data-adm-ban="${p.banned ? '0' : '1'}" onclick="adminToggleBan(this.dataset.admU, this.dataset.admBan === '1')">${p.banned ? 'Unban' : 'Ban'}</button>
+              <button class="btn-sm" style="background:#7f1d1d;" data-adm-u="${safeUser}" onclick="adminDeletePlayer(this.dataset.admU)">✖</button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }).join("");
+  } catch (e) {
+    box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#fca5a5;">Failed to load players.</div>`;
+  }
+}
+
+async function adminEditPlayerWins(username, newWins) {
+  if (!isAdminActive()) return;
+  const res = await fetch("/api/admin/players/update", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + adminBearerToken },
+    body: JSON.stringify({ username, wins: newWins })
+  });
+  if (res.ok) {
+    if (username === currentLogin) {
+      saveData.wins = newWins;
+      persistSave();
+      renderMenu();
+    }
+    loadAdminPlayers();
+  }
+}
+
+async function adminToggleBan(username, banned) {
+  if (!isAdminActive()) return;
+  const res = await fetch("/api/admin/players/update", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + adminBearerToken },
+    body: JSON.stringify({ username, banned })
+  });
+  if (res.ok) loadAdminPlayers();
+}
+
+async function adminDeletePlayer(username) {
+  if (!isAdminActive()) return;
+  const res = await fetch(`/api/admin/players/${encodeURIComponent(username)}`, {
+    method: "DELETE",
+    headers: { Authorization: "Bearer " + adminBearerToken }
+  });
+  if (res.ok) loadAdminPlayers();
+}
+
+updateAdminVisibility();
+pollAnnouncement();
 document.getElementById("home-menu-screen").style.display = "none";
 document.getElementById("menu-screen").style.display = "none";
 document.getElementById("device-select-screen").style.display = "flex";
