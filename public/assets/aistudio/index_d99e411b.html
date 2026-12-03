@@ -4500,12 +4500,12 @@ function endMatch(outcome) {
   document.getElementById("btn-result-continue").textContent = t("continueBtn");
 
   if (outcome === "win") {
-    const isBossWin = matchMode === "boss";
+    const isBossWin = matchMode === "boss" || fighters.some(f => f.isBoss);
     const bagsEarned = isBossWin ? 3 : 1;
     const coinsEarned = isBossWin ? 45 : 15;
-    saveData.wins += 1;
-    saveData.bags += bagsEarned;
-    saveData.coins += coinsEarned;
+    saveData.wins = (Number(saveData.wins) || 0) + 1;
+    saveData.bags = (Number(saveData.bags) || 0) + bagsEarned;
+    saveData.coins = (Number(saveData.coins) || 0) + coinsEarned;
     const rank = getRankInfo();
     const claimed = saveData.highestRankClaimed || 0;
     let rankBonusMsg = "";
@@ -4514,8 +4514,8 @@ function endMatch(outcome) {
       const levelsGained = rank.index - claimed;
       const giftCoins = (25 + rank.index * 15) * levelsGained;
       const giftBags = levelsGained;
-      saveData.coins += giftCoins;
-      saveData.bags += giftBags;
+      saveData.coins = (Number(saveData.coins) || 0) + giftCoins;
+      saveData.bags = (Number(saveData.bags) || 0) + giftBags;
       saveData.highestRankClaimed = rank.index;
       rankBonusMsg = `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(250,204,21,0.45); color:#fde047;">${t("rankGiftTitle")}<br><span style="font-size:0.86rem;">${t("rankGiftDesc").replace("{rank}", `${rank.icon} ${rank.name}`).replace("{coins}", giftCoins).replace("{bags}", giftBags)}</span></div>`;
     }
@@ -4525,7 +4525,7 @@ function endMatch(outcome) {
     descEl.textContent = `${rank.icon} ${rank.name} (${saveData.wins} ${t("wins")})`;
     rewEl.innerHTML = `${t(isBossWin ? "bossWonRewards" : "wonRewards")}${rankBonusMsg}`;
   } else {
-    saveData.coins += 5;
+    saveData.coins = (Number(saveData.coins) || 0) + 5;
     titleEl.textContent = t("defeat");
     titleEl.style.color = "#f87171";
     const mainEnemy = getActiveMainEnemy();
@@ -4535,6 +4535,7 @@ function endMatch(outcome) {
   }
 
   persistSave();
+  renderMenu();
   document.getElementById("result-modal").classList.add("open");
 }
 

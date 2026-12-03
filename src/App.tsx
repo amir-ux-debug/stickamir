@@ -12,7 +12,7 @@ import {
   Terminal,
 } from 'lucide-react';
 
-const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html';
+const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=3';
 
 const README_CONTENT = `# Stickman Arena — Gravitron & Boss Fight
 
@@ -160,7 +160,7 @@ export default function App() {
   const downloadStandaloneIndexHtml = async () => {
     setDownloadingHtml(true);
     try {
-      const response = await fetch(GAME_ASSET_PATH);
+      const response = await fetch(GAME_ASSET_PATH, {cache: 'no-store'});
       const htmlText = await response.text();
       downloadTextFile('index.html', htmlText, 'text/html;charset=utf-8');
     } finally {
