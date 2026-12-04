@@ -2792,6 +2792,7 @@ const DEFAULT_SAVE = {
 };
 
 const ADMIN_LOGIN = "amir_2013";
+const FREE_FATMAN_USER = "devtesterone";
 let authBearerToken = "";
 let adminBearerToken = "";
 let adminCurrentTab = "economy";
@@ -2832,8 +2833,17 @@ function hashPassword(str) {
   return (h >>> 0).toString(16);
 }
 
-function normalizeLoadedProfile(loaded, hadSavedData) {
+function isFreeFatmanUser(loginKey = currentLogin) {
+  return String(loginKey || "").trim().toLowerCase().replace(/^@/, "").replace(/[^a-z0-9_-]/g, "") === FREE_FATMAN_USER;
+}
+
+function normalizeLoadedProfile(loaded, hadSavedData, loginKey = null) {
   loaded.unlockedFighters = loaded.unlockedFighters.map(id => id === "black" ? "hydro" : id);
+  if (isFreeFatmanUser(loginKey)) {
+    if (!loaded.unlockedFighters.includes("fatman")) loaded.unlockedFighters.push("fatman");
+    loaded.fatmanPriceInit = true;
+    return loaded;
+  }
   if (hadSavedData && !loaded.fatmanPriceInit) {
     const keepFromAdmin = (loaded.upgrades && loaded.upgrades.fatman > 0) || (loaded.coins >= 999999 && loaded.unlockedFighters.includes("surgeon"));
     if (!keepFromAdmin) {
@@ -2861,7 +2871,7 @@ function loadSave() {
           playerName: acc.playerName || acc.profile?.playerName || activeUser,
           upgrades: { ...DEFAULT_SAVE.upgrades, ...((acc.profile && acc.profile.upgrades) || {}) }
         };
-        return normalizeLoadedProfile(loaded, Boolean(acc.profile));
+        return normalizeLoadedProfile(loaded, Boolean(acc.profile), activeUser);
       }
     }
     const raw = localStorage.getItem(SAVE_KEY);
@@ -2873,7 +2883,7 @@ function loadSave() {
       fatmanPriceInit: Boolean(parsed.fatmanPriceInit),
       upgrades: { ...DEFAULT_SAVE.upgrades, ...(parsed.upgrades || {}) }
     };
-    return normalizeLoadedProfile(loaded, true);
+    return normalizeLoadedProfile(loaded, true, null);
   } catch (e) {
     return JSON.parse(JSON.stringify(DEFAULT_SAVE));
   }
@@ -3023,7 +3033,7 @@ async function handleLoginSubmit() {
     fatmanPriceInit: Boolean(acc.profile && acc.profile.fatmanPriceInit),
     playerName: nick || acc.playerName || login,
     upgrades: { ...DEFAULT_SAVE.upgrades, ...((acc.profile && acc.profile.upgrades) || {}) }
-  }, Boolean(acc.profile));
+  }, Boolean(acc.profile), login);
   persistSave();
   ensureFriendPresence();
   if (typeof updateAdminVisibility === "function") updateAdminVisibility();
@@ -3074,6 +3084,9 @@ async function handleRegisterSubmit() {
   freshProfile.muted = saveData.muted;
   freshProfile.musicEnabled = saveData.musicEnabled;
   freshProfile.sfxEnabled = saveData.sfxEnabled;
+  if (isFreeFatmanUser(login) && !freshProfile.unlockedFighters.includes("fatman")) {
+    freshProfile.unlockedFighters.push("fatman");
+  }
 
   accounts[login] = {
     passHash: hashPassword(pass),
@@ -3116,9 +3129,19 @@ function logoutAccount() {
   Object.keys(adminPowers).forEach(k => {
     adminPowers[k] = k === "bossMorph" ? "none" : false;
   });
+  const keepLang = saveData.lang;
+  const keepMuted = saveData.muted;
+  const keepMusic = saveData.musicEnabled;
+  const keepSfx = saveData.sfxEnabled;
   localStorage.removeItem(SESSION_KEY);
   currentLogin = null;
+  saveData = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+  saveData.lang = keepLang;
+  saveData.muted = keepMuted;
+  saveData.musicEnabled = keepMusic;
+  saveData.sfxEnabled = keepSfx;
   if (typeof updateAdminVisibility === "function") updateAdminVisibility();
+  renderMenu();
   openAuthModal(false);
 }
 
@@ -3756,9 +3779,10 @@ function getFighterStats(fighterId, lv) {
 
 function buyFighter(id) {
   if (saveData.unlockedFighters.includes(id)) return;
-  const price = FIGHTER_PRICES[id];
-  if (!price) return;
-  if (saveData.coins < price) {
+  const isFreeForUser = id === "fatman" && isFreeFatmanUser();
+  const price = isFreeForUser ? 0 : FIGHTER_PRICES[id];
+  if (price === undefined) return;
+  if (price > 0 && saveData.coins < price) {
     showToast(t("notEnoughCoins"));
     return;
   }
@@ -3812,6 +3836,9 @@ function renderMenu() {
   document.getElementById("lbl-bag-info-desc").textContent = t("bagInfoDesc");
   document.getElementById("start-fight-btn").textContent = t("fight");
 
+  if (isFreeFatmanUser() && !saveData.unlockedFighters.includes("fatman")) {
+    saveData.unlockedFighters.push("fatman");
+  }
   if (!saveData.unlockedZones.includes(selectedZone)) selectedZone = "zone1";
   if (!saveData.unlockedFighters.includes(selectedFighter)) selectedFighter = "red";
 
