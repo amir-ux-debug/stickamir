@@ -795,6 +795,11 @@
       box-shadow: inset 0 0 8px rgba(250, 204, 21, 0.4);
     }
 
+    .sand-bar-fill.soul-energy {
+      background: linear-gradient(90deg, #475569, #cbd5e1, #7dd3fc);
+      box-shadow: inset 0 0 8px rgba(125, 211, 252, 0.45);
+    }
+
     .jon-bar-fill {
       height: 100%;
       width: 100%;
@@ -2177,7 +2182,7 @@ const I18N = {
     notEnoughCoins: "Not enough coins!", noStamina: "Low Stamina!", reqLv: "Req Lv.{lv}",
     chargingSecret: "AWAKENING...", upgrade: "Upgrade", maxLv: "MAX LV.10",
     jon: "Jon", stamina: "Stamina", exit: "✖ EXIT", you: "YOU", bot: "BOT", p2: "RIVAL", ally: "ALLY",
-    zone1: "Zone 1: Iron Foundry", zone2: "Zone 2: Cyber Neon", zone3: "Zone 3: Astral Void", zone4: "Zone 4: Cozy Synth", zoneDesert: "DESERT",
+    zone1: "Zone 1: Iron Foundry", zone2: "Zone 2: Cyber Neon", zone3: "Zone 3: Astral Void", zone4: "Zone 4: Cozy Synth", zoneDesert: "DESERT", zoneGraveyard: "THE FORGOTTEN GRAVEYARD", zoneCastle: "THE FALLEN CASTLE",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     surgeonName: "Surgeon",
     surgeonDesc: "White-clad combat medic. [Z] CleanFist (30 damage). [X] SelfHeal (+20 HP). [C] ScalpelCut (random limb debuff). [F] Syringe Rain (damage + poison). [Q Lv.3] HeartRemoval (cinematic strike, leaves target at half health + bleeding).",
@@ -2213,6 +2218,10 @@ const I18N = {
     clownDesc: "Blue & red royal jester and mastermind! Always smiling, carrying a golden bell & Luck Deck. [Z] Royal Cards (3 cards: 8+8+9 = 25 dmg). [X] Trickster's Gamble (Ace 35 dmg / Joker confuses & reverses / King blocks next hit). [C] Royal Decree (2 guards strike for 20 dmg). [F] Bell Ring (interrupts, 15 dmg & slows). [Q Lv.5] THE FINAL GAMBLE (opponent picks King 120 / Joker 100 / Ace 140!).",
     abRoyalCards: "Royal Cards", abTrickGamble: "Gamble", abRoyalDecree: "Royal Decree", abBellRing: "Bell Ring", abFinalGamble: "FINAL GAMBLE",
     luckDeckMeter: "Luck Deck",
+    necromancerName: "The Necromancer",
+    necromancerDesc: "Calm ancient bone & soul strategist! Starts at 0 Soul Energy (max 100) and harvests souls on hits. [Z] Bone Strike (25 dmg, +18 Soul). [X] Skeleton Summon (50 HP skeleton, 10 dmg/s for 8s, -25 Soul). [C] Grave Hands (30 dmg + locks legs, -20 Soul). [F] Soul Drain (20 dmg + 15 heal, -30 Soul). [Q Lv.5] ARMY OF THE FORGOTTEN (130 dmg).",
+    abBoneStrike: "Bone Strike", abSkeletonSummon: "Summon", abGraveHands: "Grave Hands", abSoulDrain: "Soul Drain", abArmyForgotten: "FORGOTTEN ARMY",
+    soulEnergyMeter: "Soul Energy",
     abDashAct: "Dash",
     homeSub: "Cozy Futuristic Stickman Combat Hub",
     homeBot: "1vBot", homeBotSub: "Battle smart AI anytime",
@@ -2295,7 +2304,7 @@ const I18N = {
     notEnoughCoins: "Недостаточно монет!", noStamina: "Мало выносливости!", reqLv: "Нужен Ур.{lv}",
     chargingSecret: "ПРОБУЖДЕНИЕ...", upgrade: "Улучшить", maxLv: "МАКС УР.10",
     jon: "Jon", stamina: "Стамина", exit: "✖ ВЫХОД", you: "ВЫ", bot: "БОТ", p2: "СОПЕРНИК", ally: "СОЮЗНИК",
-    zone1: "Зона 1: Железный завод", zone2: "Зона 2: Кибер Неон", zone3: "Зона 3: Астрал", zone4: "Зона 4: Уютный Синт", zoneDesert: "DESERT",
+    zone1: "Зона 1: Железный завод", zone2: "Зона 2: Кибер Неон", zone3: "Зона 3: Астрал", zone4: "Зона 4: Уютный Синт", zoneDesert: "DESERT", zoneGraveyard: "ЗАБЫТОЕ КЛАДБИЩЕ", zoneCastle: "ПАДШИЙ ЗАМОК",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "Пиромант! [Z] Клинок Blaze (50 Jon + Ожог). [X] Огненный рывок. [C] Удар земли. [F] Инферно. [Q Ур.3] Адский взрыв.",
     hydroDesc: "Страж прилива! [Z] Водный разрез. [X] Волна прилива. [C] Мерцающий дождь (5с). [F] Морская черепаха. [Q Ур.5] Великий потоп.",
@@ -2312,6 +2321,8 @@ const I18N = {
     titaniumDesc: "Бронзовый металлический боец с руками-трансформерами и Бронёй (100)! [Z] Metal Fist (30 ур., +10 брони). [X] Blade Transformation (35 ур.). [C] Iron Wall (блок урона 3с). [F] Hammer Crash (45 ур.). [Q Ур.6] ABSOLUTE FORGE (120 ур.).",
     clownName: "The Clown",
     clownDesc: "Сине-красный королевский шут и стратег! Всегда улыбается, с золотым колокольчиком и колодой удачи. [Z] Royal Cards (3 карты = 25 ур.). [X] Trickster's Gamble (Туз 35 ур. / Джокер путает / Король щит). [C] Royal Decree (2 стража: 20 ур.). [F] Bell Ring (сбивает атаки, 15 ур. + замедление). [Q Ур.5] THE FINAL GAMBLE (100–140 ур.).",
+    necromancerName: "The Necromancer",
+    necromancerDesc: "Спокойный древний некромант в костяной броне с парящим посохом! Старт 0 Энергии Душ (макс 100): [Z] Bone Strike (25 ур., +18 душ). [X] Skeleton Summon (скелет 50 HP, 10 ур./с 8с, -25 душ). [C] Grave Hands (30 ур. + захват ног, -20 душ). [F] Soul Drain (20 ур. +15 лечения, -30 душ). [Q Ур.5] ARMY OF THE FORGOTTEN (130 ур.).",
     flame: "Ожог", rain: "Дождь", turtle: "Черепаха", gravLock: "Грав-блок", zeroGrav: "Невесомость",
     abAtk: "Водн. разрез", abBlade: "Клинок Blaze", abKatana: "Катана", abPunch: "Кулак", abGravBlade: "Грав-клинок",
     abTidal: "Прилив", abDash: "Рывок", abLight: "Молния", abTele: "Телепорт", abGravShift: "Невесомость",
@@ -2391,7 +2402,7 @@ const I18N = {
     notEnoughCoins: "Tangalar yetarli emas!", noStamina: "Stamina yetarli emas!", reqLv: "{lv}-daraja kerak",
     chargingSecret: "KUCH TO'PLANMOQDA...", upgrade: "Kuchaytirish", maxLv: "MAKS 10-DAR.",
     jon: "Jon", stamina: "Stamina", exit: "✖ CHIQISH", you: "SIZ", bot: "BOT", p2: "RAQIB", ally: "ITTIFOQCHI",
-    zone1: "1-Zona: Temir Zavod", zone2: "2-Zona: Kiber Neon", zone3: "3-Zona: Astral Bo'shliq", zone4: "4-Zona: Shinam Sint", zoneDesert: "DESERT",
+    zone1: "1-Zona: Temir Zavod", zone2: "2-Zona: Kiber Neon", zone3: "3-Zona: Astral Bo'shliq", zone4: "4-Zona: Shinam Sint", zoneDesert: "DESERT", zoneGraveyard: "UNUTILGAN QABRISTON", zoneCastle: "QULAGAN QASR",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "Olov ustasi! [Z] Blaze qilichi (50 Jon + Olov). [X] Olovli otilish. [C] Yer zarbasi. [F] Inferno. [Q 3-dar] Do'zax portlashi.",
     hydroDesc: "To'lqin qo'riqchisi! [Z] Suv kesimi. [X] To'lqin itarishi. [C] Yomg'ir (5s). [F] Dengiz toshbaqasi. [Q 5-dar] Buyuk Toshqin.",
@@ -2408,6 +2419,8 @@ const I18N = {
     titaniumDesc: "Bronza metall jangchi — qurolga aylanuvchi qo'llar va 100 Metall Zirh! [Z] Metal Fist (30 dmg, +10 Zirh). [X] Blade Transformation (35 dmg). [C] Iron Wall (3s zararni to'sadi). [F] Hammer Crash (45 dmg). [Q 6-dar] ABSOLUTE FORGE (120 dmg).",
     clownName: "The Clown",
     clownDesc: "Ko'k va qizil qirollik masxarabozi hamda daho strateg! Har doim tabassumda, oltin qo'ng'iroq va Sehrli Karta Kolodasi bilan. [Z] Royal Cards (3 karta = 25 dmg). [X] Trickster's Gamble (Tuz 35 / Joker boshqaruvni teskari / Qirol qalqon). [C] Royal Decree (2 qo'riqchi: 20 dmg). [F] Bell Ring (qobiliyatni to'xtatadi, 15 dmg + sekinlatish). [Q 5-dar] THE FINAL GAMBLE (100–140 dmg).",
+    necromancerName: "The Necromancer",
+    necromancerDesc: "Sokin qadimiy nekromant — suyak zirhi, och ko'k ko'zlari va suzuvchi hassasi bilan! 0 Ruh Energiyasidan boshlaydi (maks 100): [Z] Bone Strike (25 dmg, +18 Ruh). [X] Skeleton Summon (50 HP skelet, 8s 10 dmg/s, -25 Ruh). [C] Grave Hands (30 dmg + oyoqlarni qamash, -20 Ruh). [F] Soul Drain (20 dmg + 15 jon, -30 Ruh). [Q 5-dar] ARMY OF THE FORGOTTEN (130 dmg).",
     flame: "Olov", rain: "Yomg'ir", turtle: "Toshbaqa", gravLock: "Grav Qulf", zeroGrav: "Gravitatsiya 0",
     abAtk: "Suv Kesimi", abBlade: "Blaze Qilich", abKatana: "Katana", abPunch: "Musht", abGravBlade: "Grav Qilich",
     abTidal: "To'lqin", abDash: "Otilish", abLight: "Chaqmoq", abTele: "Teleport", abGravShift: "Grav Yo'q",
@@ -2487,7 +2500,7 @@ const I18N = {
     notEnoughCoins: "Pas assez de pièces !", noStamina: "Endurance faible !", reqLv: "Niv.{lv} requis",
     chargingSecret: "ÉVEIL...", upgrade: "Améliorer", maxLv: "NIV.10 MAX",
     jon: "Jon", stamina: "Endurance", exit: "✖ QUITTER", you: "VOUS", bot: "BOT", p2: "RIVAL", ally: "ALLIÉ",
-    zone1: "Zone 1 : Fonderie de Fer", zone2: "Zone 2 : Cyber Néon", zone3: "Zone 3 : Vide Astral", zone4: "Zone 4 : Synthé Cosy", zoneDesert: "DESERT",
+    zone1: "Zone 1 : Fonderie de Fer", zone2: "Zone 2 : Cyber Néon", zone3: "Zone 3 : Vide Astral", zone4: "Zone 4 : Synthé Cosy", zoneDesert: "DESERT", zoneGraveyard: "CIMETIÈRE OUBLIÉ", zoneCastle: "CHÂTEAU DÉCHU",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "Pyromancien ! [Z] Lame Blaze (50 Jon + Brûlure). [X] Ruée de Feu. [C] Frappe au Sol. [F] Inferno. [Q Niv.3] Nova.",
     hydroDesc: "Gardien des Marées ! [Z] Lame d'Eau. [X] Vague. [C] Pluie (5s). [F] Tortue Marine. [Q Niv.5] Grand Déluge.",
@@ -2504,6 +2517,8 @@ const I18N = {
     titaniumDesc: "Combattant métallique bronze aux bras transformables et Armure (100) ! [Z] Metal Fist (30 dég., +10 Armure). [X] Blade Transformation (35 dég.). [C] Iron Wall (bloque les dégâts 3s). [F] Hammer Crash (45 dég.). [Q Niv.6] ABSOLUTE FORGE (120 dég.).",
     clownName: "The Clown",
     clownDesc: "Bouffon royal bleu & rouge et fin stratège ! Toujours souriant, avec clochette d'or et Jeu de Chance. [Z] Royal Cards (3 cartes = 25 dég.). [X] Trickster's Gamble (As 35 / Joker inverse / Roi bouclier). [C] Royal Decree (2 gardes : 20 dég.). [F] Bell Ring (interrompt, 15 dég. + ralentit). [Q Niv.5] THE FINAL GAMBLE (100–140 dég.).",
+    necromancerName: "The Necromancer",
+    necromancerDesc: "Ancien stratège d'os et d'âmes avec bâton flottant ! Commence à 0 Âme (max 100) : [Z] Bone Strike (25 dég., +18 Âme). [X] Skeleton Summon (squelette 50 PV, 10/s 8s, -25 Âme). [C] Grave Hands (30 dég. + immobilise, -20 Âme). [F] Soul Drain (20 dég. +15 soin, -30 Âme). [Q Niv.5] ARMY OF THE FORGOTTEN (130 dég.).",
     flame: "Brûlure", rain: "Pluie", turtle: "Tortue", gravLock: "Verrou Grav", zeroGrav: "Zéro-G",
     abAtk: "Lame d'Eau", abBlade: "Lame Blaze", abKatana: "Katana", abPunch: "Poing", abGravBlade: "Lame Grav",
     abTidal: "Marée", abDash: "Ruée", abLight: "Éclair", abTele: "Téléport", abGravShift: "Zéro Grav",
@@ -2583,7 +2598,7 @@ const I18N = {
     notEnoughCoins: "¡Monedas insuficientes!", noStamina: "¡Poca resistencia!", reqLv: "Req Nv.{lv}",
     chargingSecret: "DESPERTAR...", upgrade: "Mejorar", maxLv: "NV.10 MÁX",
     jon: "Jon", stamina: "Aguante", exit: "✖ SALIR", you: "TÚ", bot: "BOT", p2: "RIVAL", ally: "ALIADO",
-    zone1: "Zona 1: Fundición", zone2: "Zona 2: Ciber Neón", zone3: "Zona 3: Vacío Astral", zone4: "Zona 4: Synth Acogedor", zoneDesert: "DESERT",
+    zone1: "Zona 1: Fundición", zone2: "Zona 2: Ciber Neón", zone3: "Zona 3: Vacío Astral", zone4: "Zona 4: Synth Acogedor", zoneDesert: "DESERT", zoneGraveyard: "CEMENTERIO OLVIDADO", zoneCastle: "CASTILLO CAÍDO",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "¡Piromante! [Z] Hoja Blaze (50 Jon + Quemadura). [X] Carrera Ígnea. [C] Impacto. [F] Infierno. [Q Nv.3] Nova.",
     hydroDesc: "¡Guardián de Mareas! [Z] Corte Agua. [X] Ola. [C] Lluvia (5s). [F] Tortuga Marina. [Q Nv.5] Gran Diluvio.",
@@ -2600,6 +2615,8 @@ const I18N = {
     titaniumDesc: "¡Guerrero metálico bronce con brazos transformables y Armadura (100)! [Z] Metal Fist (30 dmg, +10 Armadura). [X] Blade Transformation (35 dmg). [C] Iron Wall (bloquea daño 3s). [F] Hammer Crash (45 dmg). [Q Nv.6] ABSOLUTE FORGE (120 dmg).",
     clownName: "The Clown",
     clownDesc: "¡Bufón real azul y rojo y brillante estratega! Siempre sonriendo, con cascabel dorado y Baraja de Suerte. [Z] Royal Cards (3 cartas = 25 dmg). [X] Trickster's Gamble (As 35 / Joker invierte / Rey escudo). [C] Royal Decree (2 guardias: 20 dmg). [F] Bell Ring (interrumpe, 15 dmg + ralentiza). [Q Nv.5] THE FINAL GAMBLE (100–140 dmg).",
+    necromancerName: "The Necromancer",
+    necromancerDesc: "¡Antiguo estratega de huesos y almas con báculo flotante! Empieza con 0 Almas (máx 100): [Z] Bone Strike (25 dmg, +18 Almas). [X] Skeleton Summon (esqueleto 50 HP, 10/s 8s, -25 Almas). [C] Grave Hands (30 dmg + atrapa, -20 Almas). [F] Soul Drain (20 dmg + 15 cura, -30 Almas). [Q Nv.5] ARMY OF THE FORGOTTEN (130 dmg).",
     flame: "Fuego", rain: "Lluvia", turtle: "Tortuga", gravLock: "Bloqueo", zeroGrav: "Gravedad 0",
     abAtk: "Corte Agua", abBlade: "Hoja Blaze", abKatana: "Katana", abPunch: "Puño", abGravBlade: "Hoja Grav",
     abTidal: "Marea", abDash: "Carrera", abLight: "Rayo", abTele: "Teletrans.", abGravShift: "Gravedad 0",
@@ -2679,7 +2696,7 @@ const I18N = {
     notEnoughCoins: "Moedas insuficientes!", noStamina: "Pouco fôlego!", reqLv: "Req Nv.{lv}",
     chargingSecret: "DESPERTAR...", upgrade: "Melhorar", maxLv: "NV.10 MÁX",
     jon: "Jon", stamina: "Fôlego", exit: "✖ SAIR", you: "VOCÊ", bot: "BOT", p2: "RIVAL", ally: "ALIADO",
-    zone1: "Zona 1: Fundição", zone2: "Zona 2: Cyber Neon", zone3: "Zona 3: Vazio Astral", zone4: "Zona 4: Synth Cosy", zoneDesert: "DESERT",
+    zone1: "Zona 1: Fundição", zone2: "Zona 2: Cyber Neon", zone3: "Zona 3: Vazio Astral", zone4: "Zona 4: Synth Cosy", zoneDesert: "DESERT", zoneGraveyard: "CEMITÉRIO ESQUECIDO", zoneCastle: "CASTELO CAÍDO",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "Piromante! [Z] Lâmina Blaze (50 Jon + Queimadura). [X] Avanço Ígneo. [C] Terremoto. [F] Inferno. [Q Nv.3] Nova.",
     hydroDesc: "Guardião das Marés! [Z] Corte d'Água. [X] Onda. [C] Chuva (5s). [F] Tartaruga Marinha. [Q Nv.5] Grande Dilúvio.",
@@ -2696,6 +2713,8 @@ const I18N = {
     titaniumDesc: "Guerreiro metálico bronze com braços transformáveis e Armadura (100)! [Z] Metal Fist (30 dmg, +10 Armadura). [X] Blade Transformation (35 dmg). [C] Iron Wall (bloqueia dano 3s). [F] Hammer Crash (45 dmg). [Q Nv.6] ABSOLUTE FORGE (120 dmg).",
     clownName: "The Clown",
     clownDesc: "Bobo da corte real azul e vermelho e mestre estrategista! Sempre sorrindo, com sino dourado e Baralho da Sorte. [Z] Royal Cards (3 cartas = 25 dmg). [X] Trickster's Gamble (Ás 35 / Coringa inverte / Rei escudo). [C] Royal Decree (2 guardas: 20 dmg). [F] Bell Ring (interrompe, 15 dmg + lentidão). [Q Nv.5] THE FINAL GAMBLE (100–140 dmg).",
+    necromancerName: "The Necromancer",
+    necromancerDesc: "Antigo mestre de ossos e almas com cajado flutuante! Começa com 0 Almas (máx 100): [Z] Bone Strike (25 dmg, +18 Almas). [X] Skeleton Summon (esqueleto 50 HP, 10/s 8s, -25 Almas). [C] Grave Hands (30 dmg + prende, -20 Almas). [F] Soul Drain (20 dmg + 15 cura, -30 Almas). [Q Nv.5] ARMY OF THE FORGOTTEN (130 dmg).",
     flame: "Chama", rain: "Chuva", turtle: "Tartaruga", gravLock: "Trava Grav", zeroGrav: "Gravidade 0",
     abAtk: "Corte d'Água", abBlade: "Lâmina Blaze", abKatana: "Katana", abPunch: "Soco", abGravBlade: "Lâmina Grav",
     abTidal: "Maré", abDash: "Avanço", abLight: "Relâmpago", abTele: "Teleporte", abGravShift: "Gravidade 0",
@@ -2763,7 +2782,7 @@ const I18N = {
 };
 
 const UPGRADE_COSTS = [20, 40, 70, 150, 400, 650, 950, 1300, 1750, 2300];
-const FIGHTER_PRICES = { red: 100, hydro: 150, yellow: 500, purple: 750, dune: 850, phantom: 950, green: 1000, fatman: 1000, titanium: 1100, surgeon: 1200, clown: 2000 };
+const FIGHTER_PRICES = { red: 100, hydro: 150, yellow: 500, purple: 750, dune: 850, phantom: 950, green: 1000, fatman: 1000, titanium: 1100, surgeon: 1200, necromancer: 1500, clown: 2000 };
 
 const FIGHTERS = {
   red: {
@@ -2848,6 +2867,14 @@ const FIGHTERS = {
     speed: 405, jumpForce: -710,
     basicDmg: 25, basicCd: 0.45, sp1Cd: 8.5, sp2Cd: 11.5, sp3Cd: 14.5, secretCd: 26, secretReqLv: 5, secretKey: "abFinalGamble",
     abilities: { z: "abRoyalCards", x: "abTrickGamble", c: "abRoyalDecree", f: "abBellRing", q: "abFinalGamble" }
+  },
+  necromancer: {
+    id: "necromancer", nameKey: "necromancerName", descKey: "necromancerDesc",
+    img: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2218%22 fill=%22%230f172a%22/%3E%3Ccircle cx=%2264%22 cy=%2246%22 r=%2222%22 fill=%22%2364748b%22 stroke=%22%23e2e8f0%22 stroke-width=%222.5%22/%3E%3Cpath d=%22M44 42 Q64 16 84 42 L80 56 L48 56 Z%22 fill=%22%23334155%22/%3E%3Cellipse cx=%2256%22 cy=%2247%22 rx=%225%22 ry=%223%22 fill=%22%23bae6fd%22/%3E%3Cellipse cx=%2272%22 cy=%2247%22 rx=%225%22 ry=%223%22 fill=%22%23bae6fd%22/%3E%3Cpath d=%22M36 116 L46 74 L82 74 L92 116 Z%22 fill=%22%23475569%22/%3E%3Cpath d=%22M48 76 L64 88 L80 76 M52 90 L76 90 M54 100 L74 100%22 stroke=%22%23f1f5f9%22 stroke-width=%224%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3Cline x1=%22104%22 y1=%2232%22 x2=%22100%22 y2=%22114%22 stroke=%22%23cbd5e1%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%22104%22 cy=%2228%22 r=%229%22 fill=%22%23f1f5f9%22 stroke=%22%237dd3fc%22 stroke-width=%222%22/%3E%3Ccircle cx=%22101%22 cy=%2227%22 r=%222%22 fill=%22%2338bdf8%22/%3E%3Ccircle cx=%22107%22 cy=%2227%22 r=%222%22 fill=%22%2338bdf8%22/%3E%3C/svg%3E",
+    color: "#cbd5e1", glow: "#7dd3fc", baseJon: 315, maxStamina: 110, staminaRegen: 22, maxSoul: 100,
+    speed: 345, jumpForce: -680,
+    basicDmg: 25, basicCd: 0.52, sp1Cd: 9.0, sp2Cd: 11.5, sp3Cd: 13.5, secretCd: 28, secretReqLv: 5, secretKey: "abArmyForgotten",
+    abilities: { z: "abBoneStrike", x: "abSkeletonSummon", c: "abGraveHands", f: "abSoulDrain", q: "abArmyForgotten" }
   }
 };
 
@@ -2894,6 +2921,16 @@ const ZONES = {
     id: "desert", nameKey: "zoneDesert",
     img: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 140%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23ea580c%22/%3E%3Cstop offset=%2265%25%22 stop-color=%22%23f59e0b%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%23fde68a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22140%22 fill=%22url(%23g)%22/%3E%3Ccircle cx=%22245%22 cy=%2238%22 r=%2220%22 fill=%22%23fef08a%22/%3E%3Cpolygon points=%2245,104 102,42 158,104%22 fill=%22%23b45309%22/%3E%3Cpolygon points=%22102,42 158,104 125,104%22 fill=%22%2392400e%22/%3E%3Cpolygon points=%22140,104 185,58 228,104%22 fill=%22%23d97706%22/%3E%3Cpath d=%22M0 104 Q80 86 160 104 T320 100 L320 140 L0 140 Z%22 fill=%22%2378350f%22/%3E%3C/svg%3E",
     accent: "#f59e0b", floorColor: "#b45309", skyTop: "#3b1704", skyBottom: "#b45309", theme: "desert"
+  },
+  graveyard: {
+    id: "graveyard", nameKey: "zoneGraveyard",
+    img: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 140%22%3E%3Cdefs%3E%3ClinearGradient id=%22gg%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23090d16%22/%3E%3Cstop offset=%2265%25%22 stop-color=%22%231e293b%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%2314532d%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22140%22 fill=%22url(%23gg)%22/%3E%3Ccircle cx=%22248%22 cy=%2236%22 r=%2220%22 fill=%22%23e0f2fe%22/%3E%3Crect x=%2246%22 y=%2274%22 width=%2222%22 height=%2234%22 rx=%228%22 fill=%22%23334155%22/%3E%3Crect x=%22126%22 y=%2266%22 width=%2224%22 height=%2242%22 rx=%2210%22 fill=%22%23475569%22/%3E%3Crect x=%22210%22 y=%2278%22 width=%2218%22 height=%2230%22 rx=%226%22 fill=%22%23334155%22/%3E%3Cpath d=%22M0 108 Q160 98 320 108 L320 140 L0 140 Z%22 fill=%22%23111827%22/%3E%3Crect x=%220%22 y=%22102%22 width=%22320%22 height=%2212%22 fill=%22rgba(74,222,128,0.22)%22/%3E%3C/svg%3E",
+    accent: "#6ee7b7", floorColor: "#1f2937", skyTop: "#090d16", skyBottom: "#1e293b", theme: "graveyard"
+  },
+  castle: {
+    id: "castle", nameKey: "zoneCastle",
+    img: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 140%22%3E%3Crect width=%22320%22 height=%22140%22 fill=%22%231c0f0a%22/%3E%3Crect x=%2234%22 y=%2218%22 width=%2226%22 height=%2288%22 fill=%22%23334155%22/%3E%3Crect x=%22260%22 y=%2218%22 width=%2226%22 height=%2288%22 fill=%22%23334155%22/%3E%3Cpolygon points=%2284,18 110,18 110,72 97,62 84,72%22 fill=%22%23991b1b%22 stroke=%22%23facc15%22 stroke-width=%221.5%22/%3E%3Cpolygon points=%22210,18 236,18 236,72 223,62 210,72%22 fill=%22%23991b1b%22 stroke=%22%23facc15%22 stroke-width=%221.5%22/%3E%3Crect x=%22136%22 y=%2248%22 width=%2248%22 height=%2258%22 rx=%226%22 fill=%22%237f1d1d%22 stroke=%22%23facc15%22 stroke-width=%222.5%22/%3E%3Cpolygon points=%22126,106 194,106 230,140 90,140%22 fill=%22%23b91c1c%22/%3E%3C/svg%3E",
+    accent: "#facc15", floorColor: "#7f1d1d", skyTop: "#1c0f0a", skyBottom: "#451a03", theme: "castle"
   }
 };
 
@@ -2910,6 +2947,7 @@ const BAG_LOOT_TABLE = [
   { type: "fighter", id: "dune", weight: 1.2 },
   { type: "fighter", id: "phantom", weight: 1.0 },
   { type: "fighter", id: "titanium", weight: 0.9 },
+  { type: "fighter", id: "necromancer", weight: 0.7 },
   { type: "zone", id: "zone2", weight: 3.0 },
   { type: "zone", id: "zone3", weight: 0.5 }
 ];
@@ -2923,8 +2961,8 @@ const DEFAULT_SAVE = {
   coins: 30,
   bags: 1,
   unlockedFighters: ["red"],
-  unlockedZones: ["zone1", "zone4", "desert"],
-  upgrades: { red: 0, hydro: 0, green: 0, yellow: 0, purple: 0, surgeon: 0, fatman: 0, dune: 0, phantom: 0, titanium: 0, clown: 0 },
+  unlockedZones: ["zone1", "zone4", "desert", "graveyard", "castle"],
+  upgrades: { red: 0, hydro: 0, green: 0, yellow: 0, purple: 0, surgeon: 0, fatman: 0, dune: 0, phantom: 0, titanium: 0, clown: 0, necromancer: 0 },
   fatmanPriceInit: true,
   fatmanFreeGranted: false,
   clownFreeGranted: false,
@@ -2986,8 +3024,10 @@ function isFreeFatmanUser(loginKey = currentLogin) {
 
 function normalizeLoadedProfile(loaded, hadSavedData, loginKey = null) {
   loaded.unlockedFighters = (Array.isArray(loaded.unlockedFighters) ? loaded.unlockedFighters : ["red"]).map(id => id === "black" ? "hydro" : id);
-  if (!Array.isArray(loaded.unlockedZones)) loaded.unlockedZones = ["zone1", "zone4", "desert"];
+  if (!Array.isArray(loaded.unlockedZones)) loaded.unlockedZones = ["zone1", "zone4", "desert", "graveyard", "castle"];
   if (!loaded.unlockedZones.includes("desert")) loaded.unlockedZones.push("desert");
+  if (!loaded.unlockedZones.includes("graveyard")) loaded.unlockedZones.push("graveyard");
+  if (!loaded.unlockedZones.includes("castle")) loaded.unlockedZones.push("castle");
   if (!Array.isArray(loaded.appliedAdjIds)) loaded.appliedAdjIds = [];
   if (isFreeFatmanUser(loginKey)) {
     if (!loaded.fatmanFreeGranted) {
@@ -5044,6 +5084,10 @@ let waveEffects = [];
 let sandTraps = [];
 let royalGuards = [];
 let bellWaves = [];
+let skeletonMinions = [];
+let graveHandsEffects = [];
+let soulBeams = [];
+let castleFallingStones = [];
 let activeCutscene = null;
 let dayNightTime = 0;
 let canvasTouchStartY = null;
@@ -5279,6 +5323,11 @@ function createFighterEntity(slot, fighterId, upgradeLv, isBot, team = 0, spawnX
     clownSnapAnim: 0,
     clownBellAnim: 0,
     clownHatBowAnim: 0,
+    soul: 0,
+    maxSoul: cfg.maxSoul || 100,
+    graveLockTimer: 0,
+    necroStaffRaiseAnim: 0,
+    necroDrainAnim: 0,
     poisonTimer: 0, poisonTickAccum: 0,
     bleedTimer: 0, bleedTickAccum: 0,
     legCutTimer: 0, armCutTimer: 0, highlightedPart: null, partGlowTimer: 0,
@@ -5398,6 +5447,11 @@ function createBossEntity(slot, bossTemplate, difficultyLv) {
     clownSnapAnim: 0,
     clownBellAnim: 0,
     clownHatBowAnim: 0,
+    soul: 0,
+    maxSoul: 100,
+    graveLockTimer: 0,
+    necroStaffRaiseAnim: 0,
+    necroDrainAnim: 0,
     poisonTimer: 0, poisonTickAccum: 0,
     bleedTimer: 0, bleedTickAccum: 0,
     legCutTimer: 0, armCutTimer: 0, highlightedPart: null, partGlowTimer: 0,
@@ -5472,6 +5526,10 @@ function launchCombatEngine(isOnline, modeOverride = null) {
   sandTraps = [];
   royalGuards = [];
   bellWaves = [];
+  skeletonMinions = [];
+  graveHandsEffects = [];
+  soulBeams = [];
+  castleFallingStones = [];
   activeCutscene = null;
   reserveQueue = [];
   shakeTimer = 0;
@@ -5606,7 +5664,7 @@ function setupCombatHud(p1, p2) {
   document.getElementById("ab-name-dash").textContent = t("abDashAct");
   const p1SandWrap = document.getElementById("hud-p1-sand-wrap");
   const p2SandWrap = document.getElementById("hud-p2-sand-wrap");
-  const hasUniqueMeter = id => id === "dune" || id === "phantom" || id === "titanium" || id === "clown";
+  const hasUniqueMeter = id => id === "dune" || id === "phantom" || id === "titanium" || id === "clown" || id === "necromancer";
   if (p1SandWrap) p1SandWrap.style.display = hasUniqueMeter(p1.id) ? "block" : "none";
   if (p2SandWrap) p2SandWrap.style.display = hasUniqueMeter(p2.id) ? "block" : "none";
 }
@@ -5836,6 +5894,14 @@ function executeFighterAction(actor, target, act) {
     if (actor.slot === 0) addFloatingText(actor.x, actor.y - 138, `🛡️ LOW ${t("metalArmorMeter").toUpperCase()}!`, "#fde68a");
     return;
   }
+  if (actor.id === "necromancer" && !(isAdmSelf && adminPowers.noCooldowns)) {
+    const soulCosts = { x: 25, c: 20, f: 30 };
+    const reqSoul = soulCosts[act];
+    if (reqSoul && actor.soul < reqSoul) {
+      if (actor.slot === 0) addFloatingText(actor.x, actor.y - 138, `💀 LOW ${t("soulEnergyMeter").toUpperCase()}!`, "#7dd3fc");
+      return;
+    }
+  }
 
   if (target && target.x !== actor.x) {
     actor.facing = target.x > actor.x ? 1 : -1;
@@ -5937,6 +6003,25 @@ function executeFighterAction(actor, target, act) {
           spawnParticles(actor.x + dir * 42, actor.y - 70, cardColors[idx], 7, 170);
         }, idx * 95);
       });
+    } else if (actor.id === "necromancer") {
+      // THE NECROMANCER [Z]: Bone Strike (25 HP) — shoots sharp bone projectile from floating staff
+      playSfx("slash");
+      const staffX = actor.x + actor.facing * 42;
+      const staffY = actor.y - 84;
+      projectiles.push({
+        owner: actor.slot,
+        ownerTeam: actor.team,
+        type: "necroBone",
+        x: staffX,
+        y: staffY,
+        vx: actor.facing * 780,
+        vy: 0,
+        spin: 0,
+        color: "#e2e8f0",
+        dmg: Math.round(25 * actor.dmgMult),
+        life: 1.35
+      });
+      spawnParticles(staffX, staffY, "#7dd3fc", 10, 160);
     } else {
       playSfx(actor.id === "red" || actor.id === "green" || actor.id === "hydro" || actor.id === "purple" ? "slash" : "hit");
       const reach = actor.id === "fatman" ? 142 : (actor.id === "green" || actor.id === "red" || actor.id === "hydro" || actor.id === "surgeon" ? 138 : 116);
@@ -5955,6 +6040,11 @@ function executeFighterAction(actor, target, act) {
           addFloatingText(target.x, target.y - 135, `🔥 ${t("flame")} 5s`, "#fb923c");
         }
       }
+      damageSkeletonMinionsInRange(actor, actor.x + actor.facing * 45, reach, Math.round(actor.cfg.basicDmg * actor.dmgMult));
+    }
+    if (actor.id !== "necromancer" && actor.id !== "clown") {
+      const mReach = actor.id === "fatman" ? 142 : 145;
+      damageSkeletonMinionsInRange(actor, actor.x + actor.facing * 45, mReach, Math.round(actor.cfg.basicDmg * actor.dmgMult));
     }
   }
 
@@ -6160,6 +6250,37 @@ function executeFighterAction(actor, target, act) {
         spawnParticles(actor.x, actor.y - 70, "#facc15", 26, 220);
         addFloatingText(actor.x, actor.y - 145, "👑 KING SHIELD!", "#fde047");
       }
+    } else if (actor.id === "necromancer") {
+      // THE NECROMANCER [X]: Skeleton Summon — 50 HP skeleton warrior, 10 HP/s, lasts 8s, costs 25 Soul Energy
+      if (!(isAdmSelf && adminPowers.noCooldowns)) actor.soul = Math.max(0, actor.soul - 25);
+      actor.necroStaffRaiseAnim = 0.48;
+      playSfx("shield");
+      const ownSkeletons = skeletonMinions.filter(s => s.owner === actor.slot);
+      if (ownSkeletons.length >= 2) {
+        const oldestIdx = skeletonMinions.findIndex(s => s.owner === actor.slot);
+        if (oldestIdx !== -1) skeletonMinions.splice(oldestIdx, 1);
+      }
+      const spawnSx = Math.max(60, Math.min(WORLD_WIDTH - 60, actor.x + actor.facing * 64));
+      skeletonMinions.push({
+        owner: actor.slot,
+        ownerTeam: actor.team,
+        x: spawnSx,
+        y: FLOOR_Y,
+        facing: actor.facing,
+        hp: 50,
+        maxHp: 50,
+        dmg: Math.round(10 * actor.dmgMult),
+        speed: 235,
+        atkTimer: 0.35,
+        atkAnim: 0,
+        hurtFlash: 0,
+        animTime: 0,
+        life: 8.0,
+        maxLife: 8.0
+      });
+      spawnParticles(spawnSx, FLOOR_Y - 25, "#e2e8f0", 24, 210);
+      spawnParticles(spawnSx, FLOOR_Y - 35, "#7dd3fc", 14, 180);
+      addFloatingText(spawnSx, FLOOR_Y - 120, "💀 SKELETON (50 HP)", "#cbd5e1");
     }
   }
 
@@ -6308,6 +6429,25 @@ function executeFighterAction(actor, target, act) {
         spawnParticles(spawnGx, FLOOR_Y - 55, idx === 0 ? "#3b82f6" : "#ef4444", 16, 190);
       });
       addFloatingText(actor.x, actor.y - 145, "✨ ROYAL DECREE!", "#fde047");
+    } else if (actor.id === "necromancer") {
+      // THE NECROMANCER [C]: Grave Hands (30 HP) — skeletal hands grab opponent's legs and lock them in place
+      if (!(isAdmSelf && adminPowers.noCooldowns)) actor.soul = Math.max(0, actor.soul - 20);
+      actor.necroStaffRaiseAnim = 0.45;
+      playSfx("shield");
+      if (target && target.jon > 0 && dist <= 580) {
+        const dmg = Math.round(30 * actor.dmgMult);
+        dealDamage(actor, target, dmg, 0, 0);
+        target.graveLockTimer = 2.0;
+        target.vx = 0;
+        target.vy = 0;
+        graveHandsEffects.push({ x: target.x, y: FLOOR_Y, life: 2.0, maxLife: 2.0 });
+        triggerScreenShake(9, 0.18);
+        spawnParticles(target.x, FLOOR_Y - 20, "#cbd5e1", 26, 220);
+        spawnParticles(target.x, FLOOR_Y - 30, "#7dd3fc", 14, 170);
+        addFloatingText(target.x, target.y - 150, "🦴 GRAVE HANDS! -30", "#e2e8f0");
+      } else {
+        addFloatingText(actor.x, actor.y - 135, "OUT OF RANGE", "#94a3b8");
+      }
     }
   }
 
@@ -6450,6 +6590,30 @@ function executeFighterAction(actor, target, act) {
           addFloatingText(enemy.x, enemy.y - 150, "🔔 INTERRUPTED & SLOWED!", "#fde047");
         }
       });
+    } else if (actor.id === "necromancer") {
+      // THE NECROMANCER [F]: Soul Drain (20 HP + 15 HP heal) — costs 30 Soul Energy
+      if (!(isAdmSelf && adminPowers.noCooldowns)) actor.soul = Math.max(0, actor.soul - 30);
+      actor.necroStaffRaiseAnim = 0.65;
+      actor.necroDrainAnim = 0.55;
+      playSfx("heal");
+      if (target && target.jon > 0 && dist <= 540) {
+        const dmg = Math.round(20 * actor.dmgMult);
+        dealDamage(actor, target, dmg, actor.facing * 140, -110);
+        healFighter(actor, 15);
+        soulBeams.push({
+          x1: actor.x + actor.facing * 42,
+          y1: actor.y - 96,
+          x2: target.x,
+          y2: target.y - 68,
+          life: 0.45,
+          maxLife: 0.45
+        });
+        spawnParticles(target.x, target.y - 68, "#7dd3fc", 24, 230);
+        spawnParticles(actor.x, actor.y - 80, "#bae6fd", 18, 180);
+        addFloatingText(target.x, target.y - 155, "👻 SOUL DRAIN -20 / +15", "#7dd3fc");
+      } else {
+        addFloatingText(actor.x, actor.y - 135, "OUT OF RANGE", "#94a3b8");
+      }
     }
   }
 
@@ -6465,10 +6629,13 @@ function executeFighterAction(actor, target, act) {
       actor.deck = actor.maxDeck;
       actor.clownHatBowAnim = 2.4;
     }
+    if (actor.id === "necromancer") {
+      actor.necroStaffRaiseAnim = 2.95;
+    }
     actor.cd.q = actor.maxCd.q * rageCdScale;
     actor.attackAnim = 1.15;
     actor.attackType = "q";
-    actor.invulnTimer = (actor.id === "dune" || actor.id === "phantom" || actor.id === "titanium" || actor.id === "clown") ? 4.4 : 1.3;
+    actor.invulnTimer = (actor.id === "dune" || actor.id === "phantom" || actor.id === "titanium" || actor.id === "clown" || actor.id === "necromancer") ? 4.4 : 1.3;
     playSfx("laserCharge");
 
     if (actor.id === "clown") {
@@ -6491,8 +6658,8 @@ function executeFighterAction(actor, target, act) {
       return;
     }
 
-    const cutsceneLength = actor.id === "surgeon" ? 2.8 : ((actor.id === "phantom" || actor.id === "titanium") ? 2.65 : (actor.id === "dune" ? 2.35 : 1.15));
-    const styleName = (actor.id === "surgeon" || actor.id === "dune" || actor.id === "phantom" || actor.id === "titanium") ? actor.id : "standard";
+    const cutsceneLength = actor.id === "necromancer" ? 2.95 : (actor.id === "surgeon" ? 2.8 : ((actor.id === "phantom" || actor.id === "titanium") ? 2.65 : (actor.id === "dune" ? 2.35 : 1.15)));
+    const styleName = (actor.id === "surgeon" || actor.id === "dune" || actor.id === "phantom" || actor.id === "titanium" || actor.id === "necromancer") ? actor.id : "standard";
     activeCutscene = {
       actorSlot: actor.slot,
       timer: cutsceneLength,
@@ -6672,6 +6839,21 @@ function executeSecretTechnique(actor, target) {
       dealDamage(actor, target, dmg, actor.facing * 560, -380);
       addFloatingText(target.x, target.y - 190, "♠ THE ACE! 140 DMG", "#fef08a");
     }
+  } else if (actor.id === "necromancer") {
+    // THE NECROMANCER [Q]: ARMY OF THE FORGOTTEN — massive army charge deals 130 HP before turning to dust
+    waveEffects.push({ x: actor.x - 30, y: FLOOR_Y, vx: -860, color: "#94a3b8", height: 185, life: 0.78 });
+    waveEffects.push({ x: actor.x + 30, y: FLOOR_Y, vx: 860, color: "#7dd3fc", height: 185, life: 0.78 });
+    triggerScreenShake(28, 0.6);
+    spawnParticles(target.x, FLOOR_Y - 70, "#e2e8f0", 85, 520);
+    spawnParticles(target.x, FLOOR_Y - 90, "#7dd3fc", 50, 440);
+    const dmg = Math.round(130 * actor.dmgMult);
+    fighters.forEach(enemy => {
+      if (enemy.team !== actor.team && enemy.jon > 0 && (enemy.slot === target.slot || Math.abs(enemy.x - target.x) <= 340)) {
+        const pushDir = enemy.x >= actor.x ? 1 : -1;
+        dealDamage(actor, enemy, dmg, pushDir * 580, -390);
+      }
+    });
+    addFloatingText(target.x, target.y - 195, "💀 ARMY OF THE FORGOTTEN! 130 DMG", "#bae6fd");
   }
 }
 
@@ -6777,7 +6959,11 @@ function dealDamage(attacker, defender, amount, knockVx, knockVy) {
       defender.vx = knockVx * 0.16;
     }
     hitStopTimer = 0.03;
-    triggerScreenShake(Math.min(15, 4 + remaining * 0.16), 0.15);
+    const baseShake = Math.min(15, 4 + remaining * 0.16);
+    triggerScreenShake(selectedZone === "graveyard" && remaining >= 35 ? Math.max(baseShake, 12) : baseShake, 0.15);
+    if (selectedZone === "castle" && remaining >= 35) {
+      spawnCastleFallingStones(Math.min(7, 3 + Math.floor(remaining / 30)));
+    }
     spawnParticles(defender.x, defender.y - 65, attacker.cfg.color, 16, 240);
     addFloatingText(defender.x, defender.y - 115, `-${remaining}`, "#ff3b5c");
   }
@@ -6785,6 +6971,40 @@ function dealDamage(attacker, defender, amount, knockVx, knockVy) {
   if (defender.jon <= 0) {
     spawnParticles(defender.x, defender.y - 65, defender.cfg.color, 35, 320);
     checkTeamVictoryState();
+  }
+}
+
+function spawnCastleFallingStones(count = 4) {
+  if (selectedZone !== "castle") return;
+  for (let i = 0; i < count; i++) {
+    castleFallingStones.push({
+      x: 90 + Math.random() * (WORLD_WIDTH - 180),
+      y: 25 + Math.random() * 45,
+      vx: (Math.random() - 0.5) * 70,
+      vy: 90 + Math.random() * 140,
+      size: 6 + Math.random() * 8,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 8,
+      color: Math.random() < 0.4 ? "#78716c" : "#475569",
+      life: 1.4
+    });
+  }
+}
+
+function damageSkeletonMinionsInRange(attacker, centerX, radius, dmg) {
+  if (!attacker || dmg <= 0 || skeletonMinions.length === 0) return;
+  for (let i = skeletonMinions.length - 1; i >= 0; i--) {
+    const sk = skeletonMinions[i];
+    if (sk.ownerTeam !== attacker.team && sk.hp > 0 && Math.abs(sk.x - centerX) <= radius) {
+      sk.hp = Math.max(0, sk.hp - dmg);
+      sk.hurtFlash = 0.18;
+      spawnParticles(sk.x, sk.y - 46, "#e2e8f0", 10, 170);
+      addFloatingText(sk.x, sk.y - 96, `-${dmg} 💀`, "#cbd5e1");
+      if (sk.hp <= 0) {
+        spawnParticles(sk.x, sk.y - 42, "#94a3b8", 22, 230);
+        skeletonMinions.splice(i, 1);
+      }
+    }
   }
 }
 
@@ -6912,6 +7132,9 @@ function updateSimulation(dt) {
     }
 
     activeCutscene.timer -= dt;
+    if (activeCutscene.style === "necromancer") {
+      triggerScreenShake(5.5, 0.12);
+    }
     if (actor) {
       actor.animTime += dt * 1.4;
       spawnParticles(actor.x, actor.y - 70, activeCutscene.color, 3, 180);
@@ -6940,13 +7163,14 @@ function updateSimulation(dt) {
     const opp = getNearestOpponent(f);
     f.animTime += dt;
 
-    // Stamina & Sand/Shadow/Armor regeneration
+    // Stamina & Sand/Shadow/Armor/Soul regeneration
     if (f.slot === 0 && isAdminActive() && adminPowers.noCooldowns) {
       f.stamina = f.maxStamina;
       if (f.id === "dune") f.sand = f.maxSand;
       if (f.id === "phantom") f.shadow = f.maxShadow;
       if (f.id === "titanium") f.armor = f.maxArmor;
       if (f.id === "clown") f.deck = f.maxDeck;
+      if (f.id === "necromancer") f.soul = f.maxSoul;
       ["z", "x", "c", "f", "q", "dash"].forEach(k => { f.cd[k] = 0; });
     } else {
       f.stamina = Math.min(f.maxStamina, f.stamina + f.staminaRegen * dt);
@@ -6985,6 +7209,8 @@ function updateSimulation(dt) {
     if (f.clownSnapAnim > 0) f.clownSnapAnim = Math.max(0, f.clownSnapAnim - dt);
     if (f.clownBellAnim > 0) f.clownBellAnim = Math.max(0, f.clownBellAnim - dt);
     if (f.clownHatBowAnim > 0) f.clownHatBowAnim = Math.max(0, f.clownHatBowAnim - dt);
+    if (f.necroStaffRaiseAnim > 0) f.necroStaffRaiseAnim = Math.max(0, f.necroStaffRaiseAnim - dt);
+    if (f.necroDrainAnim > 0) f.necroDrainAnim = Math.max(0, f.necroDrainAnim - dt);
     if (f.weaponTransformTimer > 0) {
       f.weaponTransformTimer = Math.max(0, f.weaponTransformTimer - dt);
       if (f.weaponTransformTimer <= 0) f.weaponTransform = null;
@@ -7002,7 +7228,7 @@ function updateSimulation(dt) {
     }
     if (f.dashTimer > 0) f.dashTimer = Math.max(0, f.dashTimer - dt);
 
-    // Gravity Lock, Sand Trap Lock & Shadow Prison timers
+    // Gravity Lock, Sand Trap Lock, Grave Hands Lock & Shadow Prison timers
     if (f.gravLockTimer > 0) {
       f.gravLockTimer = Math.max(0, f.gravLockTimer - dt);
       f.vx = 0;
@@ -7013,6 +7239,12 @@ function updateSimulation(dt) {
       f.vx = 0;
       f.vy = 0;
       if (Math.random() < 0.3) spawnParticles(f.x + (Math.random() - 0.5) * 26, FLOOR_Y - 18, "#eab676", 1, 70);
+    }
+    if (f.graveLockTimer > 0) {
+      f.graveLockTimer = Math.max(0, f.graveLockTimer - dt);
+      f.vx = 0;
+      f.vy = 0;
+      if (Math.random() < 0.25) spawnParticles(f.x + (Math.random() - 0.5) * 26, FLOOR_Y - 16, "#cbd5e1", 1, 60);
     }
     if (f.shadowPrisonTimer > 0) {
       f.shadowPrisonTimer = Math.max(0, f.shadowPrisonTimer - dt);
@@ -7181,7 +7413,7 @@ function updateSimulation(dt) {
     const injurySlow = (f.legCutTimer > 0 ? 0.58 : 1.0) * (f.slowTimer > 0 ? 0.55 : 1.0);
     const moveSpeed = f.cfg.speed * speedMult * injurySlow;
 
-    if (f.gravLockTimer <= 0 && f.sandLockTimer <= 0 && f.shadowPrisonTimer <= 0) {
+    if (f.gravLockTimer <= 0 && f.sandLockTimer <= 0 && f.shadowPrisonTimer <= 0 && f.graveLockTimer <= 0) {
       if (f.fatFlightTimer > 0) {
         f.fatFlightTimer = Math.max(0, f.fatFlightTimer - dt);
         f.vx = f.facing * 920;
@@ -7324,6 +7556,79 @@ function updateSimulation(dt) {
   });
   bellWaves = bellWaves.filter(bw => bw.life > 0);
 
+  // The Necromancer's Summoned Skeleton Warriors (50 HP, 10 HP/s, 8s duration)
+  for (let i = skeletonMinions.length - 1; i >= 0; i--) {
+    const sk = skeletonMinions[i];
+    sk.life -= dt;
+    sk.animTime += dt;
+    if (sk.atkAnim > 0) sk.atkAnim = Math.max(0, sk.atkAnim - dt);
+    if (sk.hurtFlash > 0) sk.hurtFlash = Math.max(0, sk.hurtFlash - dt);
+    if (sk.life <= 0 || sk.hp <= 0) {
+      spawnParticles(sk.x, sk.y - 40, "#cbd5e1", 18, 190);
+      skeletonMinions.splice(i, 1);
+      continue;
+    }
+    const caster = fighters[sk.owner];
+    if (!caster || caster.jon <= 0) {
+      sk.life = 0;
+      skeletonMinions.splice(i, 1);
+      continue;
+    }
+    let skTarget = null;
+    let bestD = Infinity;
+    for (const enemy of fighters) {
+      if (enemy.team !== sk.ownerTeam && enemy.jon > 0) {
+        const d = Math.abs(enemy.x - sk.x);
+        if (d < bestD) { bestD = d; skTarget = enemy; }
+      }
+    }
+    if (skTarget) {
+      const dx = skTarget.x - sk.x;
+      sk.facing = dx >= 0 ? 1 : -1;
+      if (Math.abs(dx) > 54) {
+        sk.x += Math.sign(dx) * sk.speed * dt;
+      }
+      sk.atkTimer -= dt;
+      if (sk.atkTimer <= 0) {
+        if (Math.abs(dx) <= 78 && Math.abs(skTarget.y - sk.y) < 115) {
+          sk.atkTimer = 1.0;
+          sk.atkAnim = 0.28;
+          dealDamage(caster, skTarget, sk.dmg, sk.facing * 95, -90);
+          if (caster.id === "necromancer") {
+            caster.soul = Math.min(caster.maxSoul, (caster.soul || 0) + 3);
+          }
+          playSfx("slash");
+          spawnParticles(skTarget.x, skTarget.y - 60, "#e2e8f0", 8, 150);
+          if (!matchActive) return;
+        } else {
+          sk.atkTimer = 0.2;
+        }
+      }
+    }
+  }
+
+  // Necromancer Grave Hands & Soul Drain Beams
+  graveHandsEffects.forEach(gh => gh.life -= dt);
+  graveHandsEffects = graveHandsEffects.filter(gh => gh.life > 0);
+  soulBeams.forEach(sb => sb.life -= dt);
+  soulBeams = soulBeams.filter(sb => sb.life > 0);
+
+  // Fallen Castle falling ceiling stone debris
+  castleFallingStones.forEach(st => {
+    st.x += st.vx * dt;
+    st.y += st.vy * dt;
+    st.vy += 480 * dt;
+    st.rot += st.vRot * dt;
+    st.life -= dt;
+    if (st.y >= FLOOR_Y) {
+      st.y = FLOOR_Y;
+      st.vy *= -0.25;
+      st.vx *= 0.6;
+      st.life = Math.min(st.life, 0.28);
+    }
+  });
+  castleFallingStones = castleFallingStones.filter(st => st.life > 0);
+
   projectiles.forEach(p => {
     p.x += p.vx * dt;
     if (p.vy !== undefined) p.y += p.vy * dt;
@@ -7336,9 +7641,34 @@ function updateSimulation(dt) {
     if ((p.type === "clownCard" || p.type === "clownAceCard") && Math.random() < 0.55) {
       spawnParticles(p.x, p.y, p.color, 1, 80);
     }
+    if (p.type === "necroBone" && Math.random() < 0.5) {
+      spawnParticles(p.x, p.y, "#7dd3fc", 1, 70);
+    }
     const shooter = fighters[p.owner];
     const shooterTeam = p.ownerTeam !== undefined ? p.ownerTeam : (shooter ? shooter.team : 0);
-    const hitRadius = p.type === "gravLockOrb" ? 48 : (p.type === "surgeonSyringe" ? 26 : (p.type === "clownCard" ? 30 : 42));
+    const hitRadius = p.type === "gravLockOrb" ? 48 : (p.type === "surgeonSyringe" ? 26 : (p.type === "clownCard" ? 30 : (p.type === "necroBone" ? 34 : 42)));
+
+    // Check enemy projectiles hitting summoned skeletons
+    if (p.dmg > 0) {
+      for (let si = skeletonMinions.length - 1; si >= 0; si--) {
+        const sk = skeletonMinions[si];
+        if (sk.ownerTeam !== shooterTeam && sk.hp > 0) {
+          if (Math.abs(sk.x - p.x) < hitRadius + 16 && Math.abs((sk.y - 48) - p.y) < 58) {
+            sk.hp = Math.max(0, sk.hp - p.dmg);
+            sk.hurtFlash = 0.18;
+            spawnParticles(sk.x, sk.y - 46, "#e2e8f0", 12, 180);
+            addFloatingText(sk.x, sk.y - 96, `-${p.dmg} 💀`, "#cbd5e1");
+            if (sk.hp <= 0) {
+              spawnParticles(sk.x, sk.y - 42, "#94a3b8", 22, 230);
+              skeletonMinions.splice(si, 1);
+            }
+            p.life = 0;
+            break;
+          }
+        }
+      }
+      if (p.life <= 0) return;
+    }
 
     for (const target of fighters) {
       if (target.slot !== p.owner && target.team !== shooterTeam && target.jon > 0) {
@@ -7365,6 +7695,14 @@ function updateSimulation(dt) {
           } else if (p.type === "clownCard" || p.type === "clownAceCard") {
             dealDamage(shooter || fighters[0], target, p.dmg, Math.sign(p.vx) * (p.type === "clownAceCard" ? 460 : 190), -140);
             spawnParticles(target.x, target.y - 65, p.color, p.type === "clownAceCard" ? 26 : 10, 210);
+          } else if (p.type === "necroBone") {
+            dealDamage(shooter || fighters[0], target, p.dmg, Math.sign(p.vx) * 260, -150);
+            spawnParticles(target.x, target.y - 65, "#e2e8f0", 18, 220);
+            spawnParticles(target.x, target.y - 65, "#7dd3fc", 10, 180);
+            if (shooter && shooter.id === "necromancer" && shooter.jon > 0) {
+              shooter.soul = Math.min(shooter.maxSoul, (shooter.soul || 0) + 18);
+              addFloatingText(shooter.x, shooter.y - 142, "+18 SOUL", "#7dd3fc");
+            }
           } else {
             dealDamage(shooter || fighters[0], target, p.dmg, Math.sign(p.vx) * 320, -180);
           }
@@ -7430,7 +7768,12 @@ function updateSimulation(dt) {
         maxDeck: me.maxDeck,
         clownKingShield: me.clownKingShield,
         confuseTimer: me.confuseTimer,
-        slowTimer: me.slowTimer
+        slowTimer: me.slowTimer,
+        soul: me.soul,
+        maxSoul: me.maxSoul,
+        graveLockTimer: me.graveLockTimer,
+        necroStaffRaiseAnim: me.necroStaffRaiseAnim,
+        necroDrainAnim: me.necroDrainAnim
       });
     }
   }
@@ -7472,13 +7815,18 @@ function applyRemoteState(data) {
   if (data.clownKingShield !== undefined) opp.clownKingShield = data.clownKingShield;
   if (data.confuseTimer !== undefined) opp.confuseTimer = data.confuseTimer;
   if (data.slowTimer !== undefined) opp.slowTimer = data.slowTimer;
+  if (data.soul !== undefined) opp.soul = data.soul;
+  if (data.maxSoul !== undefined) opp.maxSoul = data.maxSoul;
+  if (data.graveLockTimer !== undefined) opp.graveLockTimer = data.graveLockTimer;
+  if (data.necroStaffRaiseAnim !== undefined) opp.necroStaffRaiseAnim = data.necroStaffRaiseAnim;
+  if (data.necroDrainAnim !== undefined) opp.necroDrainAnim = data.necroDrainAnim;
   if (opp.jon <= 0 && matchActive) {
     checkTeamVictoryState();
   }
 }
 
 function updateBotAI(bot, target, dt, moveSpeed) {
-  if (!target || bot.gravLockTimer > 0 || bot.sandLockTimer > 0 || bot.shadowPrisonTimer > 0 || bot.zeroGravTimer > 0) return;
+  if (!target || bot.gravLockTimer > 0 || bot.sandLockTimer > 0 || bot.shadowPrisonTimer > 0 || bot.graveLockTimer > 0 || bot.zeroGravTimer > 0) return;
   bot.aiDecisionTimer -= dt;
   const dx = target.x - bot.x;
   const absDx = Math.abs(dx);
@@ -7505,7 +7853,9 @@ function updateBotAI(bot, target, dt, moveSpeed) {
 
   if (bot.aiDecisionTimer <= 0) {
     bot.aiDecisionTimer = 0.35 + Math.random() * 0.35;
-    if (absDx > 150) {
+    if (bot.id === "necromancer") {
+      bot.aiMoveDir = absDx > 400 ? bot.facing : (absDx < 210 ? -bot.facing : 0);
+    } else if (absDx > 150) {
       bot.aiMoveDir = bot.facing;
     } else if (absDx < 75) {
       bot.aiMoveDir = Math.random() < 0.45 ? -bot.facing : 0;
@@ -7516,7 +7866,21 @@ function updateBotAI(bot, target, dt, moveSpeed) {
     if (bot.grounded && Math.random() < 0.25) {
       executeFighterAction(bot, target, "jump");
     }
-    if (bot.id === "dune" && bot.sand < 25 && bot.cd.c <= 0) {
+    if (bot.id === "necromancer") {
+      if (bot.upgradeLv >= bot.cfg.secretReqLv && bot.cd.q <= 0 && Math.random() < 0.28) {
+        executeFighterAction(bot, target, "q");
+      } else if (bot.soul >= 30 && bot.jon < bot.maxJon * 0.8 && bot.cd.f <= 0 && absDx <= 500 && Math.random() < 0.65) {
+        executeFighterAction(bot, target, "f");
+      } else if (bot.soul >= 25 && bot.cd.x <= 0 && skeletonMinions.filter(s => s.owner === bot.slot).length < 2 && Math.random() < 0.65) {
+        executeFighterAction(bot, target, "x");
+      } else if (bot.soul >= 20 && bot.cd.c <= 0 && absDx <= 540 && Math.random() < 0.55) {
+        executeFighterAction(bot, target, "c");
+      } else if (absDx <= 620 && bot.cd.z <= 0) {
+        executeFighterAction(bot, target, "z");
+      } else if (absDx < 170 && bot.cd.dash <= 0 && bot.stamina >= DASH_COST) {
+        executeFighterAction(bot, target, "dash");
+      }
+    } else if (bot.id === "dune" && bot.sand < 25 && bot.cd.c <= 0) {
       executeFighterAction(bot, target, "c");
     } else if (((bot.id === "phantom" && bot.shadow < 25) || (bot.id === "titanium" && bot.armor < 35)) && absDx < 165 && bot.cd.z <= 0) {
       executeFighterAction(bot, target, "z");
@@ -7560,7 +7924,7 @@ function updateCombatHud() {
     const fill = document.getElementById(`hud-${prefix}-sand`);
     const txt = document.getElementById(`hud-${prefix}-sand-text`);
     if (!wrap || !fill || !txt) return;
-    fill.classList.remove("black-rage", "shadow-energy", "metal-armor", "luck-deck");
+    fill.classList.remove("black-rage", "shadow-energy", "metal-armor", "luck-deck", "soul-energy");
     if (fighter.id === "dune") {
       wrap.style.display = "block";
       const pct = Math.max(0, Math.min(100, (fighter.sand / fighter.maxSand) * 100));
@@ -7588,6 +7952,12 @@ function updateCombatHud() {
       fill.classList.add("luck-deck");
       const lastCard = fighter.clownLastCard ? ` • ${fighter.clownLastCard}` : "";
       txt.textContent = `🃏 ${t("luckDeckMeter")}: ${Math.floor(fighter.deck)} / ${fighter.maxDeck}${lastCard}`;
+    } else if (fighter.id === "necromancer") {
+      wrap.style.display = "block";
+      const pct = Math.max(0, Math.min(100, (fighter.soul / fighter.maxSoul) * 100));
+      fill.style.width = `${pct}%`;
+      fill.classList.add("soul-energy");
+      txt.textContent = `💀 ${t("soulEnergyMeter")}: ${Math.floor(fighter.soul)} / ${fighter.maxSoul}`;
     } else {
       wrap.style.display = "none";
     }
@@ -7634,6 +8004,7 @@ function updateCombatHud() {
     if (f.turtlePet && f.turtlePet.hp > 0) tags.push(`🐢 ${f.turtlePet.hp}HP`);
     if (f.gravLockTimer > 0) tags.push(`🔒 ${f.gravLockTimer.toFixed(1)}s`);
     if (f.sandLockTimer > 0) tags.push(`⏳ TRAP ${f.sandLockTimer.toFixed(1)}s`);
+    if (f.graveLockTimer > 0) tags.push(`🦴 GRAVE LOCK ${f.graveLockTimer.toFixed(1)}s`);
     if (f.sandStormTimer > 0) tags.push(`🌪️ STORM ${f.sandStormTimer.toFixed(1)}s`);
     if (f.blackRageTimer > 0) tags.push(`🖤 RAGE ${f.blackRageTimer.toFixed(1)}s`);
     if (f.shadowPrisonTimer > 0) tags.push(`⛓️ PRISON ${f.shadowPrisonTimer.toFixed(1)}s`);
@@ -7732,60 +8103,78 @@ function drawZoneFanArt(zone) {
   const cycle = (Math.sin(dayNightTime * ((Math.PI * 2) / 48)) + 1) * 0.5;
   const duskFactor = Math.sin(cycle * Math.PI);
 
-  const daySkyTop = zone.theme === "tanks" ? "#38bdf8" : (zone.theme === "neon" ? "#1d4ed8" : (zone.theme === "cosmos" ? "#4c1d95" : (zone.theme === "desert" ? "#ea580c" : "#0ea5e9")));
-  const daySkyBot = zone.theme === "tanks" ? "#fed7aa" : (zone.theme === "neon" ? "#67e8f9" : (zone.theme === "cosmos" ? "#c084fc" : (zone.theme === "desert" ? "#fde68a" : "#99f6e4")));
+  if (zone.theme === "graveyard") {
+    // Eerie moonlit sky in dark grey, muted green & moonlight blue
+    const gyGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+    gyGrad.addColorStop(0, "#090f1a");
+    gyGrad.addColorStop(0.55, "#111c26");
+    gyGrad.addColorStop(1, "#182825");
+    ctx.fillStyle = gyGrad;
+    ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+  } else if (zone.theme === "castle") {
+    // Enormous Medieval Royal Throne Hall interior (stone grey, dark brown, burgundy & gold)
+    const casGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+    casGrad.addColorStop(0, "#1c1412");
+    casGrad.addColorStop(0.55, "#2b211e");
+    casGrad.addColorStop(1, "#3b2c26");
+    ctx.fillStyle = casGrad;
+    ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+  } else {
+    const daySkyTop = zone.theme === "tanks" ? "#38bdf8" : (zone.theme === "neon" ? "#1d4ed8" : (zone.theme === "cosmos" ? "#4c1d95" : (zone.theme === "desert" ? "#ea580c" : "#0ea5e9")));
+    const daySkyBot = zone.theme === "tanks" ? "#fed7aa" : (zone.theme === "neon" ? "#67e8f9" : (zone.theme === "cosmos" ? "#c084fc" : (zone.theme === "desert" ? "#fde68a" : "#99f6e4")));
 
-  let skyTop = lerpHexColor(zone.skyTop, daySkyTop, cycle);
-  let skyBottom = lerpHexColor(zone.skyBottom, daySkyBot, cycle);
+    let skyTop = lerpHexColor(zone.skyTop, daySkyTop, cycle);
+    let skyBottom = lerpHexColor(zone.skyBottom, daySkyBot, cycle);
 
-  const grad = ctx.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
-  grad.addColorStop(0, skyTop);
-  if (duskFactor > 0.15) {
-    grad.addColorStop(0.58, `rgba(251, 146, 60, ${(duskFactor * 0.45).toFixed(2)})`);
-  }
-  grad.addColorStop(1, skyBottom);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-
-  const nightAlpha = Math.max(0, 1 - cycle * 1.45);
-  if (nightAlpha > 0.05) {
-    ctx.save();
-    ctx.fillStyle = `rgba(255, 255, 255, ${(nightAlpha * 0.85).toFixed(2)})`;
-    for (let i = 0; i < 42; i++) {
-      const sx = (i * 197 + 43) % WORLD_WIDTH;
-      const sy = (i * 89 + 29) % 340;
-      const r = (i % 3 === 0) ? 2.2 : 1.3;
-      ctx.beginPath();
-      ctx.arc(sx, sy, r, 0, Math.PI * 2);
-      ctx.fill();
+    const grad = ctx.createLinearGradient(0, 0, 0, WORLD_HEIGHT);
+    grad.addColorStop(0, skyTop);
+    if (duskFactor > 0.15) {
+      grad.addColorStop(0.58, `rgba(251, 146, 60, ${(duskFactor * 0.45).toFixed(2)})`);
     }
-    const moonX = 1040 - cycle * 120;
-    const moonY = 115 + cycle * 95;
-    ctx.shadowColor = "#e0f2fe";
-    ctx.shadowBlur = 24;
-    ctx.fillStyle = `rgba(241, 245, 249, ${nightAlpha.toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(moonX, moonY, 34, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
+    grad.addColorStop(1, skyBottom);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-  if (cycle > 0.25) {
-    const sunAlpha = Math.min(1, (cycle - 0.25) * 1.4);
-    const sunX = 240 + cycle * 760;
-    const sunY = 230 - Math.sin(cycle * Math.PI) * 125;
-    ctx.save();
-    ctx.shadowColor = "#fde047";
-    ctx.shadowBlur = 38;
-    ctx.fillStyle = `rgba(254, 240, 138, ${sunAlpha.toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, 42, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    const nightAlpha = Math.max(0, 1 - cycle * 1.45);
+    if (nightAlpha > 0.05) {
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 255, 255, ${(nightAlpha * 0.85).toFixed(2)})`;
+      for (let i = 0; i < 42; i++) {
+        const sx = (i * 197 + 43) % WORLD_WIDTH;
+        const sy = (i * 89 + 29) % 340;
+        const r = (i % 3 === 0) ? 2.2 : 1.3;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const moonX = 1040 - cycle * 120;
+      const moonY = 115 + cycle * 95;
+      ctx.shadowColor = "#e0f2fe";
+      ctx.shadowBlur = 24;
+      ctx.fillStyle = `rgba(241, 245, 249, ${nightAlpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (cycle > 0.25) {
+      const sunAlpha = Math.min(1, (cycle - 0.25) * 1.4);
+      const sunX = 240 + cycle * 760;
+      const sunY = 230 - Math.sin(cycle * Math.PI) * 125;
+      ctx.save();
+      ctx.shadowColor = "#fde047";
+      ctx.shadowBlur = 38;
+      ctx.fillStyle = `rgba(254, 240, 138, ${sunAlpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   const bgImg = loadedImages[zone.img];
-  if (bgImg && zone.theme !== "desert") {
+  if (bgImg && zone.theme !== "desert" && zone.theme !== "graveyard" && zone.theme !== "castle") {
     ctx.save();
     ctx.globalAlpha = 0.2 + cycle * 0.08;
     ctx.drawImage(bgImg, 0, 0, WORLD_WIDTH, FLOOR_Y);
@@ -7930,6 +8319,407 @@ function drawZoneFanArt(zone) {
       ctx.stroke();
     }
     ctx.restore();
+  } else if (zone.theme === "graveyard") {
+    // Stars & Luminous Full Moon illuminating the entire graveyard
+    ctx.save();
+    ctx.fillStyle = "rgba(186, 230, 253, 0.55)";
+    for (let i = 0; i < 34; i++) {
+      const sx = (i * 211 + 37) % WORLD_WIDTH;
+      const sy = (i * 83 + 23) % 270;
+      ctx.beginPath();
+      ctx.arc(sx, sy, i % 3 === 0 ? 1.8 : 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const moonX = 955, moonY = 128;
+    const moonGlow = ctx.createRadialGradient(moonX, moonY, 16, moonX, moonY, 210);
+    moonGlow.addColorStop(0, "rgba(186, 230, 253, 0.45)");
+    moonGlow.addColorStop(0.5, "rgba(125, 211, 252, 0.14)");
+    moonGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = moonGlow;
+    ctx.fillRect(moonX - 220, moonY - 220, 440, 440);
+    ctx.fillStyle = "#e0f2fe";
+    ctx.shadowColor = "#bae6fd";
+    ctx.shadowBlur = 30;
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(148, 163, 184, 0.25)";
+    ctx.beginPath(); ctx.arc(moonX - 14, moonY - 10, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(moonX + 16, moonY + 12, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Rolling misty graveyard hills behind stone walls
+    ctx.fillStyle = "#101b1d";
+    ctx.beginPath();
+    ctx.moveTo(0, FLOOR_Y);
+    ctx.lineTo(0, 455);
+    ctx.quadraticCurveTo(280, 405, 560, 458);
+    ctx.quadraticCurveTo(880, 402, WORLD_WIDTH, 455);
+    ctx.lineTo(WORLD_WIDTH, FLOOR_Y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Large Rusty Iron Gates framing background sides
+    [88, WORLD_WIDTH - 88].forEach((gx, gIdx) => {
+      ctx.save();
+      ctx.translate(gx, FLOOR_Y);
+      ctx.fillStyle = "#27272a";
+      ctx.strokeStyle = "#57534e";
+      ctx.lineWidth = 2;
+      ctx.fillRect(-54, -220, 22, 220);
+      ctx.strokeRect(-54, -220, 22, 220);
+      ctx.fillRect(32, -220, 22, 220);
+      ctx.strokeRect(32, -220, 22, 220);
+      // Rust iron gate pickets & crossbar
+      ctx.strokeStyle = "#7c2d12";
+      ctx.lineWidth = 4;
+      for (let bx = -24; bx <= 24; bx += 12) {
+        const swing = gIdx === 0 ? 0 : 0;
+        ctx.beginPath();
+        ctx.moveTo(bx + swing, 0);
+        ctx.lineTo(bx + swing, -206);
+        ctx.stroke();
+        ctx.fillStyle = "#9a3412";
+        ctx.beginPath();
+        ctx.moveTo(bx - 4, -206);
+        ctx.lineTo(bx, -218);
+        ctx.lineTo(bx + 4, -206);
+        ctx.fill();
+      }
+      ctx.strokeStyle = "#44403c";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-32, -165); ctx.lineTo(32, -165);
+      ctx.moveTo(-32, -75); ctx.lineTo(32, -75);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Dead, Twisted Leafless Trees
+    const drawDeadTree = (tx, scale, flip) => {
+      ctx.save();
+      ctx.translate(tx, FLOOR_Y);
+      ctx.scale(flip * scale, scale);
+      ctx.strokeStyle = "#171c22";
+      ctx.lineCap = "round";
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(-14, -95, 8, -175);
+      ctx.stroke();
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(-4, -105); ctx.quadraticCurveTo(-55, -145, -82, -195);
+      ctx.moveTo(4, -145); ctx.quadraticCurveTo(48, -185, 76, -242);
+      ctx.moveTo(-2, -165); ctx.quadraticCurveTo(-24, -215, -18, -262);
+      ctx.stroke();
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-56, -155); ctx.lineTo(-70, -130);
+      ctx.moveTo(48, -198); ctx.lineTo(68, -185);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawDeadTree(240, 0.92, 1);
+    drawDeadTree(1040, 0.85, -1);
+
+    // Broken Stone Statues in background
+    ctx.save();
+    ctx.fillStyle = "#334155";
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 2;
+    // Left broken angel/guardian pedestal
+    ctx.fillRect(365, FLOOR_Y - 48, 52, 48);
+    ctx.beginPath();
+    ctx.moveTo(374, FLOOR_Y - 48);
+    ctx.lineTo(378, FLOOR_Y - 125);
+    ctx.lineTo(404, FLOOR_Y - 112);
+    ctx.lineTo(410, FLOOR_Y - 48);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Right crumbled obelisk statue
+    ctx.fillRect(835, FLOOR_Y - 40, 48, 40);
+    ctx.beginPath();
+    ctx.moveTo(845, FLOOR_Y - 40);
+    ctx.lineTo(849, FLOOR_Y - 108);
+    ctx.lineTo(868, FLOOR_Y - 96);
+    ctx.lineTo(873, FLOOR_Y - 40);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Old Tombstones & Ancient Graves (open simultaneously during Necromancer's Q!)
+    const gravesOpen = Boolean(activeCutscene && activeCutscene.style === "necromancer");
+    const graveSpots = [
+      { x: 185, w: 34, h: 58, tilt: -0.07, cross: false },
+      { x: 300, w: 28, h: 66, tilt: 0.04, cross: true },
+      { x: 475, w: 36, h: 62, tilt: -0.04, cross: false },
+      { x: 585, w: 30, h: 54, tilt: 0.06, cross: false },
+      { x: 705, w: 34, h: 68, tilt: -0.05, cross: true },
+      { x: 790, w: 30, h: 52, tilt: 0.05, cross: false },
+      { x: 960, w: 36, h: 64, tilt: -0.06, cross: false },
+      { x: 1120, w: 28, h: 58, tilt: 0.07, cross: true }
+    ];
+    graveSpots.forEach((gr, idx) => {
+      ctx.save();
+      ctx.translate(gr.x, FLOOR_Y);
+      // Grave soil mound or glowing open pit during Necromancer Q
+      if (gravesOpen) {
+        ctx.fillStyle = "#020617";
+        ctx.strokeStyle = "#7dd3fc";
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(0, -4, 30, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = "#1f2933";
+        ctx.beginPath();
+        ctx.ellipse(0, -3, 28, 8, 0, Math.PI, 0);
+        ctx.fill();
+      }
+      // Headstone
+      ctx.save();
+      ctx.rotate(gr.tilt);
+      ctx.fillStyle = "#374151";
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      if (gr.cross) {
+        ctx.fillRect(-7, -gr.h, 14, gr.h);
+        ctx.fillRect(-18, -gr.h + 14, 36, 11);
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-gr.w / 2, 0);
+        ctx.lineTo(-gr.w / 2, -gr.h + 14);
+        ctx.arc(0, -gr.h + 14, gr.w / 2, Math.PI, 0);
+        ctx.lineTo(gr.w / 2, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Occasional skeletal hands emerging from background soil and disappearing again
+      const handWave = Math.sin(dayNightTime * 1.15 + idx * 2.1);
+      const emerge = gravesOpen ? 1 : Math.max(0, (handWave - 0.55) / 0.45);
+      if (emerge > 0.02) {
+        const lift = emerge * 26;
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.lineTo(-8, -lift);
+        ctx.moveTo(-8, -lift); ctx.lineTo(-14, -lift - 8);
+        ctx.moveTo(-8, -lift); ctx.lineTo(-8, -lift - 10);
+        ctx.moveTo(-8, -lift); ctx.lineTo(-2, -lift - 8);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+  } else if (zone.theme === "castle") {
+    // Cracked Medieval Stone Wall Blocks
+    ctx.save();
+    ctx.strokeStyle = "rgba(15, 12, 10, 0.42)";
+    ctx.lineWidth = 1.5;
+    for (let row = 0; row < 8; row++) {
+      const y = row * 75;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_WIDTH, y); ctx.stroke();
+      const offset = (row % 2) * 65;
+      for (let col = offset; col < WORLD_WIDTH; col += 130) {
+        ctx.beginPath(); ctx.moveTo(col, y); ctx.lineTo(col, y + 75); ctx.stroke();
+      }
+    }
+    // Wall cracks
+    ctx.strokeStyle = "rgba(12, 10, 9, 0.72)";
+    ctx.lineWidth = 2.5;
+    [[215, 120], [505, 90], [785, 110], [1055, 130]].forEach(([cx, cy]) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx - 18, cy + 45);
+      ctx.lineTo(cx + 12, cy + 88);
+      ctx.lineTo(cx - 10, cy + 135);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // Broken Stained-Glass Windows & Faint Sunlight Rays entering hall
+    [255, 1025].forEach((wx, wIdx) => {
+      ctx.save();
+      ctx.translate(wx, 235);
+      // Arch frame
+      ctx.fillStyle = "#0c0a09";
+      ctx.strokeStyle = "#57534e";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-58, 95);
+      ctx.lineTo(-58, -55);
+      ctx.arc(0, -55, 58, Math.PI, 0);
+      ctx.lineTo(58, 95);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Stained glass shards & bright broken daylight opening
+      ctx.fillStyle = "rgba(59, 130, 246, 0.35)";
+      ctx.beginPath(); ctx.moveTo(-52, 90); ctx.lineTo(-52, -45); ctx.lineTo(-10, 25); ctx.lineTo(-15, 90); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(220, 38, 38, 0.35)";
+      ctx.beginPath(); ctx.moveTo(52, 90); ctx.lineTo(52, -45); ctx.lineTo(12, 10); ctx.lineTo(22, 90); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(254, 243, 199, 0.38)";
+      ctx.beginPath(); ctx.moveTo(-36, -65); ctx.arc(0, -55, 42, Math.PI * 1.1, Math.PI * 1.9); ctx.lineTo(14, 14); ctx.lineTo(-16, 20); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // Faint diagonal sunlight shaft
+      ctx.save();
+      const beamDir = wIdx === 0 ? 1 : -1;
+      const sunBeam = ctx.createLinearGradient(wx, 180, wx + beamDir * 170, FLOOR_Y);
+      sunBeam.addColorStop(0, "rgba(254, 243, 199, 0.16)");
+      sunBeam.addColorStop(1, "rgba(254, 243, 199, 0)");
+      ctx.fillStyle = sunBeam;
+      ctx.beginPath();
+      ctx.moveTo(wx - 42, 235);
+      ctx.lineTo(wx + 42, 235);
+      ctx.lineTo(wx + beamDir * 210 + 95, FLOOR_Y);
+      ctx.lineTo(wx + beamDir * 210 - 95, FLOOR_Y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Damaged Stone Pillars
+    [120, 415, 865, 1160].forEach((px, pIdx) => {
+      ctx.save();
+      ctx.fillStyle = "#44403c";
+      ctx.strokeStyle = "#292524";
+      ctx.lineWidth = 3;
+      ctx.fillRect(px - 28, 0, 56, FLOOR_Y);
+      ctx.strokeRect(px - 28, 0, 56, FLOOR_Y);
+      // Cracked notch on pillars
+      ctx.fillStyle = "#1c1917";
+      ctx.beginPath();
+      ctx.moveTo(px + (pIdx % 2 === 0 ? -28 : 28), 260 + pIdx * 35);
+      ctx.lineTo(px + (pIdx % 2 === 0 ? -4 : 4), 285 + pIdx * 35);
+      ctx.lineTo(px + (pIdx % 2 === 0 ? -28 : 28), 312 + pIdx * 35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#57534e";
+      ctx.fillRect(px - 36, FLOOR_Y - 26, 72, 26);
+      ctx.restore();
+    });
+
+    // Torn Burgundy & Golden Royal Banners (sway dramatically during ultimates/quakes)
+    const bannerSwaySpeed = activeCutscene ? 7.5 : 2.2;
+    const bannerSwayAmp = (activeCutscene || shakeTimer > 0) ? 18 : 6;
+    [350, 510, 770, 930].forEach((bx, bIdx) => {
+      const sway = Math.sin(dayNightTime * bannerSwaySpeed + bIdx * 1.3) * bannerSwayAmp;
+      ctx.save();
+      ctx.translate(bx, 22);
+      ctx.fillStyle = "#92400e";
+      ctx.fillRect(-26, -6, 52, 7);
+      ctx.fillStyle = "#7f1d1d";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-22, 0);
+      ctx.quadraticCurveTo(-22 + sway * 0.5, 90, -18 + sway, 178);
+      ctx.lineTo(-4 + sway, 150);
+      ctx.lineTo(8 + sway, 184);
+      ctx.lineTo(22 + sway, 158);
+      ctx.quadraticCurveTo(22 + sway * 0.5, 90, 22, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#facc15";
+      ctx.font = "900 18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("♛", sway * 0.45, 76);
+      ctx.restore();
+    });
+
+    // Portrait of the Former King above the Throne — with a Giant Clown Smile drawn over his face!
+    ctx.save();
+    ctx.translate(WORLD_WIDTH / 2, 165);
+    ctx.fillStyle = "#78350f";
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 5;
+    ctx.fillRect(-58, -74, 116, 142);
+    ctx.strokeRect(-58, -74, 116, 142);
+    ctx.fillStyle = "#1e1b18";
+    ctx.fillRect(-48, -64, 96, 122);
+    // King portrait silhouette & crown
+    ctx.fillStyle = "#991b1b";
+    ctx.beginPath(); ctx.arc(0, 58, 36, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#e7e5e4";
+    ctx.beginPath(); ctx.arc(0, -4, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    ctx.moveTo(-22, -22); ctx.lineTo(-18, -44); ctx.lineTo(-6, -30);
+    ctx.lineTo(0, -48); ctx.lineTo(6, -30); ctx.lineTo(18, -44); ctx.lineTo(22, -22);
+    ctx.closePath(); ctx.fill();
+    // Frowning eyes of old King
+    ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-12, -10); ctx.lineTo(-4, -7); ctx.moveTo(12, -10); ctx.lineTo(4, -7); ctx.stroke();
+    // Giant painted Clown Smile & Red Nose vandalized over his face!
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath(); ctx.arc(0, -1, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ef4444";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 2, 16, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+    ctx.strokeStyle = "#3b82f6";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-16, -2); ctx.lineTo(-10, -8); ctx.moveTo(16, -2); ctx.lineTo(10, -8); ctx.stroke();
+    ctx.restore();
+
+    // Massive Royal Throne in Background (glows brightly during The Clown's Q!)
+    const throneGlow = Boolean(activeCutscene && activeCutscene.style === "clown");
+    ctx.save();
+    ctx.translate(WORLD_WIDTH / 2, FLOOR_Y);
+    if (throneGlow) {
+      const aura = ctx.createRadialGradient(0, -135, 18, 0, -135, 220);
+      aura.addColorStop(0, "rgba(250, 204, 21, 0.52)");
+      aura.addColorStop(0.55, "rgba(239, 68, 68, 0.22)");
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(-230, -350, 460, 350);
+    }
+    // Stone Dais Steps
+    ctx.fillStyle = "#57534e";
+    ctx.fillRect(-165, -24, 330, 24);
+    ctx.fillRect(-130, -44, 260, 20);
+    // Throne Backrest
+    ctx.shadowColor = throneGlow ? "#facc15" : "rgba(0,0,0,0)";
+    ctx.shadowBlur = throneGlow ? 34 : 0;
+    ctx.fillStyle = "#7f1d1d";
+    ctx.strokeStyle = throneGlow ? "#fef08a" : "#d97706";
+    ctx.lineWidth = throneGlow ? 5 : 3.5;
+    ctx.beginPath();
+    ctx.roundRect(-72, -245, 144, 175, 16);
+    ctx.fill();
+    ctx.stroke();
+    // Armrests & Seat
+    ctx.fillStyle = "#92400e";
+    ctx.fillRect(-86, -88, 172, 26);
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(-82, -138, 18, 72);
+    ctx.fillRect(64, -138, 18, 72);
+    ctx.font = "900 34px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("👑", 0, -200);
+    ctx.restore();
+
+    // Scattered broken royal decorations near throne base
+    ctx.save();
+    ctx.fillStyle = "#d97706";
+    ctx.fillRect(465, FLOOR_Y - 11, 18, 11);
+    ctx.beginPath(); ctx.arc(810, FLOOR_Y - 8, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   } else {
     ctx.save();
     const nebula = ctx.createRadialGradient(640, 250, 30, 640, 250, 360);
@@ -7947,8 +8737,29 @@ function drawZoneFanArt(zone) {
     ctx.restore();
   }
 
-  ctx.fillStyle = zone.theme === "desert" ? "rgba(56, 26, 8, 0.96)" : "rgba(6, 10, 22, 0.96)";
+  ctx.fillStyle = zone.theme === "desert"
+    ? "rgba(56, 26, 8, 0.96)"
+    : (zone.theme === "graveyard"
+      ? "rgba(15, 23, 28, 0.96)"
+      : (zone.theme === "castle" ? "rgba(41, 24, 20, 0.96)" : "rgba(6, 10, 22, 0.96)"));
   ctx.fillRect(0, FLOOR_Y, WORLD_WIDTH, WORLD_HEIGHT - FLOOR_Y);
+
+  // Fallen Castle: Large Red Royal Carpet leading toward the throne along the floor perspective
+  if (zone.theme === "castle") {
+    ctx.save();
+    ctx.fillStyle = "#991b1b";
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(WORLD_WIDTH / 2 - 115, FLOOR_Y);
+    ctx.lineTo(WORLD_WIDTH / 2 + 115, FLOOR_Y);
+    ctx.lineTo(WORLD_WIDTH / 2 + 235, WORLD_HEIGHT);
+    ctx.lineTo(WORLD_WIDTH / 2 - 235, WORLD_HEIGHT);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
 
   ctx.strokeStyle = zone.accent;
   ctx.lineWidth = 4;
@@ -9034,6 +9845,178 @@ function drawClownEntity(f, bowMode = false) {
   }
 }
 
+function drawNecromancerEntity(f, poseOverride = false) {
+  const speed = Math.abs(f.vx);
+  const walkCycle = (!poseOverride && speed > 20 && f.grounded) ? Math.sin(f.animTime * 9) : 0;
+  const idleBob = f.grounded ? Math.sin(f.animTime * 2.2) * 2.0 : 0;
+
+  // Dark mysterious aura shadow
+  ctx.save();
+  const auraGrad = ctx.createRadialGradient(0, -58, 6, 0, -58, 56);
+  auraGrad.addColorStop(0, "rgba(125, 211, 252, 0.18)");
+  auraGrad.addColorStop(0.6, "rgba(51, 65, 85, 0.22)");
+  auraGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = auraGrad;
+  ctx.beginPath(); ctx.arc(0, -58, 56, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 28, 7.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const ashCol = f.hurtFlash > 0 ? "#ffffff" : "#94a3b8";
+  const boneCol = f.hurtFlash > 0 ? "#ffffff" : "#f1f5f9";
+  const hipY = -40 + idleBob;
+  const shoulderY = -84 + idleBob;
+  const headY = -104 + idleBob;
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Flowing tattered dark scholar coat behind legs
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#475569";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-14, shoulderY + 4);
+  ctx.lineTo(14, shoulderY + 4);
+  ctx.lineTo(22 - walkCycle * 4, -8);
+  ctx.lineTo(8, -14);
+  ctx.lineTo(0, -7);
+  ctx.lineTo(-10, -14);
+  ctx.lineTo(-22 - walkCycle * 4, -8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Ash-grey Legs & Bone Greaves
+  ctx.strokeStyle = ashCol;
+  ctx.lineWidth = 6;
+  const legSwing = (!poseOverride && f.grounded) ? walkCycle * 16 : 8;
+  ctx.beginPath();
+  ctx.moveTo(-2, hipY); ctx.lineTo(-legSwing, -18); ctx.lineTo(-legSwing - f.facing * 4, 0);
+  ctx.moveTo(2, hipY); ctx.lineTo(legSwing, -18); ctx.lineTo(legSwing + f.facing * 5, 0);
+  ctx.stroke();
+
+  // Ash-grey Torso & Bone-white Ribcage Armor Details
+  ctx.strokeStyle = ashCol;
+  ctx.lineWidth = 6.5;
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY);
+  ctx.lineTo(0, hipY);
+  ctx.stroke();
+
+  ctx.strokeStyle = boneCol;
+  ctx.lineWidth = 2.6;
+  for (let r = 0; r < 3; r++) {
+    const ry = shoulderY + 11 + r * 9;
+    ctx.beginPath();
+    ctx.moveTo(-10, ry);
+    ctx.quadraticCurveTo(0, ry + 4, 10, ry);
+    ctx.stroke();
+  }
+  // Bone-white shoulder pauldrons
+  ctx.fillStyle = boneCol;
+  ctx.strokeStyle = "#64748b";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.ellipse(-12, shoulderY + 2, 7.5, 5, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(12, shoulderY + 2, 7.5, 5, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Calm controlled arms (raising toward staff on cast)
+  const raise = poseOverride ? 1 : Math.min(1, f.necroStaffRaiseAnim * 2.5);
+  const frontArmX = f.facing * (poseOverride ? 28 : (18 + (f.attackAnim > 0 ? 16 : 0)));
+  const frontArmY = shoulderY + (raise > 0.1 ? -14 * raise : 12);
+  ctx.strokeStyle = ashCol;
+  ctx.lineWidth = 5.8;
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY + 2);
+  ctx.lineTo(-f.facing * 14, shoulderY + 18);
+  ctx.moveTo(0, shoulderY + 2);
+  ctx.lineTo(frontArmX, frontArmY);
+  ctx.stroke();
+
+  // Head + Glowing Pale Blue Eyes + Bone Collar Hood
+  ctx.fillStyle = ashCol;
+  ctx.strokeStyle = boneCol;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(0, headY, 16.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Glowing pale blue eyes
+  ctx.save();
+  ctx.fillStyle = "#bae6fd";
+  ctx.shadowColor = "#7dd3fc";
+  ctx.shadowBlur = 16;
+  const eyeBase = f.facing * 5;
+  ctx.beginPath(); ctx.ellipse(eyeBase - 4, headY - 2, 4, 2.3, f.facing * -0.18, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(eyeBase + 5, headY - 2, 4, 2.3, f.facing * -0.18, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Floating Ancient Skull Staff
+  const staffBob = Math.sin(f.animTime * 3.1) * 5;
+  const staffX = f.facing * (poseOverride ? 42 : 34);
+  const staffY = shoulderY - 6 + staffBob - (raise * 18);
+  const staffTilt = poseOverride ? f.facing * 0.35 : (f.attackAnim > 0 ? f.facing * 0.45 : f.facing * 0.1);
+  ctx.save();
+  ctx.translate(staffX, staffY);
+  ctx.rotate(staffTilt);
+  ctx.strokeStyle = "#475569";
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  ctx.moveTo(0, 56);
+  ctx.lineTo(0, -48);
+  ctx.stroke();
+  // Bone spiral rings
+  ctx.strokeStyle = boneCol;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-5, -36); ctx.lineTo(5, -32); ctx.stroke();
+  // Skull topper with pale blue soul glow
+  ctx.fillStyle = boneCol;
+  ctx.strokeStyle = "#64748b";
+  ctx.lineWidth = 1.8;
+  ctx.shadowColor = "#7dd3fc";
+  ctx.shadowBlur = 14 + raise * 14;
+  ctx.beginPath();
+  ctx.arc(0, -56, 10.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillRect(-5, -49, 10, 5);
+  ctx.fillStyle = "#38bdf8";
+  ctx.beginPath(); ctx.arc(-3.5, -57, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(3.5, -57, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Small floating bones & magical pale-blue motes orbiting calmly
+  for (let b = 0; b < 3; b++) {
+    const ang = f.animTime * 1.6 + (b * Math.PI * 2) / 3;
+    const bx = Math.cos(ang) * 38;
+    const by = -58 + Math.sin(ang * 1.4) * 24;
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(ang);
+    ctx.strokeStyle = boneCol;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.stroke();
+    ctx.fillStyle = "#7dd3fc";
+    ctx.beginPath(); ctx.arc(7, -3, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  if (!poseOverride) {
+    ctx.shadowBlur = 0;
+    ctx.font = "700 13px Orbitron, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#bae6fd";
+    const labelText = f.slot === 0 ? (saveData.playerName || t("you")) : (f.team === 0 ? `${t("ally")} (${t(f.cfg.nameKey)})` : t(f.cfg.nameKey));
+    ctx.fillText(labelText, 0, headY - 28);
+  }
+}
+
 function drawStickman(f) {
   if (!f || f.jon <= 0) return;
 
@@ -9113,6 +10096,12 @@ function drawStickman(f) {
 
   if (f.id === "clown") {
     drawClownEntity(f);
+    ctx.restore();
+    return;
+  }
+
+  if (f.id === "necromancer") {
+    drawNecromancerEntity(f);
     ctx.restore();
     return;
   }
@@ -9297,6 +10286,22 @@ function drawStickman(f) {
     ctx.fillText("🃏 ? ? ?", Math.sin(dayNightTime * 10) * 10, headY - 46);
     ctx.restore();
   }
+  if (f.graveLockTimer > 0) {
+    ctx.save();
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.fillStyle = "#cbd5e1";
+    ctx.lineWidth = 4;
+    for (let s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(s * 18, 0);
+      ctx.lineTo(s * 13, -34);
+      ctx.lineTo(s * 5, -38);
+      ctx.moveTo(s * 13, -34);
+      ctx.lineTo(s * 20, -40);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 
   ctx.shadowBlur = 0;
   ctx.font = "700 13px Orbitron, sans-serif";
@@ -9334,6 +10339,58 @@ function renderArena() {
 
   const zone = ZONES[selectedZone] || ZONES.zone1;
   drawZoneFanArt(zone);
+
+  // Forgotten Graveyard ambient drifting greenish mist (thickens during ultimate animations!) & floating glowing motes
+  if (zone.theme === "graveyard") {
+    ctx.save();
+    const mistAlpha = activeCutscene ? 0.36 : 0.18;
+    const mistGrad = ctx.createLinearGradient(0, FLOOR_Y - (activeCutscene ? 160 : 95), 0, FLOOR_Y + 12);
+    mistGrad.addColorStop(0, "rgba(110, 231, 183, 0)");
+    mistGrad.addColorStop(1, `rgba(110, 231, 183, ${mistAlpha})`);
+    ctx.fillStyle = mistGrad;
+    ctx.fillRect(0, FLOOR_Y - 170, WORLD_WIDTH, 185);
+
+    const mistLayers = activeCutscene ? 10 : 6;
+    for (let m = 0; m < mistLayers; m++) {
+      const mx = ((dayNightTime * (28 + m * 6) + m * 230) % (WORLD_WIDTH + 320)) - 160;
+      const my = FLOOR_Y - 12 - (m % 3) * (activeCutscene ? 34 : 20);
+      ctx.fillStyle = `rgba(110, 231, 183, ${activeCutscene ? 0.16 : 0.09})`;
+      ctx.beginPath();
+      ctx.ellipse(mx, my, 150 + (m % 2) * 55, activeCutscene ? 28 : 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Small glowing particles floating calmly in graveyard air
+    for (let p = 0; p < 14; p++) {
+      const px = (p * 117 + Math.sin(dayNightTime * 0.7 + p) * 28) % WORLD_WIDTH;
+      const py = 180 + ((p * 73 - dayNightTime * 16) % 390 + 390) % 390;
+      ctx.fillStyle = p % 2 === 0 ? "rgba(110, 231, 183, 0.55)" : "rgba(186, 230, 253, 0.55)";
+      ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Fallen Castle ambient golden particles shimmering around the throne + falling ceiling stones
+  if (zone.theme === "castle") {
+    ctx.save();
+    for (let g = 0; g < 16; g++) {
+      const gx = WORLD_WIDTH / 2 + Math.sin(dayNightTime * 0.9 + g * 1.7) * 240;
+      const gy = FLOOR_Y - 35 - ((g * 47 + dayNightTime * 24) % 280);
+      ctx.fillStyle = g % 2 === 0 ? "rgba(250, 204, 21, 0.58)" : "rgba(254, 240, 138, 0.42)";
+      ctx.beginPath(); ctx.arc(gx, gy, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+    castleFallingStones.forEach(st => {
+      ctx.save();
+      ctx.translate(st.x, st.y);
+      ctx.rotate(st.rot);
+      ctx.fillStyle = st.color;
+      ctx.strokeStyle = "#1c1917";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-st.size / 2, -st.size / 2, st.size, st.size * 0.78);
+      ctx.strokeRect(-st.size / 2, -st.size / 2, st.size, st.size * 0.78);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
 
   // Zero-Gravity Cosmic Overlay Tint if active
   if (fighters.some(f => f.zeroGravTimer > 0)) {
@@ -9490,6 +10547,22 @@ function renderArena() {
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, 26, 9, dayNightTime * 8, 0, Math.PI * 2);
       ctx.stroke();
+    } else if (p.type === "necroBone") {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.spin || 0);
+      ctx.fillStyle = "#f1f5f9";
+      ctx.strokeStyle = "#7dd3fc";
+      ctx.lineWidth = 2;
+      ctx.shadowColor = "#7dd3fc";
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.roundRect(-14, -4, 28, 8, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(-13, -4, 4, 0, Math.PI * 2); ctx.arc(-13, 4, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(13, -4, 4, 0, Math.PI * 2); ctx.arc(13, 4, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     } else if (p.type === "bossPlasma") {
       ctx.beginPath();
       ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
@@ -9503,6 +10576,93 @@ function renderArena() {
       ctx.ellipse(p.x, p.y, 24, 10, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.restore();
+  });
+
+  // Necromancer Grave Hands Effects (emerging skeletal hands grabbing legs)
+  graveHandsEffects.forEach(gh => {
+    const alpha = Math.min(1, gh.life * 2.5);
+    ctx.save();
+    ctx.translate(gh.x, gh.y);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = "#f1f5f9";
+    ctx.shadowColor = "#7dd3fc";
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 3.5;
+    [-22, -8, 8, 22].forEach((hx, idx) => {
+      const hLift = 28 + (idx % 2) * 14;
+      ctx.beginPath();
+      ctx.moveTo(hx, 0);
+      ctx.lineTo(hx * 0.72, -hLift);
+      ctx.moveTo(hx * 0.72, -hLift); ctx.lineTo(hx * 0.72 - 5, -hLift - 9);
+      ctx.moveTo(hx * 0.72, -hLift); ctx.lineTo(hx * 0.72, -hLift - 11);
+      ctx.moveTo(hx * 0.72, -hLift); ctx.lineTo(hx * 0.72 + 5, -hLift - 9);
+      ctx.stroke();
+    });
+    ctx.restore();
+  });
+
+  // Necromancer Soul Drain Beams
+  soulBeams.forEach(sb => {
+    const p = sb.life / sb.maxLife;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p);
+    ctx.strokeStyle = "#7dd3fc";
+    ctx.shadowColor = "#38bdf8";
+    ctx.shadowBlur = 20;
+    ctx.lineWidth = 5 * p;
+    ctx.beginPath();
+    ctx.moveTo(sb.x2, sb.y2);
+    ctx.quadraticCurveTo((sb.x1 + sb.x2) * 0.5, Math.min(sb.y1, sb.y2) - 36, sb.x1, sb.y1);
+    ctx.stroke();
+    for (let k = 0; k < 3; k++) {
+      const tPos = ((1 - p) * 2.2 + k * 0.33) % 1;
+      const ox = sb.x2 + (sb.x1 - sb.x2) * tPos;
+      const oy = sb.y2 + (sb.y1 - sb.y2) * tPos - Math.sin(tPos * Math.PI) * 18;
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath(); ctx.arc(ox, oy, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  // Summoned Skeleton Warriors (The Necromancer [X])
+  skeletonMinions.forEach(sk => {
+    const walk = Math.sin(sk.animTime * 14);
+    ctx.save();
+    ctx.translate(sk.x, sk.y);
+    ctx.strokeStyle = sk.hurtFlash > 0 ? "#ffffff" : "#e2e8f0";
+    ctx.fillStyle = sk.hurtFlash > 0 ? "#ffffff" : "#f1f5f9";
+    ctx.lineCap = "round";
+    ctx.shadowColor = "#7dd3fc";
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 4.2;
+    // Skull
+    ctx.beginPath(); ctx.arc(0, -68, 10.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath(); ctx.arc(sk.facing * 4 - 2, -69, 2, 0, Math.PI * 2); ctx.arc(sk.facing * 4 + 3, -69, 2, 0, Math.PI * 2); ctx.fill();
+    // Spine & Ribs
+    ctx.beginPath(); ctx.moveTo(0, -58); ctx.lineTo(0, -28); ctx.stroke();
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-7, -50); ctx.lineTo(7, -50); ctx.moveTo(-6, -42); ctx.lineTo(6, -42); ctx.stroke();
+    // Legs
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, -28); ctx.lineTo(-walk * 11, 0);
+    ctx.moveTo(0, -28); ctx.lineTo(walk * 11, 0);
+    ctx.stroke();
+    // Bone Sword Arm
+    const slashX = sk.facing * (sk.atkAnim > 0 ? 30 : 16);
+    const slashY = sk.atkAnim > 0 ? -52 : -44;
+    ctx.beginPath(); ctx.moveTo(0, -54); ctx.lineTo(slashX, slashY); ctx.stroke();
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(slashX, slashY); ctx.lineTo(slashX + sk.facing * 18, slashY - 14); ctx.stroke();
+    // Mini HP bar above skeleton
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+    ctx.fillRect(-18, -88, 36, 5);
+    ctx.fillStyle = "#7dd3fc";
+    ctx.fillRect(-18, -88, Math.max(0, (sk.hp / sk.maxHp) * 36), 5);
     ctx.restore();
   });
 
@@ -9560,9 +10720,10 @@ function renderArena() {
     ctx.save();
     ctx.fillStyle = activeCutscene.style === "phantom"
       ? "rgba(2, 2, 10, 0.96)"
+      : (activeCutscene.style === "necromancer" ? "rgba(4, 7, 16, 0.92)"
       : (activeCutscene.style === "titanium" ? "rgba(22, 12, 5, 0.86)"
       : (activeCutscene.style === "clown" ? "rgba(15, 23, 52, 0.72)"
-      : (activeCutscene.style === "dune" ? "rgba(28, 20, 10, 0.84)" : "rgba(3, 6, 16, 0.76)")));
+      : (activeCutscene.style === "dune" ? "rgba(28, 20, 10, 0.84)" : "rgba(3, 6, 16, 0.76)"))));
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
     // Letterbox bars
@@ -9944,6 +11105,96 @@ function renderArena() {
       ctx.translate(cx, FLOOR_Y - 35);
       drawDuneEntity(actor, true);
       ctx.restore();
+    } else if (activeCutscene.style === "necromancer" && actor) {
+      // THE NECROMANCER [Q]: ARMY OF THE FORGOTTEN
+      const tx = target ? target.x : WORLD_WIDTH * 0.72;
+      const ty = target ? target.y : FLOOR_Y;
+      const progress = 1 - Math.max(0, activeCutscene.timer / activeCutscene.maxTimer);
+
+      // Cracking glowing graves across the floor
+      ctx.save();
+      for (let g = 0; g < 10; g++) {
+        const gx = 110 + g * 116;
+        ctx.fillStyle = "#020617";
+        ctx.strokeStyle = "#7dd3fc";
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(gx, FLOOR_Y - 2, 34, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if (target) drawStickman(target);
+
+      // Necromancer standing calmly raising & pointing floating staff forward
+      ctx.save();
+      ctx.translate(WORLD_WIDTH * 0.18, FLOOR_Y - 6);
+      drawNecromancerEntity(actor, true);
+      ctx.restore();
+
+      // Army rising & charging: giant skeletons, swordsmen & archers around opponent!
+      if (progress > 0.18) {
+        const rise = Math.min(1, (progress - 0.18) / 0.35);
+        const charge = progress > 0.56 ? Math.min(1, (progress - 0.56) / 0.32) : 0;
+
+        // Towering Giant Skeleton colossus behind opponent
+        ctx.save();
+        ctx.translate(tx + (1 - charge) * 65, FLOOR_Y + (1 - rise) * 140);
+        ctx.globalAlpha = Math.min(0.9, rise);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.fillStyle = "#e2e8f0";
+        ctx.shadowColor = "#7dd3fc";
+        ctx.shadowBlur = 22;
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.arc(0, -210, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, -184); ctx.lineTo(0, -85); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-42, -162); ctx.lineTo(42, -162); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -160); ctx.lineTo(-48, -110 + charge * 40); ctx.stroke();
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath(); ctx.arc(-9, -214, 5, 0, Math.PI * 2); ctx.arc(9, -214, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Skeleton Swordsmen & Archers flanking and charging
+        for (let s = 0; s < 8; s++) {
+          const side = s % 2 === 0 ? -1 : 1;
+          const baseX = tx + side * (160 + (s % 4) * 55) * (1 - charge * 0.72);
+          const skY = FLOOR_Y + (1 - rise) * 70;
+          ctx.save();
+          ctx.translate(baseX, skY);
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.fillStyle = "#f1f5f9";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(0, -68, 9.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0, -58); ctx.lineTo(0, -26); ctx.moveTo(0, -26); ctx.lineTo(-10, 0); ctx.moveTo(0, -26); ctx.lineTo(10, 0); ctx.stroke();
+          if (s >= 4) {
+            // Skeleton Archer aiming bone bow + pale-blue arrow streak
+            ctx.strokeStyle = "#94a3b8";
+            ctx.beginPath(); ctx.arc(-side * 12, -48, 13, -1.1, 1.1, side > 0); ctx.stroke();
+            if (charge > 0.1) {
+              ctx.strokeStyle = "#7dd3fc";
+              ctx.beginPath(); ctx.moveTo(-side * 14, -48); ctx.lineTo(-side * (48 + charge * 90), -52); ctx.stroke();
+            }
+          } else {
+            // Skeleton Swordsman charging forward
+            ctx.beginPath(); ctx.moveTo(0, -50); ctx.lineTo(-side * 22, -56); ctx.stroke();
+            ctx.strokeStyle = "#7dd3fc";
+            ctx.beginPath(); ctx.moveTo(-side * 22, -56); ctx.lineTo(-side * 36, -72); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Dust & bone-light burst when the entire army strikes
+        if (progress > 0.76) {
+          const dustAlpha = Math.sin(((progress - 0.76) / 0.24) * Math.PI);
+          ctx.save();
+          ctx.fillStyle = `rgba(226, 232, 240, ${(dustAlpha * 0.48).toFixed(2)})`;
+          ctx.fillRect(0, 76, WORLD_WIDTH, WORLD_HEIGHT - 152);
+          ctx.restore();
+        }
+      }
     } else if (actor) {
       // Spotlight behind casting stickman
       const spot = ctx.createRadialGradient(actor.x, actor.y - 65, 10, actor.x, actor.y - 65, 190);
@@ -9977,15 +11228,16 @@ function renderArena() {
       ctx.fillStyle = "#ffffff";
       ctx.shadowColor = activeCutscene.color;
       ctx.shadowBlur = 24;
-      const bannerY = (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown") ? 132 : WORLD_HEIGHT / 2 - 40;
+      const bannerY = (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown" || activeCutscene.style === "necromancer") ? 132 : WORLD_HEIGHT / 2 - 40;
       ctx.fillText(activeCutscene.style === "surgeon"
         ? "✦ SURGICAL PRECISION ✦"
         : (activeCutscene.style === "dune" ? "🔺 PYRAMID TECHNIQUE 🔺"
         : (activeCutscene.style === "phantom" ? "🌑 ETERNAL NIGHT 🌑"
         : (activeCutscene.style === "titanium" ? "⚒️ ABSOLUTE FORGE ⚒️"
+        : (activeCutscene.style === "necromancer" ? "💀 ARMY OF THE FORGOTTEN 💀"
         : (activeCutscene.style === "clown"
           ? (activeCutscene.clownChoice === "king" ? "👑 THE KING 👑" : (activeCutscene.clownChoice === "joker" ? "🎪 THE JOKER 🎪" : "♠ THE ACE ♠"))
-          : `⚡ ${activeCutscene.title.toUpperCase()} ⚡`)))), WORLD_WIDTH / 2, bannerY);
+          : `⚡ ${activeCutscene.title.toUpperCase()} ⚡`))))), WORLD_WIDTH / 2, bannerY);
 
       if (activeCutscene.style === "surgeon") {
         ctx.font = "900 58px sans-serif";
@@ -9996,7 +11248,7 @@ function renderArena() {
 
       ctx.font = "700 18px Orbitron, sans-serif";
       ctx.fillStyle = activeCutscene.color;
-      ctx.fillText(t("chargingSecret"), WORLD_WIDTH / 2, (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown") ? 168 : WORLD_HEIGHT / 2 + 5);
+      ctx.fillText(t("chargingSecret"), WORLD_WIDTH / 2, (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown" || activeCutscene.style === "necromancer") ? 168 : WORLD_HEIGHT / 2 + 5);
     }
     ctx.restore();
   }

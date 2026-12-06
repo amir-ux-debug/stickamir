@@ -72,6 +72,7 @@ const VALID_FIGHTER_IDS = [
   'phantom',
   'titanium',
   'clown',
+  'necromancer',
 ] as const;
 const VALID_FIGHTER_SET = new Set<string>(VALID_FIGHTER_IDS);
 const VALID_ADJUSTMENT_TYPES = new Set<string>([
