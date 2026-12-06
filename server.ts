@@ -5,10 +5,21 @@ import path from 'path';
 import {fileURLToPath} from 'url';
 import {createServer as createViteServer} from 'vite';
 
+interface PlayerAdjustment {
+  id: string;
+  type: 'give_coins' | 'take_coins' | 'give_fighter' | 'take_fighter';
+  amount?: number;
+  fighterId?: string;
+  createdAt: number;
+}
+
 interface PlayerRecord {
   username: string;
   playerName: string;
   wins: number;
+  coins: number;
+  unlockedFighters: string[];
+  pendingAdjustments: PlayerAdjustment[];
   roomCode: string;
   lastSeen: number;
   banned?: boolean;
@@ -49,6 +60,25 @@ const AUTH_FILE = path.join(DATA_DIR, 'auth.json');
 const USERNAME_RE = /^[a-z0-9_-]{2,24}$/;
 const ADMIN_USERNAME = 'amir_2013';
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+const VALID_FIGHTER_IDS = [
+  'red',
+  'hydro',
+  'green',
+  'yellow',
+  'purple',
+  'surgeon',
+  'fatman',
+  'dune',
+  'phantom',
+  'titanium',
+] as const;
+const VALID_FIGHTER_SET = new Set<string>(VALID_FIGHTER_IDS);
+const VALID_ADJUSTMENT_TYPES = new Set<string>([
+  'give_coins',
+  'take_coins',
+  'give_fighter',
+  'take_fighter',
+]);
 
 const players = new Map<string, PlayerRecord>();
 const authAccounts = new Map<string, AuthAccountRecord>();
@@ -59,6 +89,46 @@ let announcement: AnnouncementRecord = {text: '', from: ADMIN_USERNAME, updatedA
 function sanitizeUsername(raw: unknown): string {
   if (typeof raw !== 'string') return '';
   return raw.trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_-]/g, '');
+}
+
+function sanitizeFightersList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return ['red'];
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const clean = item.trim().toLowerCase();
+    if (VALID_FIGHTER_SET.has(clean) && !out.includes(clean)) {
+      out.push(clean);
+    }
+  }
+  return out.slice(0, 20);
+}
+
+function sanitizeAdjustments(raw: unknown): PlayerAdjustment[] {
+  if (!Array.isArray(raw)) return [];
+  const out: PlayerAdjustment[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const adj = item as Record<string, unknown>;
+    if (typeof adj.id !== 'string' || !adj.id) continue;
+    if (typeof adj.type !== 'string' || !VALID_ADJUSTMENT_TYPES.has(adj.type)) continue;
+    const entry: PlayerAdjustment = {
+      id: adj.id.slice(0, 64),
+      type: adj.type as PlayerAdjustment['type'],
+      createdAt: Number(adj.createdAt) || Date.now(),
+    };
+    if (adj.type === 'give_coins' || adj.type === 'take_coins') {
+      const amt = Math.floor(Number(adj.amount) || 0);
+      if (amt < 1 || amt > 10_000_000) continue;
+      entry.amount = amt;
+    } else {
+      const fid = typeof adj.fighterId === 'string' ? adj.fighterId.trim().toLowerCase() : '';
+      if (!VALID_FIGHTER_SET.has(fid)) continue;
+      entry.fighterId = fid;
+    }
+    out.push(entry);
+  }
+  return out.slice(-50);
 }
 
 function ensureDataDir(): void {
@@ -164,6 +234,13 @@ function loadPlayersFromDisk(): void {
             username: item.username,
             playerName: typeof item.playerName === 'string' ? item.playerName.slice(0, 24) : item.username,
             wins: Math.max(0, Number(item.wins) || 0),
+            coins: typeof item.coins === 'number' && Number.isFinite(item.coins)
+              ? Math.max(0, Math.min(99_999_999, Math.floor(item.coins)))
+              : 30,
+            unlockedFighters: Array.isArray(item.unlockedFighters)
+              ? sanitizeFightersList(item.unlockedFighters)
+              : ['red'],
+            pendingAdjustments: sanitizeAdjustments(item.pendingAdjustments),
             roomCode: typeof item.roomCode === 'string' ? item.roomCode.slice(0, 10) : '',
             lastSeen: Number(item.lastSeen) || 0,
             banned: Boolean(item.banned),
@@ -239,6 +316,9 @@ async function startServer() {
         username,
         playerName,
         wins: 0,
+        coins: 30,
+        unlockedFighters: username === 'devtesterone' ? ['red', 'fatman'] : ['red'],
+        pendingAdjustments: [],
         roomCode: '',
         lastSeen: Date.now(),
         banned: false,
@@ -298,8 +378,9 @@ async function startServer() {
   app.get('/api/admin/players', requireAdmin, (_req, res) => {
     const now = Date.now();
     const list = Array.from(players.values())
-      .map(rec => ({
+      .map(({pendingAdjustments, ...rec}) => ({
         ...rec,
+        pendingCount: pendingAdjustments.length,
         online: now - rec.lastSeen < 65_000,
         isAdmin: rec.username === ADMIN_USERNAME,
       }))
@@ -321,6 +402,9 @@ async function startServer() {
       username,
       playerName: username,
       wins: 0,
+      coins: 30,
+      unlockedFighters: ['red'],
+      pendingAdjustments: [],
       roomCode: '',
       lastSeen: 0,
       banned: false,
@@ -348,13 +432,97 @@ async function startServer() {
       username,
       playerName: nextName,
       wins: nextWins,
+      coins: prev.coins,
+      unlockedFighters: prev.unlockedFighters,
+      pendingAdjustments: prev.pendingAdjustments,
       roomCode: nextRoomCode,
       lastSeen: prev.lastSeen,
       banned: nextBanned,
     };
     players.set(username, updated);
     savePlayersToDisk();
-    res.json({ok: true, player: updated});
+    const {pendingAdjustments: _pa, ...safePlayer} = updated;
+    res.json({ok: true, player: safePlayer});
+  });
+
+  app.post('/api/admin/players/inventory', requireAdmin, (req, res) => {
+    const username = sanitizeUsername(req.body?.username);
+    if (!USERNAME_RE.test(username)) {
+      res.status(400).json({error: 'Invalid username'});
+      return;
+    }
+    const action = typeof req.body?.action === 'string' ? req.body.action.trim() : '';
+    if (!VALID_ADJUSTMENT_TYPES.has(action)) {
+      res.status(400).json({error: 'Invalid inventory action'});
+      return;
+    }
+    const prev = players.get(username);
+    if (!prev) {
+      res.status(404).json({error: 'Player not found'});
+      return;
+    }
+
+    const updated: PlayerRecord = {
+      ...prev,
+      unlockedFighters: [...prev.unlockedFighters],
+      pendingAdjustments: [...prev.pendingAdjustments],
+    };
+    const adjId = crypto.randomUUID();
+
+    if (action === 'give_coins' || action === 'take_coins') {
+      const amount = Math.floor(Number(req.body?.amount));
+      if (!Number.isFinite(amount) || amount < 1 || amount > 10_000_000) {
+        res.status(400).json({error: 'Enter a valid coin amount (1 - 10,000,000)'});
+        return;
+      }
+      updated.coins =
+        action === 'give_coins'
+          ? Math.min(99_999_999, updated.coins + amount)
+          : Math.max(0, updated.coins - amount);
+      updated.pendingAdjustments.push({
+        id: adjId,
+        type: action,
+        amount,
+        createdAt: Date.now(),
+      });
+    } else {
+      const fighterId = typeof req.body?.fighterId === 'string' ? req.body.fighterId.trim().toLowerCase() : '';
+      if (!VALID_FIGHTER_SET.has(fighterId)) {
+        res.status(400).json({error: 'Invalid fighter selected'});
+        return;
+      }
+      if (action === 'give_fighter') {
+        if (!updated.unlockedFighters.includes(fighterId)) {
+          updated.unlockedFighters.push(fighterId);
+        }
+      } else {
+        updated.unlockedFighters = updated.unlockedFighters.filter(id => id !== fighterId);
+      }
+      updated.pendingAdjustments.push({
+        id: adjId,
+        type: action as 'give_fighter' | 'take_fighter',
+        fighterId,
+        createdAt: Date.now(),
+      });
+    }
+
+    if (updated.pendingAdjustments.length > 50) {
+      updated.pendingAdjustments = updated.pendingAdjustments.slice(-50);
+    }
+
+    players.set(username, updated);
+    savePlayersToDisk();
+    const {pendingAdjustments, ...rest} = updated;
+    res.json({
+      ok: true,
+      adjustmentId: adjId,
+      player: {
+        ...rest,
+        pendingCount: pendingAdjustments.length,
+        online: Date.now() - updated.lastSeen < 65_000,
+        isAdmin: updated.username === ADMIN_USERNAME,
+      },
+    });
   });
 
   app.delete('/api/admin/players/:username', requireAdmin, (req, res) => {
@@ -414,16 +582,42 @@ async function startServer() {
       : '';
     const touchLastSeen = req.body?.touchLastSeen !== false;
 
+    const ackIds = Array.isArray(req.body?.ackAdjustmentIds)
+      ? new Set(
+          req.body.ackAdjustmentIds
+            .filter((id: unknown): id is string => typeof id === 'string')
+            .slice(0, 60),
+        )
+      : null;
+
+    let remainingAdjustments = prev?.pendingAdjustments ? [...prev.pendingAdjustments] : [];
+    if (ackIds && ackIds.size > 0) {
+      remainingAdjustments = remainingAdjustments.filter(adj => !ackIds.has(adj.id));
+    }
+
+    const canAcceptClientInventory = remainingAdjustments.length === 0;
+    const nextCoins =
+      canAcceptClientInventory && typeof req.body?.coins === 'number' && Number.isFinite(req.body.coins)
+        ? Math.max(0, Math.min(99_999_999, Math.floor(req.body.coins)))
+        : prev?.coins ?? 30;
+    const nextUnlockedFighters =
+      canAcceptClientInventory && Array.isArray(req.body?.unlockedFighters)
+        ? sanitizeFightersList(req.body.unlockedFighters)
+        : prev?.unlockedFighters ?? (username === 'devtesterone' ? ['red', 'fatman'] : ['red']);
+
     players.set(username, {
       username,
       playerName,
       wins: Math.max(wins, prev?.wins || 0),
+      coins: nextCoins,
+      unlockedFighters: nextUnlockedFighters,
+      pendingAdjustments: remainingAdjustments,
       roomCode,
       lastSeen: touchLastSeen ? Date.now() : (prev?.lastSeen || 0),
       banned: Boolean(prev?.banned),
     });
     savePlayersToDisk();
-    res.json({ok: true});
+    res.json({ok: true, adjustments: remainingAdjustments});
   });
 
   app.get('/api/players/search', (req, res) => {
@@ -435,14 +629,15 @@ async function startServer() {
     }
 
     const now = Date.now();
-    const matches: Array<PlayerRecord & {online: boolean; exact: boolean; isAdmin: boolean}> = [];
+    const matches: Array<Omit<PlayerRecord, 'pendingAdjustments'> & {online: boolean; exact: boolean; isAdmin: boolean}> = [];
     for (const rec of players.values()) {
       if (rec.banned) continue;
       if (exclude && rec.username === exclude) continue;
       const nameLower = rec.playerName.toLowerCase();
       if (rec.username.includes(q) || nameLower.includes(q)) {
+        const {pendingAdjustments: _pa, ...safeRec} = rec;
         matches.push({
-          ...rec,
+          ...safeRec,
           online: now - rec.lastSeen < 65_000,
           exact: rec.username === q,
           isAdmin: rec.username === ADMIN_USERNAME,
@@ -491,13 +686,21 @@ async function startServer() {
   app.get('/api/players/invites', (req, res) => {
     const username = sanitizeUsername(req.query.username);
     if (!USERNAME_RE.test(username)) {
-      res.json({invites: [], announcement});
+      res.json({invites: [], announcement, adjustments: []});
       return;
     }
     const cutoff = Date.now() - 5 * 60_000;
     const list = (pendingInvites.get(username) || []).filter(i => i.createdAt > cutoff);
     pendingInvites.delete(username);
-    res.json({invites: list, announcement});
+    const rec = players.get(username);
+    const sess = getAuthenticatedSession(req);
+    const adjustments =
+      username === ADMIN_USERNAME
+        ? sess && sess.isAdmin
+          ? rec?.pendingAdjustments || []
+          : []
+        : rec?.pendingAdjustments || [];
+    res.json({invites: list, announcement, adjustments});
   });
 
   if (process.env.NODE_ENV !== 'production') {

@@ -2139,11 +2139,14 @@
             <button class="btn-sm" style="background:#334155;" onclick="adminClearAnnouncement()">Clear</button>
           </div>
 
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:6px;">
             <span style="font-family:'Orbitron',sans-serif; font-size:0.82rem; color:#fde047;">SERVER PLAYERS DIRECTORY</span>
-            <button class="btn-sm" onclick="loadAdminPlayers()">↻ Refresh</button>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="adm-player-filter" class="auth-input" style="width:155px; padding:5px 9px; font-size:0.8rem;" placeholder="Filter @user..." oninput="filterAdminPlayers()" />
+              <button class="btn-sm" onclick="loadAdminPlayers()">↻ Refresh</button>
+            </div>
           </div>
-          <div id="adm-players-list" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
+          <div id="adm-players-list" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
         </div>
       </div>
 
@@ -2741,7 +2744,7 @@ const I18N = {
 };
 
 const UPGRADE_COSTS = [20, 40, 70, 150, 400, 650, 950, 1300, 1750, 2300];
-const FIGHTER_PRICES = { hydro: 150, yellow: 500, purple: 750, dune: 850, phantom: 950, green: 1000, fatman: 1000, titanium: 1100, surgeon: 1200 };
+const FIGHTER_PRICES = { red: 100, hydro: 150, yellow: 500, purple: 750, dune: 850, phantom: 950, green: 1000, fatman: 1000, titanium: 1100, surgeon: 1200 };
 
 const FIGHTERS = {
   red: {
@@ -2896,6 +2899,8 @@ const DEFAULT_SAVE = {
   unlockedZones: ["zone1", "zone4", "desert"],
   upgrades: { red: 0, hydro: 0, green: 0, yellow: 0, purple: 0, surgeon: 0, fatman: 0, dune: 0, phantom: 0, titanium: 0 },
   fatmanPriceInit: true,
+  fatmanFreeGranted: false,
+  appliedAdjIds: [],
   wins: 0,
   highestRankClaimed: 0,
   friends: [],
@@ -2952,11 +2957,15 @@ function isFreeFatmanUser(loginKey = currentLogin) {
 }
 
 function normalizeLoadedProfile(loaded, hadSavedData, loginKey = null) {
-  loaded.unlockedFighters = loaded.unlockedFighters.map(id => id === "black" ? "hydro" : id);
+  loaded.unlockedFighters = (Array.isArray(loaded.unlockedFighters) ? loaded.unlockedFighters : ["red"]).map(id => id === "black" ? "hydro" : id);
   if (!Array.isArray(loaded.unlockedZones)) loaded.unlockedZones = ["zone1", "zone4", "desert"];
   if (!loaded.unlockedZones.includes("desert")) loaded.unlockedZones.push("desert");
+  if (!Array.isArray(loaded.appliedAdjIds)) loaded.appliedAdjIds = [];
   if (isFreeFatmanUser(loginKey)) {
-    if (!loaded.unlockedFighters.includes("fatman")) loaded.unlockedFighters.push("fatman");
+    if (!loaded.fatmanFreeGranted) {
+      if (!loaded.unlockedFighters.includes("fatman")) loaded.unlockedFighters.push("fatman");
+      loaded.fatmanFreeGranted = true;
+    }
     loaded.fatmanPriceInit = true;
     return loaded;
   }
@@ -2984,6 +2993,7 @@ function loadSave() {
           ...JSON.parse(JSON.stringify(DEFAULT_SAVE)),
           ...(acc.profile || {}),
           fatmanPriceInit: Boolean(acc.profile && acc.profile.fatmanPriceInit),
+          fatmanFreeGranted: Boolean(acc.profile && acc.profile.fatmanFreeGranted),
           playerName: acc.playerName || acc.profile?.playerName || activeUser,
           upgrades: { ...DEFAULT_SAVE.upgrades, ...((acc.profile && acc.profile.upgrades) || {}) }
         };
@@ -3147,6 +3157,7 @@ async function handleLoginSubmit() {
     ...JSON.parse(JSON.stringify(DEFAULT_SAVE)),
     ...(acc.profile || {}),
     fatmanPriceInit: Boolean(acc.profile && acc.profile.fatmanPriceInit),
+    fatmanFreeGranted: Boolean(acc.profile && acc.profile.fatmanFreeGranted),
     playerName: nick || acc.playerName || login,
     upgrades: { ...DEFAULT_SAVE.upgrades, ...((acc.profile && acc.profile.upgrades) || {}) }
   }, Boolean(acc.profile), login);
@@ -3200,8 +3211,9 @@ async function handleRegisterSubmit() {
   freshProfile.muted = saveData.muted;
   freshProfile.musicEnabled = saveData.musicEnabled;
   freshProfile.sfxEnabled = saveData.sfxEnabled;
-  if (isFreeFatmanUser(login) && !freshProfile.unlockedFighters.includes("fatman")) {
-    freshProfile.unlockedFighters.push("fatman");
+  if (isFreeFatmanUser(login)) {
+    if (!freshProfile.unlockedFighters.includes("fatman")) freshProfile.unlockedFighters.push("fatman");
+    freshProfile.fatmanFreeGranted = true;
   }
 
   accounts[login] = {
@@ -3952,11 +3964,17 @@ function renderMenu() {
   document.getElementById("lbl-bag-info-desc").textContent = t("bagInfoDesc");
   document.getElementById("start-fight-btn").textContent = t("fight");
 
-  if (isFreeFatmanUser() && !saveData.unlockedFighters.includes("fatman")) {
-    saveData.unlockedFighters.push("fatman");
+  if (isFreeFatmanUser() && !saveData.fatmanFreeGranted) {
+    if (!saveData.unlockedFighters.includes("fatman")) {
+      saveData.unlockedFighters.push("fatman");
+    }
+    saveData.fatmanFreeGranted = true;
+    persistSave();
   }
   if (!saveData.unlockedZones.includes(selectedZone)) selectedZone = "zone1";
-  if (!saveData.unlockedFighters.includes(selectedFighter)) selectedFighter = "red";
+  if (!saveData.unlockedFighters.includes(selectedFighter)) {
+    selectedFighter = saveData.unlockedFighters[0] || "";
+  }
 
   const zonesEl = document.getElementById("zones-container");
   zonesEl.innerHTML = "";
@@ -4175,25 +4193,106 @@ let friendHeartbeatTimer = null;
 let syncedLocalAccountsDone = false;
 const liveOnlineUsers = {};
 
-async function syncPlayerRecord(username, playerName, wins, roomCode = "", touchLastSeen = true) {
+function applyServerAdjustments(adjustments) {
+  if (!Array.isArray(adjustments) || adjustments.length === 0 || !currentLogin) return;
+  if (!Array.isArray(saveData.appliedAdjIds)) saveData.appliedAdjIds = [];
+
+  const ackIds = [];
+  let changed = false;
+  let lastToast = "";
+
+  adjustments.forEach(adj => {
+    if (!adj || typeof adj.id !== "string") return;
+    ackIds.push(adj.id);
+    if (saveData.appliedAdjIds.includes(adj.id)) return;
+
+    if (adj.type === "give_coins") {
+      const amt = Math.max(0, Math.floor(Number(adj.amount) || 0));
+      saveData.coins = Math.max(0, (Number(saveData.coins) || 0) + amt);
+      changed = true;
+      lastToast = `👑 Admin gave you +${amt} 🪙!`;
+    } else if (adj.type === "take_coins") {
+      const amt = Math.max(0, Math.floor(Number(adj.amount) || 0));
+      saveData.coins = Math.max(0, (Number(saveData.coins) || 0) - amt);
+      changed = true;
+      lastToast = `👑 Admin picked -${amt} 🪙`;
+    } else if (adj.type === "give_fighter") {
+      const fid = String(adj.fighterId || "");
+      if (FIGHTERS[fid]) {
+        if (!saveData.unlockedFighters.includes(fid)) saveData.unlockedFighters.push(fid);
+        changed = true;
+        lastToast = `👑 Admin gave you ${t(FIGHTERS[fid].nameKey)}!`;
+      }
+    } else if (adj.type === "take_fighter") {
+      const fid = String(adj.fighterId || "");
+      if (FIGHTERS[fid]) {
+        saveData.unlockedFighters = saveData.unlockedFighters.filter(id => id !== fid);
+        if (fid === "fatman") saveData.fatmanFreeGranted = true;
+        if (selectedFighter === fid) selectedFighter = saveData.unlockedFighters[0] || "";
+        changed = true;
+        lastToast = `👑 Admin picked ${t(FIGHTERS[fid].nameKey)}`;
+      }
+    }
+
+    saveData.appliedAdjIds.push(adj.id);
+  });
+
+  if (saveData.appliedAdjIds.length > 100) {
+    saveData.appliedAdjIds = saveData.appliedAdjIds.slice(-100);
+  }
+
+  if (changed) {
+    persistSave();
+    renderMenu();
+    if (isAdminUser() && document.getElementById("admin-modal")?.classList.contains("open")) {
+      renderAdminModalState();
+    }
+  }
+  if (lastToast) showToast(lastToast);
+  if (ackIds.length > 0 && currentLogin) {
+    syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins || 0, activeRoomCode || "", true, ackIds);
+  }
+}
+
+async function syncPlayerRecord(username, playerName, wins, roomCode = "", touchLastSeen = true, ackAdjustmentIds = null, coinsOverride = null, fightersOverride = null) {
   const clean = sanitizeUserKey(username);
   if (clean.length < 2) return;
   try {
     const headers = { "Content-Type": "application/json" };
     if (clean === ADMIN_LOGIN && adminBearerToken) {
       headers.Authorization = "Bearer " + adminBearerToken;
+    } else if (clean === sanitizeUserKey(currentLogin) && authBearerToken) {
+      headers.Authorization = "Bearer " + authBearerToken;
     }
-    await fetch("/api/players/sync", {
+    const isSelf = clean === sanitizeUserKey(currentLogin);
+    const payload = {
+      username: clean,
+      playerName: playerName || clean,
+      wins: Number(wins) || 0,
+      roomCode: roomCode || "",
+      touchLastSeen
+    };
+    if (isSelf) {
+      payload.coins = Number(saveData.coins) || 0;
+      payload.unlockedFighters = Array.isArray(saveData.unlockedFighters) ? saveData.unlockedFighters : ["red"];
+    } else {
+      if (coinsOverride !== null) payload.coins = Number(coinsOverride) || 0;
+      if (Array.isArray(fightersOverride)) payload.unlockedFighters = fightersOverride;
+    }
+    if (Array.isArray(ackAdjustmentIds) && ackAdjustmentIds.length > 0) {
+      payload.ackAdjustmentIds = ackAdjustmentIds;
+    }
+    const res = await fetch("/api/players/sync", {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        username: clean,
-        playerName: playerName || clean,
-        wins: Number(wins) || 0,
-        roomCode: roomCode || "",
-        touchLastSeen
-      })
+      body: JSON.stringify(payload)
     });
+    if (res.ok && isSelf && !ackAdjustmentIds) {
+      const data = await res.json();
+      if (data && Array.isArray(data.adjustments) && data.adjustments.length > 0) {
+        applyServerAdjustments(data.adjustments);
+      }
+    }
   } catch (e) {}
 }
 
@@ -4207,7 +4306,10 @@ function syncAllLocalAccountsOnce() {
       (acc && acc.playerName) || loginKey,
       (acc && acc.profile && acc.profile.wins) || 0,
       "",
-      loginKey === currentLogin
+      loginKey === currentLogin,
+      null,
+      acc && acc.profile && typeof acc.profile.coins === "number" ? acc.profile.coins : 30,
+      acc && acc.profile && Array.isArray(acc.profile.unlockedFighters) ? acc.profile.unlockedFighters : ["red"]
     );
   });
 }
@@ -4239,11 +4341,21 @@ async function pollServerInvites() {
     return;
   }
   try {
-    const res = await fetch(`/api/players/invites?username=${encodeURIComponent(sanitizeUserKey(currentLogin))}`);
+    const clean = sanitizeUserKey(currentLogin);
+    const headers = {};
+    if (clean === ADMIN_LOGIN && adminBearerToken) {
+      headers.Authorization = "Bearer " + adminBearerToken;
+    } else if (authBearerToken) {
+      headers.Authorization = "Bearer " + authBearerToken;
+    }
+    const res = await fetch(`/api/players/invites?username=${encodeURIComponent(clean)}`, { headers });
     if (!res.ok) return;
     const data = await res.json();
     if (data && data.announcement) {
       applyAnnouncementBanner(data.announcement);
+    }
+    if (data && Array.isArray(data.adjustments) && data.adjustments.length > 0) {
+      applyServerAdjustments(data.adjustments);
     }
     if (data && Array.isArray(data.invites)) {
       data.invites.forEach(inv => {
@@ -4261,6 +4373,7 @@ function ensureFriendPresence() {
   syncAllLocalAccountsOnce();
   if (currentLogin) {
     syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins || 0, activeRoomCode || "", true);
+    pollServerInvites();
   }
   if (!friendHeartbeatTimer) {
     friendHeartbeatTimer = setInterval(() => {
@@ -5227,6 +5340,10 @@ function getActiveMainEnemy() {
 }
 
 function startMatch() {
+  if (!selectedFighter || !saveData.unlockedFighters.includes(selectedFighter)) {
+    showToast(`🔒 ${t("lockedBag")}`);
+    return;
+  }
   initAudio();
   if (selectedMode === "online" && isOnlineConnected) {
     sendPeerPacket({
@@ -9263,6 +9380,74 @@ function adminClearAnnouncement() {
   adminSendAnnouncement();
 }
 
+let cachedAdminPlayers = [];
+
+function filterAdminPlayers() {
+  renderAdminPlayersList();
+}
+
+function renderAdminPlayersList() {
+  const box = document.getElementById("adm-players-list");
+  if (!box) return;
+  const filterVal = (document.getElementById("adm-player-filter")?.value || "").trim().toLowerCase().replace(/^@/, "");
+  const filtered = filterVal
+    ? cachedAdminPlayers.filter(p =>
+        String(p.username || "").toLowerCase().includes(filterVal) ||
+        String(p.playerName || "").toLowerCase().includes(filterVal)
+      )
+    : cachedAdminPlayers;
+
+  if (filtered.length === 0) {
+    box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#94a3b8;">${cachedAdminPlayers.length === 0 ? "No players synced yet." : "No matching players."}</div>`;
+    return;
+  }
+
+  const fighterOptionsHtml = Object.values(FIGHTERS)
+    .map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(t(f.nameKey))}</option>`)
+    .join("");
+
+  box.innerHTML = filtered.map(p => {
+    const safeUser = escapeHtml(p.username);
+    const safeName = escapeHtml(p.playerName || p.username);
+    const coins = Math.max(0, Number(p.coins) || 0);
+    const owned = Array.isArray(p.unlockedFighters) ? p.unlockedFighters : [];
+    const ownedNames = owned
+      .map(fid => escapeHtml(FIGHTERS[fid] ? t(FIGHTERS[fid].nameKey) : fid))
+      .join(", ");
+
+    return `
+      <div class="friend-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="friend-meta">
+            <div style="font-weight:800; color:#f8fafc;">${p.isAdmin ? "👑 " : ""}${safeName} <span style="color:#7dd3fc; font-size:0.8rem;">@${safeUser}</span> ${p.banned ? '<span style="color:#f87171; font-size:0.75rem;">[BANNED]</span>' : ''}</div>
+            <div style="font-size:0.78rem; color:#94a3b8;">🏆 ${Number(p.wins) || 0} wins • 🪙 ${coins.toLocaleString()} coins${p.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}${p.roomCode ? ' • Room: ' + escapeHtml(p.roomCode) : ''}</div>
+            <div style="font-size:0.73rem; color:#cbd5e1; margin-top:2px;">⚔️ Fighters (${owned.length}): <span style="color:#e2e8f0;">${ownedNames || "None"}</span></div>
+          </div>
+          <div class="friend-actions">
+            <button class="btn-sm" data-adm-u="${safeUser}" data-adm-w="${Number(p.wins) || 0}" onclick="adminEditPlayerWins(this.dataset.admU, Number(this.dataset.admW) + 50)">+50 🏆</button>
+            ${!p.isAdmin ? `
+              <button class="btn-sm" style="background:${p.banned ? '#16a34a' : '#b45309'};" data-adm-u="${safeUser}" data-adm-ban="${p.banned ? '0' : '1'}" onclick="adminToggleBan(this.dataset.admU, this.dataset.admBan === '1')">${p.banned ? 'Unban' : 'Ban'}</button>
+              <button class="btn-sm" style="background:#7f1d1d;" data-adm-u="${safeUser}" onclick="adminDeletePlayer(this.dataset.admU)">✖</button>
+            ` : ''}
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding-top:6px; border-top:1px solid rgba(148,163,184,0.18);">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <input type="number" class="auth-input adm-coin-input" min="1" max="10000000" value="100" style="width:88px; padding:4px 7px; font-size:0.78rem;" />
+            <button class="btn-sm" style="background:linear-gradient(135deg,#16a34a,#15803d); font-size:0.75rem; padding:5px 8px;" data-adm-u="${safeUser}" onclick="adminManagePlayerCoins(this, 'give_coins')">+ Give 🪙</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#dc2626,#991b1b); font-size:0.75rem; padding:5px 8px;" data-adm-u="${safeUser}" onclick="adminManagePlayerCoins(this, 'take_coins')">- Pick 🪙</button>
+          </div>
+          <div style="display:flex; gap:4px; align-items:center; margin-left:auto;">
+            <select class="auth-input adm-fighter-select" style="width:130px; padding:4px 7px; font-size:0.78rem;">${fighterOptionsHtml}</select>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#2563eb); font-size:0.75rem; padding:5px 8px;" data-adm-u="${safeUser}" onclick="adminManagePlayerFighter(this, 'give_fighter')">+ Give Fighter</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#b45309,#92400e); font-size:0.75rem; padding:5px 8px;" data-adm-u="${safeUser}" onclick="adminManagePlayerFighter(this, 'take_fighter')">- Pick Fighter</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
 async function loadAdminPlayers() {
   if (!isAdminActive()) return;
   const box = document.getElementById("adm-players-list");
@@ -9282,32 +9467,131 @@ async function loadAdminPlayers() {
       return;
     }
     const data = await res.json();
-    const list = Array.isArray(data.players) ? data.players : [];
-    if (list.length === 0) {
-      box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#94a3b8;">No players synced yet.</div>`;
-      return;
-    }
-    box.innerHTML = list.map(p => {
-      const safeUser = escapeHtml(p.username);
-      const safeName = escapeHtml(p.playerName || p.username);
-      return `
-        <div class="friend-row" style="flex-wrap:wrap;">
-          <div class="friend-meta">
-            <div style="font-weight:800; color:#f8fafc;">${p.isAdmin ? "👑 " : ""}${safeName} <span style="color:#7dd3fc; font-size:0.8rem;">@${safeUser}</span> ${p.banned ? '<span style="color:#f87171; font-size:0.75rem;">[BANNED]</span>' : ''}</div>
-            <div style="font-size:0.78rem; color:#94a3b8;">🏆 ${Number(p.wins) || 0} wins${p.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}${p.roomCode ? ' • Room: ' + escapeHtml(p.roomCode) : ''}</div>
-          </div>
-          <div class="friend-actions">
-            <button class="btn-sm" data-adm-u="${safeUser}" data-adm-w="${Number(p.wins) || 0}" onclick="adminEditPlayerWins(this.dataset.admU, Number(this.dataset.admW) + 50)">+50 🏆</button>
-            ${!p.isAdmin ? `
-              <button class="btn-sm" style="background:${p.banned ? '#16a34a' : '#b45309'};" data-adm-u="${safeUser}" data-adm-ban="${p.banned ? '0' : '1'}" onclick="adminToggleBan(this.dataset.admU, this.dataset.admBan === '1')">${p.banned ? 'Unban' : 'Ban'}</button>
-              <button class="btn-sm" style="background:#7f1d1d;" data-adm-u="${safeUser}" onclick="adminDeletePlayer(this.dataset.admU)">✖</button>
-            ` : ''}
-          </div>
-        </div>
-      `;
-    }).join("");
+    cachedAdminPlayers = Array.isArray(data.players) ? data.players : [];
+    renderAdminPlayersList();
   } catch (e) {
     box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#fca5a5;">Failed to load players.</div>`;
+  }
+}
+
+function syncLocalAccountAfterAdminAction(username, action, amount, fighterId, adjustmentId) {
+  const cleanTarget = sanitizeUserKey(username);
+  if (cleanTarget === sanitizeUserKey(currentLogin)) {
+    if (!Array.isArray(saveData.appliedAdjIds)) saveData.appliedAdjIds = [];
+    if (adjustmentId && !saveData.appliedAdjIds.includes(adjustmentId)) {
+      saveData.appliedAdjIds.push(adjustmentId);
+      saveData.appliedAdjIds = saveData.appliedAdjIds.slice(-100);
+    }
+    if (action === "give_coins") {
+      saveData.coins = Math.max(0, (Number(saveData.coins) || 0) + amount);
+    } else if (action === "take_coins") {
+      saveData.coins = Math.max(0, (Number(saveData.coins) || 0) - amount);
+    } else if (action === "give_fighter") {
+      if (!saveData.unlockedFighters.includes(fighterId)) saveData.unlockedFighters.push(fighterId);
+    } else if (action === "take_fighter") {
+      saveData.unlockedFighters = saveData.unlockedFighters.filter(id => id !== fighterId);
+      if (fighterId === "fatman") saveData.fatmanFreeGranted = true;
+      if (selectedFighter === fighterId) selectedFighter = saveData.unlockedFighters[0] || "";
+    }
+    persistSave();
+    renderMenu();
+    renderAdminModalState();
+    return;
+  }
+
+  const accounts = loadAccounts();
+  const acc = accounts[cleanTarget];
+  if (acc && acc.profile) {
+    if (!Array.isArray(acc.profile.appliedAdjIds)) acc.profile.appliedAdjIds = [];
+    if (adjustmentId && !acc.profile.appliedAdjIds.includes(adjustmentId)) {
+      acc.profile.appliedAdjIds.push(adjustmentId);
+      acc.profile.appliedAdjIds = acc.profile.appliedAdjIds.slice(-100);
+    }
+    if (action === "give_coins") {
+      acc.profile.coins = Math.max(0, (Number(acc.profile.coins) || 0) + amount);
+    } else if (action === "take_coins") {
+      acc.profile.coins = Math.max(0, (Number(acc.profile.coins) || 0) - amount);
+    } else if (action === "give_fighter") {
+      if (!Array.isArray(acc.profile.unlockedFighters)) acc.profile.unlockedFighters = ["red"];
+      if (!acc.profile.unlockedFighters.includes(fighterId)) acc.profile.unlockedFighters.push(fighterId);
+    } else if (action === "take_fighter") {
+      acc.profile.unlockedFighters = (Array.isArray(acc.profile.unlockedFighters) ? acc.profile.unlockedFighters : []).filter(id => id !== fighterId);
+      if (fighterId === "fatman") acc.profile.fatmanFreeGranted = true;
+    }
+    saveAccounts(accounts);
+  }
+}
+
+async function adminManagePlayerCoins(btn, action) {
+  if (!isAdminActive() || !adminBearerToken) { loadAdminPlayers(); return; }
+  const username = btn?.dataset?.admU || "";
+  const row = btn?.closest(".friend-row");
+  const input = row?.querySelector(".adm-coin-input");
+  const amount = Math.floor(Number(input?.value) || 0);
+  if (!username || amount < 1 || amount > 10000000) {
+    showToast("Enter a valid coin amount (1 - 10,000,000)");
+    return;
+  }
+  try {
+    const res = await fetch("/api/admin/players/inventory", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + adminBearerToken },
+      body: JSON.stringify({ username, action, amount })
+    });
+    if (res.status === 401) { adminBearerToken = ""; loadAdminPlayers(); return; }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showToast(data.error || "Failed to update player coins");
+      return;
+    }
+    syncLocalAccountAfterAdminAction(username, action, amount, "", data.adjustmentId);
+    if (data.player) {
+      const idx = cachedAdminPlayers.findIndex(p => p.username === data.player.username);
+      if (idx >= 0) cachedAdminPlayers[idx] = data.player;
+      renderAdminPlayersList();
+    } else {
+      loadAdminPlayers();
+    }
+    showToast(action === "give_coins" ? `👑 Gave +${amount} 🪙 to @${username}` : `👑 Picked -${amount} 🪙 from @${username}`);
+  } catch (e) {
+    showToast("Network error updating coins");
+  }
+}
+
+async function adminManagePlayerFighter(btn, action) {
+  if (!isAdminActive() || !adminBearerToken) { loadAdminPlayers(); return; }
+  const username = btn?.dataset?.admU || "";
+  const row = btn?.closest(".friend-row");
+  const sel = row?.querySelector(".adm-fighter-select");
+  const fighterId = sel?.value || "";
+  if (!username || !FIGHTERS[fighterId]) {
+    showToast("Select a valid fighter");
+    return;
+  }
+  try {
+    const res = await fetch("/api/admin/players/inventory", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + adminBearerToken },
+      body: JSON.stringify({ username, action, fighterId })
+    });
+    if (res.status === 401) { adminBearerToken = ""; loadAdminPlayers(); return; }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showToast(data.error || "Failed to update player fighter");
+      return;
+    }
+    syncLocalAccountAfterAdminAction(username, action, 0, fighterId, data.adjustmentId);
+    if (data.player) {
+      const idx = cachedAdminPlayers.findIndex(p => p.username === data.player.username);
+      if (idx >= 0) cachedAdminPlayers[idx] = data.player;
+      renderAdminPlayersList();
+    } else {
+      loadAdminPlayers();
+    }
+    const fighterName = t(FIGHTERS[fighterId].nameKey);
+    showToast(action === "give_fighter" ? `👑 Gave ${fighterName} to @${username}` : `👑 Picked ${fighterName} from @${username}`);
+  } catch (e) {
+    showToast("Network error updating fighter");
   }
 }
 
