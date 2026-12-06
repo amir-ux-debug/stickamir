@@ -780,6 +780,16 @@
       box-shadow: inset 0 0 8px rgba(148, 163, 184, 0.45);
     }
 
+    .sand-bar-fill.shadow-energy {
+      background: linear-gradient(90deg, #1e1b4b, #4338ca, #818cf8);
+      box-shadow: inset 0 0 8px rgba(226, 232, 240, 0.35);
+    }
+
+    .sand-bar-fill.metal-armor {
+      background: linear-gradient(90deg, #78350f, #cd7f32, #fde68a);
+      box-shadow: inset 0 0 8px rgba(254, 240, 138, 0.4);
+    }
+
     .jon-bar-fill {
       height: 100%;
       width: 100%;
@@ -2183,6 +2193,14 @@ const I18N = {
     duneDesc: "Living sand warrior with 2 floating giant sand fists & a Sand Meter! [Z] Sand punch (24 dmg, -6 Sand). [X] Sand trap (18 dmg + locks enemy 2s, -20 Sand). [C] Sand storm (8 dmg/s & +18 Sand/s for 5s). [F] Black rage (black sand, faster CDs, 0 Sand cost for 7s, -25 Sand). [Q Lv.4] Pyramid technique (85 dmg explosion, -35 Sand).",
     abSandPunch: "Sand punch", abSandTrap: "Sand trap", abSandStorm: "Sand storm", abBlackRage: "Black rage", abPyramidTech: "Pyramid technique",
     sandMeter: "Sand",
+    phantomName: "Phantom",
+    phantomDesc: "Deep indigo shadow assassin with glowing silver eyes & an independent living shadow! Mechanic: 100 Shadow Energy (Z restores, abilities spend). [Z] Shadow Claw (25 dmg). [X] Shadow Doppelganger (clone copies next Z for 15 dmg). [C] Shadow Prison (traps & 10 dmg/s for 3s). [F] Umbral Counter (30 dmg counter). [Q Lv.5] ETERNAL NIGHT (110 dmg).",
+    abShadowClaw: "Shadow Claw", abShadowDoppel: "Shadow Doppel", abShadowPrison: "Shadow Prison", abUmbralCounter: "Umbral Counter", abEternalNight: "ETERNAL NIGHT",
+    shadowEnergyMeter: "Shadow Energy",
+    titaniumName: "Titanium",
+    titaniumDesc: "Bronze metallic warrior with dark mechanical joints, pale-gold eyes & transforming weapon arms! Mechanic: 100 Metal Armor (Iron Wall spends 35, Z hits restore +10). [Z] Metal Fist (30 dmg). [X] Blade Transformation (35 dmg). [C] Iron Wall (blocks damage 3s). [F] Hammer Crash (45 dmg). [Q Lv.6] ABSOLUTE FORGE (120 dmg).",
+    abMetalFist: "Metal Fist", abBladeTrans: "Blade Morph", abIronWall: "Iron Wall", abHammerCrash: "Hammer Crash", abAbsoluteForge: "ABSOLUTE FORGE",
+    metalArmorMeter: "Metal Armor",
     abDashAct: "Dash",
     homeSub: "Cozy Futuristic Stickman Combat Hub",
     homeBot: "1vBot", homeBotSub: "Battle smart AI anytime",
@@ -2276,6 +2294,10 @@ const I18N = {
     fatmanDesc: "Огромный жёлтый тяжеловес! Больше бойцов, меньше боссов. [Z] Punch (15 урона). [X] Stomach punch (30 урона). [C] Fat punch (50 урона). [F] Fat flight (60 урона). [Q] Fat jump (150 урона).",
     duneName: "Dune",
     duneDesc: "Песчаный воин с 2 парящими гигантскими кулаками и шкалой песка! [Z] Sand punch (24 ур., -6 песка). [X] Sand trap (18 ур. + ловушка на 2с, -20 песка). [C] Sand storm (8 ур/с и +18 песка/с 5с). [F] Black rage (чёрный песок, быстрый откат, 0 расхода песка 7с). [Q Ур.4] Pyramid technique (85 ур. взрыв пирамиды).",
+    phantomName: "Phantom",
+    phantomDesc: "Тёмно-индиговый боец с серебристыми глазами и живой тенью! Энергия тени (100): [Z] Shadow Claw (25 ур., +энергия). [X] Shadow Doppelganger (копия след. Z, 15 ур.). [C] Shadow Prison (10 ур./с, 3с). [F] Umbral Counter (контратака 30 ур.). [Q Ур.5] ETERNAL NIGHT (110 ур.).",
+    titaniumName: "Titanium",
+    titaniumDesc: "Бронзовый металлический боец с руками-трансформерами и Бронёй (100)! [Z] Metal Fist (30 ур., +10 брони). [X] Blade Transformation (35 ур.). [C] Iron Wall (блок урона 3с). [F] Hammer Crash (45 ур.). [Q Ур.6] ABSOLUTE FORGE (120 ур.).",
     flame: "Ожог", rain: "Дождь", turtle: "Черепаха", gravLock: "Грав-блок", zeroGrav: "Невесомость",
     abAtk: "Водн. разрез", abBlade: "Клинок Blaze", abKatana: "Катана", abPunch: "Кулак", abGravBlade: "Грав-клинок",
     abTidal: "Прилив", abDash: "Рывок", abLight: "Молния", abTele: "Телепорт", abGravShift: "Невесомость",
@@ -2366,6 +2388,10 @@ const I18N = {
     fatmanDesc: "Katta sariq og'ir vaznli jangchi! Oddiy jangchilardan katta, bosslardan kichik. [Z] Punch (15 dmg). [X] Stomach punch (30 dmg). [C] Fat punch (50 dmg). [F] Fat flight (60 dmg). [Q] Fat jump (150 dmg).",
     duneName: "Dune",
     duneDesc: "Qumdan yaralgan jangchi — havoda suzuvchi 2 ta ulkan qum mushti va Qum o'lchagichga ega! [Z] Sand punch (24 dmg, -6 Qum). [X] Sand trap (18 dmg + raqibni 2s qamab qo'yadi, -20 Qum). [C] Sand storm (5s davomida 8 dmg/s va +18 Qum/s). [F] Black rage (qora qum, tezroq CD, 7s qum sarflamaydi). [Q 4-dar] Pyramid technique (85 dmg piramida portlashi).",
+    phantomName: "Phantom",
+    phantomDesc: "To'q indigo soya jangchisi — kumush ko'zlar va mustaqil harakatlanuvchi soya! Soya Energiyasi (100): [Z] Shadow Claw (25 dmg). [X] Shadow Doppelganger (keyingi Z ni takrorlaydi, 15 dmg). [C] Shadow Prison (3s 10 dmg/s). [F] Umbral Counter (30 dmg qarshi zarba). [Q 5-dar] ETERNAL NIGHT (110 dmg).",
+    titaniumName: "Titanium",
+    titaniumDesc: "Bronza metall jangchi — qurolga aylanuvchi qo'llar va 100 Metall Zirh! [Z] Metal Fist (30 dmg, +10 Zirh). [X] Blade Transformation (35 dmg). [C] Iron Wall (3s zararni to'sadi). [F] Hammer Crash (45 dmg). [Q 6-dar] ABSOLUTE FORGE (120 dmg).",
     flame: "Olov", rain: "Yomg'ir", turtle: "Toshbaqa", gravLock: "Grav Qulf", zeroGrav: "Gravitatsiya 0",
     abAtk: "Suv Kesimi", abBlade: "Blaze Qilich", abKatana: "Katana", abPunch: "Musht", abGravBlade: "Grav Qilich",
     abTidal: "To'lqin", abDash: "Otilish", abLight: "Chaqmoq", abTele: "Teleport", abGravShift: "Grav Yo'q",
@@ -2456,6 +2482,10 @@ const I18N = {
     fatmanDesc: "Colosse jaune poids lourd ! Plus grand que les combattants, plus petit que les boss. [Z] Punch (15 dég.). [X] Stomach punch (30 dég.). [C] Fat punch (50 dég.). [F] Fat flight (60 dég.). [Q] Fat jump (150 dég.).",
     duneName: "Dune",
     duneDesc: "Guerrier fait de sable avec 2 poings géants flottants et une jauge de Sable ! [Z] Sand punch (24 dég.). [X] Sand trap (18 dég. + bloque 2s). [C] Sand storm (8 dég./s & recharge Sable 5s). [F] Black rage (sable noir, CD réduits, 0 coût en Sable 7s). [Q Niv.4] Pyramid technique (85 dég.).",
+    phantomName: "Phantom",
+    phantomDesc: "Assassin indigo sombre aux yeux d'argent et ombre vivante ! Énergie d'Ombre (100) : [Z] Shadow Claw (25 dég.). [X] Shadow Doppelganger (copie le prochain Z, 15 dég.). [C] Shadow Prison (10 dég./s pendant 3s). [F] Umbral Counter (contre 30 dég.). [Q Niv.5] ETERNAL NIGHT (110 dég.).",
+    titaniumName: "Titanium",
+    titaniumDesc: "Combattant métallique bronze aux bras transformables et Armure (100) ! [Z] Metal Fist (30 dég., +10 Armure). [X] Blade Transformation (35 dég.). [C] Iron Wall (bloque les dégâts 3s). [F] Hammer Crash (45 dég.). [Q Niv.6] ABSOLUTE FORGE (120 dég.).",
     flame: "Brûlure", rain: "Pluie", turtle: "Tortue", gravLock: "Verrou Grav", zeroGrav: "Zéro-G",
     abAtk: "Lame d'Eau", abBlade: "Lame Blaze", abKatana: "Katana", abPunch: "Poing", abGravBlade: "Lame Grav",
     abTidal: "Marée", abDash: "Ruée", abLight: "Éclair", abTele: "Téléport", abGravShift: "Zéro Grav",
@@ -2546,6 +2576,10 @@ const I18N = {
     fatmanDesc: "¡Gigante amarillo peso pesado! Más grande que los luchadores, más pequeño que los jefes. [Z] Punch (15 dmg). [X] Stomach punch (30 dmg). [C] Fat punch (50 dmg). [F] Fat flight (60 dmg). [Q] Fat jump (150 dmg).",
     duneName: "Dune",
     duneDesc: "¡Guerrero de arena con 2 puños gigantes flotantes y medidor de Arena! [Z] Sand punch (24 dmg). [X] Sand trap (18 dmg + inmoviliza 2s). [C] Sand storm (8 dmg/s y recarga Arena 5s). [F] Black rage (arena negra, menos CD y sin gasto de Arena 7s). [Q Nv.4] Pyramid technique (85 dmg).",
+    phantomName: "Phantom",
+    phantomDesc: "¡Asesino índigo oscuro con ojos plateados y sombra viva! Energía Sombría (100): [Z] Shadow Claw (25 dmg). [X] Shadow Doppelganger (copia el siguiente Z, 15 dmg). [C] Shadow Prison (10 dmg/s por 3s). [F] Umbral Counter (contraataque 30 dmg). [Q Nv.5] ETERNAL NIGHT (110 dmg).",
+    titaniumName: "Titanium",
+    titaniumDesc: "¡Guerrero metálico bronce con brazos transformables y Armadura (100)! [Z] Metal Fist (30 dmg, +10 Armadura). [X] Blade Transformation (35 dmg). [C] Iron Wall (bloquea daño 3s). [F] Hammer Crash (45 dmg). [Q Nv.6] ABSOLUTE FORGE (120 dmg).",
     flame: "Fuego", rain: "Lluvia", turtle: "Tortuga", gravLock: "Bloqueo", zeroGrav: "Gravedad 0",
     abAtk: "Corte Agua", abBlade: "Hoja Blaze", abKatana: "Katana", abPunch: "Puño", abGravBlade: "Hoja Grav",
     abTidal: "Marea", abDash: "Carrera", abLight: "Rayo", abTele: "Teletrans.", abGravShift: "Gravedad 0",
@@ -2636,6 +2670,10 @@ const I18N = {
     fatmanDesc: "Gigante amarelo peso-pesado! Maior que lutadores, menor que chefes. [Z] Punch (15 dmg). [X] Stomach punch (30 dmg). [C] Fat punch (50 dmg). [F] Fat flight (60 dmg). [Q] Fat jump (150 dmg).",
     duneName: "Dune",
     duneDesc: "Guerreiro de areia com 2 punhos gigantes flutuantes e medidor de Areia! [Z] Sand punch (24 dmg). [X] Sand trap (18 dmg + prende 2s). [C] Sand storm (8 dmg/s e recarrega Areia 5s). [F] Black rage (areia negra, CD menor e sem gasto de Areia 7s). [Q Nv.4] Pyramid technique (85 dmg).",
+    phantomName: "Phantom",
+    phantomDesc: "Assassino índigo escuro com olhos prateados e sombra viva! Energia Sombria (100): [Z] Shadow Claw (25 dmg). [X] Shadow Doppelganger (copia o próximo Z, 15 dmg). [C] Shadow Prison (10 dmg/s por 3s). [F] Umbral Counter (contra-ataque 30 dmg). [Q Nv.5] ETERNAL NIGHT (110 dmg).",
+    titaniumName: "Titanium",
+    titaniumDesc: "Guerreiro metálico bronze com braços transformáveis e Armadura (100)! [Z] Metal Fist (30 dmg, +10 Armadura). [X] Blade Transformation (35 dmg). [C] Iron Wall (bloqueia dano 3s). [F] Hammer Crash (45 dmg). [Q Nv.6] ABSOLUTE FORGE (120 dmg).",
     flame: "Chama", rain: "Chuva", turtle: "Tartaruga", gravLock: "Trava Grav", zeroGrav: "Gravidade 0",
     abAtk: "Corte d'Água", abBlade: "Lâmina Blaze", abKatana: "Katana", abPunch: "Soco", abGravBlade: "Lâmina Grav",
     abTidal: "Maré", abDash: "Avanço", abLight: "Relâmpago", abTele: "Teleporte", abGravShift: "Gravidade 0",
@@ -2703,7 +2741,7 @@ const I18N = {
 };
 
 const UPGRADE_COSTS = [20, 40, 70, 150, 400, 650, 950, 1300, 1750, 2300];
-const FIGHTER_PRICES = { hydro: 150, yellow: 500, purple: 750, dune: 850, green: 1000, fatman: 1000, surgeon: 1200 };
+const FIGHTER_PRICES = { hydro: 150, yellow: 500, purple: 750, dune: 850, phantom: 950, green: 1000, fatman: 1000, titanium: 1100, surgeon: 1200 };
 
 const FIGHTERS = {
   red: {
@@ -2764,6 +2802,22 @@ const FIGHTERS = {
     speed: 375, jumpForce: -690,
     basicDmg: 24, basicCd: 0.44, sp1Cd: 8, sp2Cd: 14, sp3Cd: 17, secretCd: 24, secretReqLv: 4, secretKey: "abPyramidTech",
     abilities: { z: "abSandPunch", x: "abSandTrap", c: "abSandStorm", f: "abBlackRage", q: "abPyramidTech" }
+  },
+  phantom: {
+    id: "phantom", nameKey: "phantomName", descKey: "phantomDesc",
+    img: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2218%22 fill=%22%23070615%22/%3E%3Cpath d=%22M20 112 L42 66 L54 88 L64 52 L74 88 L88 64 L108 112 Z%22 fill=%22%23020209%22 stroke=%22%234f46e5%22 stroke-width=%222.5%22 opacity=%220.85%22/%3E%3Ccircle cx=%2264%22 cy=%2238%22 r=%2217%22 fill=%22%231e1b4b%22 stroke=%22%234f46e5%22 stroke-width=%223%22/%3E%3Crect x=%2260%22 y=%2255%22 width=%228%22 height=%2244%22 rx=%224%22 fill=%22%231e1b4b%22 stroke=%22%234f46e5%22 stroke-width=%222%22/%3E%3Cellipse cx=%2257%22 cy=%2237%22 rx=%224.2%22 ry=%222.2%22 fill=%22%23e2e8f0%22/%3E%3Cellipse cx=%2271%22 cy=%2237%22 rx=%224.2%22 ry=%222.2%22 fill=%22%23e2e8f0%22/%3E%3C/svg%3E",
+    color: "#6366f1", glow: "#4338ca", baseJon: 310, maxStamina: 115, staminaRegen: 24, maxShadow: 100,
+    speed: 405, jumpForce: -705,
+    basicDmg: 25, basicCd: 0.42, sp1Cd: 8, sp2Cd: 13, sp3Cd: 15, secretCd: 26, secretReqLv: 5, secretKey: "abEternalNight",
+    abilities: { z: "abShadowClaw", x: "abShadowDoppel", c: "abShadowPrison", f: "abUmbralCounter", q: "abEternalNight" }
+  },
+  titanium: {
+    id: "titanium", nameKey: "titaniumName", descKey: "titaniumDesc",
+    img: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2218%22 fill=%22%231a1007%22/%3E%3Ccircle cx=%2264%22 cy=%2236%22 r=%2217%22 fill=%22%23cd7f32%22 stroke=%22%23fde68a%22 stroke-width=%222.5%22/%3E%3Crect x=%2259%22 y=%2253%22 width=%2210%22 height=%2242%22 rx=%224%22 fill=%22%23b45309%22 stroke=%22%23fde68a%22 stroke-width=%222%22/%3E%3Ccircle cx=%2264%22 cy=%2256%22 r=%226%22 fill=%22%23451a03%22/%3E%3Ccircle cx=%2264%22 cy=%2294%22 r=%226%22 fill=%22%23451a03%22/%3E%3Cpath d=%22M69 62 L106 48 L96 70 L69 72 Z%22 fill=%22%23cd7f32%22 stroke=%22%23fef08a%22 stroke-width=%222.5%22/%3E%3Cellipse cx=%2258%22 cy=%2235%22 rx=%224%22 ry=%222.2%22 fill=%22%23fef08a%22/%3E%3Cellipse cx=%2271%22 cy=%2235%22 rx=%224%22 ry=%222.2%22 fill=%22%23fef08a%22/%3E%3C/svg%3E",
+    color: "#cd7f32", glow: "#f59e0b", baseJon: 390, maxStamina: 105, staminaRegen: 21, maxArmor: 100,
+    speed: 350, jumpForce: -670,
+    basicDmg: 30, basicCd: 0.48, sp1Cd: 8, sp2Cd: 14, sp3Cd: 15, secretCd: 28, secretReqLv: 6, secretKey: "abAbsoluteForge",
+    abilities: { z: "abMetalFist", x: "abBladeTrans", c: "abIronWall", f: "abHammerCrash", q: "abAbsoluteForge" }
   }
 };
 
@@ -2819,6 +2873,8 @@ const BAG_LOOT_TABLE = [
   { type: "fighter", id: "yellow", weight: 2.5 },
   { type: "fighter", id: "purple", weight: 1.2 },
   { type: "fighter", id: "dune", weight: 1.2 },
+  { type: "fighter", id: "phantom", weight: 1.0 },
+  { type: "fighter", id: "titanium", weight: 0.9 },
   { type: "zone", id: "zone2", weight: 3.0 },
   { type: "zone", id: "zone3", weight: 0.5 }
 ];
@@ -2833,7 +2889,7 @@ const DEFAULT_SAVE = {
   bags: 1,
   unlockedFighters: ["red"],
   unlockedZones: ["zone1", "zone4"],
-  upgrades: { red: 0, hydro: 0, green: 0, yellow: 0, purple: 0, surgeon: 0, fatman: 0, dune: 0 },
+  upgrades: { red: 0, hydro: 0, green: 0, yellow: 0, purple: 0, surgeon: 0, fatman: 0, dune: 0, phantom: 0, titanium: 0 },
   fatmanPriceInit: true,
   wins: 0,
   highestRankClaimed: 0,
@@ -4995,6 +5051,24 @@ function createFighterEntity(slot, fighterId, upgradeLv, isBot, team = 0, spawnX
     blackRageTimer: 0,
     duneFistSide: 0,
     dunePunchTimer: 0,
+    shadow: cfg.maxShadow || 100,
+    maxShadow: cfg.maxShadow || 100,
+    phantomDoppelReady: false,
+    phantomDoppelTimer: 0,
+    phantomShadowX: spawnX !== null ? spawnX : defaultX,
+    phantomClawAnim: 0,
+    phantomCloneAnim: 0,
+    phantomCloneX: spawnX !== null ? spawnX : defaultX,
+    phantomCloneFacing: team === 0 ? 1 : -1,
+    umbralCounterTimer: 0,
+    shadowPrisonTimer: 0,
+    shadowPrisonTickAccum: 0,
+    shadowPrisonCasterSlot: -1,
+    armor: cfg.maxArmor || 100,
+    maxArmor: cfg.maxArmor || 100,
+    ironWallTimer: 0,
+    weaponTransform: null,
+    weaponTransformTimer: 0,
     poisonTimer: 0, poisonTickAccum: 0,
     bleedTimer: 0, bleedTickAccum: 0,
     legCutTimer: 0, armCutTimer: 0, highlightedPart: null, partGlowTimer: 0,
@@ -5085,6 +5159,24 @@ function createBossEntity(slot, bossTemplate, difficultyLv) {
     blackRageTimer: 0,
     duneFistSide: 0,
     dunePunchTimer: 0,
+    shadow: 100,
+    maxShadow: 100,
+    phantomDoppelReady: false,
+    phantomDoppelTimer: 0,
+    phantomShadowX: 980,
+    phantomClawAnim: 0,
+    phantomCloneAnim: 0,
+    phantomCloneX: 980,
+    phantomCloneFacing: -1,
+    umbralCounterTimer: 0,
+    shadowPrisonTimer: 0,
+    shadowPrisonTickAccum: 0,
+    shadowPrisonCasterSlot: -1,
+    armor: 100,
+    maxArmor: 100,
+    ironWallTimer: 0,
+    weaponTransform: null,
+    weaponTransformTimer: 0,
     poisonTimer: 0, poisonTickAccum: 0,
     bleedTimer: 0, bleedTickAccum: 0,
     legCutTimer: 0, armCutTimer: 0, highlightedPart: null, partGlowTimer: 0,
@@ -5287,8 +5379,9 @@ function setupCombatHud(p1, p2) {
   document.getElementById("ab-name-dash").textContent = t("abDashAct");
   const p1SandWrap = document.getElementById("hud-p1-sand-wrap");
   const p2SandWrap = document.getElementById("hud-p2-sand-wrap");
-  if (p1SandWrap) p1SandWrap.style.display = p1.id === "dune" ? "block" : "none";
-  if (p2SandWrap) p2SandWrap.style.display = p2.id === "dune" ? "block" : "none";
+  const hasUniqueMeter = id => id === "dune" || id === "phantom" || id === "titanium";
+  if (p1SandWrap) p1SandWrap.style.display = hasUniqueMeter(p1.id) ? "block" : "none";
+  if (p2SandWrap) p2SandWrap.style.display = hasUniqueMeter(p2.id) ? "block" : "none";
 }
 
 function exitMatchEarly() {
@@ -5431,7 +5524,7 @@ function executeFighterAction(actor, target, act) {
 
   // JUMP (also supports Admin morphed Boss)
   if (act === "jump") {
-    if ((actor.gravLockTimer > 0 || actor.sandLockTimer > 0) && !(isAdmSelf && adminPowers.godMode)) {
+    if ((actor.gravLockTimer > 0 || actor.sandLockTimer > 0 || actor.shadowPrisonTimer > 0) && !(isAdmSelf && adminPowers.godMode)) {
       return;
     }
     if (actor.jumpsLeft > 0 || (isAdmSelf && adminPowers.noCooldowns)) {
@@ -5452,8 +5545,10 @@ function executeFighterAction(actor, target, act) {
 
   if (!target) target = getNearestOpponent(actor);
 
-  if ((actor.gravLockTimer > 0 || actor.sandLockTimer > 0) && act !== "q" && !(isAdmSelf && adminPowers.godMode)) {
-    addFloatingText(actor.x, actor.y - 135, actor.sandLockTimer > 0 ? "⏳ SAND TRAP!" : `🔒 ${t("gravLock")}`, actor.sandLockTimer > 0 ? "#eab676" : "#c084fc");
+  if ((actor.gravLockTimer > 0 || actor.sandLockTimer > 0 || actor.shadowPrisonTimer > 0) && act !== "q" && !(isAdmSelf && adminPowers.godMode)) {
+    const lockMsg = actor.shadowPrisonTimer > 0 ? "⛓️ SHADOW PRISON!" : (actor.sandLockTimer > 0 ? "⏳ SAND TRAP!" : `🔒 ${t("gravLock")}`);
+    const lockCol = actor.shadowPrisonTimer > 0 ? "#818cf8" : (actor.sandLockTimer > 0 ? "#eab676" : "#c084fc");
+    addFloatingText(actor.x, actor.y - 135, lockMsg, lockCol);
     return;
   }
 
@@ -5497,6 +5592,18 @@ function executeFighterAction(actor, target, act) {
       return;
     }
   }
+  if (actor.id === "phantom" && !(isAdmSelf && adminPowers.noCooldowns)) {
+    const shadowCosts = { x: 20, c: 25, f: 25, q: 40 };
+    const reqShadow = shadowCosts[act];
+    if (reqShadow && actor.shadow < reqShadow) {
+      if (actor.slot === 0) addFloatingText(actor.x, actor.y - 138, `🌑 LOW ${t("shadowEnergyMeter").toUpperCase()}!`, "#818cf8");
+      return;
+    }
+  }
+  if (actor.id === "titanium" && act === "c" && !(isAdmSelf && adminPowers.noCooldowns) && actor.armor < 35) {
+    if (actor.slot === 0) addFloatingText(actor.x, actor.y - 138, `🛡️ LOW ${t("metalArmorMeter").toUpperCase()}!`, "#fde68a");
+    return;
+  }
 
   if (target && target.x !== actor.x) {
     actor.facing = target.x > actor.x ? 1 : -1;
@@ -5523,6 +5630,52 @@ function executeFighterAction(actor, target, act) {
         const basePunch = hasSand ? actor.cfg.basicDmg : 10;
         const dmg = Math.round(basePunch * actor.dmgMult);
         dealDamage(actor, target, dmg, actor.facing * (hasSand ? 310 : 180), -150);
+      }
+    } else if (actor.id === "phantom") {
+      actor.phantomClawAnim = 0.34;
+      actor.shadow = Math.min(actor.maxShadow, actor.shadow + 6);
+      playSfx("slash");
+      spawnSlashArc(actor.x + actor.facing * 58, actor.y - 70, actor.facing, "#818cf8");
+      spawnParticles(actor.x + actor.facing * 52, actor.y - 70, "#4338ca", 14, 210);
+      if (target && dist <= 145 && vertDist < 110) {
+        const dmg = Math.round(25 * actor.dmgMult);
+        dealDamage(actor, target, dmg, actor.facing * 260, -145);
+        actor.shadow = Math.min(actor.maxShadow, actor.shadow + 15);
+        addFloatingText(actor.x, actor.y - 135, "+21 SHADOW", "#818cf8");
+      }
+      if (actor.phantomDoppelReady) {
+        actor.phantomDoppelReady = false;
+        actor.phantomDoppelTimer = 0;
+        const cloneX = Math.max(60, Math.min(WORLD_WIDTH - 60, actor.x - actor.facing * 42));
+        const cloneFacing = actor.facing;
+        actor.phantomCloneX = cloneX;
+        actor.phantomCloneFacing = cloneFacing;
+        actor.phantomCloneAnim = 0.38;
+        setTimeout(() => {
+          if (!matchActive || actor.jon <= 0) return;
+          const curTarget = getNearestOpponent(actor) || target;
+          playSfx("slash");
+          const strikeX = actor.x + cloneFacing * 36;
+          spawnSlashArc(strikeX, actor.y - 68, cloneFacing, "#e2e8f0");
+          spawnParticles(strikeX, actor.y - 68, "#1e1b4b", 16, 230);
+          if (curTarget && curTarget.jon > 0 && Math.abs(curTarget.x - actor.x) <= 170 && Math.abs(curTarget.y - actor.y) < 120) {
+            const cloneDmg = Math.round(15 * actor.dmgMult);
+            dealDamage(actor, curTarget, cloneDmg, cloneFacing * 210, -120);
+            addFloatingText(curTarget.x, curTarget.y - 150, "👥 DOPPEL SLASH!", "#c7d2fe");
+          }
+        }, 180);
+      }
+    } else if (actor.id === "titanium") {
+      actor.weaponTransform = "fist";
+      actor.weaponTransformTimer = 0.36;
+      playSfx("hit");
+      spawnSlashArc(actor.x + actor.facing * 52, actor.y - 68, actor.facing, "#fde68a");
+      spawnParticles(actor.x + actor.facing * 56, actor.y - 70, "#cd7f32", 14, 210);
+      if (target && dist <= 134 && vertDist < 108) {
+        const dmg = Math.round(30 * actor.dmgMult);
+        dealDamage(actor, target, dmg, actor.facing * 310, -160);
+        actor.armor = Math.min(actor.maxArmor, actor.armor + 10);
+        addFloatingText(actor.x, actor.y - 135, "+10 ARMOR", "#fde68a");
       }
     } else {
       playSfx(actor.id === "red" || actor.id === "green" || actor.id === "hydro" || actor.id === "purple" ? "slash" : "hit");
@@ -5667,6 +5820,29 @@ function executeFighterAction(actor, target, act) {
       });
       spawnParticles(actor.x, FLOOR_Y - 10, trapColor, 22, 180);
       addFloatingText(actor.x, actor.y - 135, "⏳ SAND TRAP!", trapColor);
+    } else if (actor.id === "phantom") {
+      // PHANTOM [X]: Shadow Doppelganger — creates a shadow clone that copies Phantom's next Z attack (15 HP)
+      if (!(isAdmSelf && adminPowers.noCooldowns)) actor.shadow = Math.max(0, actor.shadow - 20);
+      playSfx("teleport");
+      actor.phantomDoppelReady = true;
+      actor.phantomDoppelTimer = 10.0;
+      actor.phantomCloneX = Math.max(60, Math.min(WORLD_WIDTH - 60, actor.x - actor.facing * 42));
+      actor.phantomCloneFacing = actor.facing;
+      spawnParticles(actor.x - actor.facing * 35, actor.y - 68, "#4338ca", 26, 220);
+      addFloatingText(actor.x, actor.y - 145, "👥 SHADOW DOPPELGANGER!", "#c7d2fe");
+    } else if (actor.id === "titanium") {
+      // TITANIUM [X]: Blade Transformation (35 HP)
+      actor.weaponTransform = "blade";
+      actor.weaponTransformTimer = 0.45;
+      playSfx("slash");
+      actor.vx = actor.facing * 360;
+      spawnSlashArc(actor.x + actor.facing * 74, actor.y - 72, actor.facing, "#fde68a");
+      spawnParticles(actor.x + actor.facing * 68, actor.y - 70, "#cd7f32", 24, 260);
+      if (target && dist <= 178 && vertDist < 122) {
+        const dmg = Math.round(35 * actor.dmgMult);
+        dealDamage(actor, target, dmg, actor.facing * 430, -210);
+        addFloatingText(target.x, target.y - 145, "⚔️ BLADE MORPH!", "#fde68a");
+      }
     }
   }
 
@@ -5765,6 +5941,29 @@ function executeFighterAction(actor, target, act) {
       actor.sandStormTickAccum = 0;
       spawnParticles(WORLD_WIDTH / 2, WORLD_HEIGHT / 2, "#fde68a", 40, 340);
       addFloatingText(actor.x, actor.y - 145, "🌪️ SAND STORM!", "#fde68a");
+    } else if (actor.id === "phantom") {
+      // PHANTOM [C]: Shadow Prison — traps opponent with emerging shadows (10 HP/s for 3s)
+      if (!(isAdmSelf && adminPowers.noCooldowns)) actor.shadow = Math.max(0, actor.shadow - 25);
+      playSfx("shield");
+      if (target && target.jon > 0 && dist <= 580) {
+        target.shadowPrisonTimer = 3.0;
+        target.shadowPrisonTickAccum = 0;
+        target.shadowPrisonCasterSlot = actor.slot;
+        target.vx = 0;
+        target.vy = 0;
+        triggerScreenShake(9, 0.18);
+        spawnParticles(target.x, FLOOR_Y - 25, "#312e81", 32, 240);
+        addFloatingText(target.x, target.y - 150, "⛓️ SHADOW PRISON 3s!", "#818cf8");
+      } else {
+        addFloatingText(actor.x, actor.y - 135, "OUT OF RANGE", "#818cf8");
+      }
+    } else if (actor.id === "titanium") {
+      // TITANIUM [C]: Iron Wall — metallic shield that blocks incoming damage for 3 seconds
+      if (!(isAdmSelf && adminPowers.noCooldowns)) actor.armor = Math.max(0, actor.armor - 35);
+      playSfx("shield");
+      actor.ironWallTimer = 3.0;
+      spawnParticles(actor.x, actor.y - 68, "#fde68a", 28, 220);
+      addFloatingText(actor.x, actor.y - 145, "🛡️ IRON WALL 3s!", "#fde68a");
     }
   }
 
@@ -5860,6 +6059,30 @@ function executeFighterAction(actor, target, act) {
       triggerScreenShake(10, 0.2);
       spawnParticles(actor.x, actor.y - 70, "#1e293b", 34, 290);
       addFloatingText(actor.x, actor.y - 155, "🖤 BLACK RAGE!", "#cbd5e1");
+    } else if (actor.id === "phantom") {
+      // PHANTOM [F]: Umbral Counter — turns into shadows; if attacked, counters for 30 HP
+      if (!(isAdmSelf && adminPowers.noCooldowns)) actor.shadow = Math.max(0, actor.shadow - 25);
+      playSfx("teleport");
+      actor.umbralCounterTimer = 1.65;
+      spawnParticles(actor.x, actor.y - 68, "#4338ca", 28, 230);
+      addFloatingText(actor.x, actor.y - 145, "👁️ UMBRAL COUNTER!", "#e2e8f0");
+    } else if (actor.id === "titanium") {
+      // TITANIUM [F]: Hammer Crash — arm morphs into giant hammer and smashes the ground (45 HP)
+      actor.weaponTransform = "hammer";
+      actor.weaponTransformTimer = 0.52;
+      playSfx("hit");
+      triggerScreenShake(16, 0.3);
+      waveEffects.push({ x: actor.x - 24, y: FLOOR_Y, vx: -580, color: "#cd7f32", height: 110, life: 0.48 });
+      waveEffects.push({ x: actor.x + 24, y: FLOOR_Y, vx: 580, color: "#fde68a", height: 110, life: 0.48 });
+      spawnParticles(actor.x + actor.facing * 50, FLOOR_Y - 14, "#cd7f32", 38, 350);
+      const dmg = Math.round(45 * actor.dmgMult);
+      fighters.forEach(enemy => {
+        if (enemy.team !== actor.team && enemy.jon > 0 && Math.abs(enemy.x - actor.x) <= 230 && Math.abs(enemy.y - actor.y) < 135) {
+          const pushDir = enemy.x >= actor.x ? 1 : -1;
+          dealDamage(actor, enemy, dmg, pushDir * 560, -340);
+        }
+      });
+      addFloatingText(actor.x, actor.y - 150, "🔨 HAMMER CRASH!", "#fde68a");
     }
   }
 
@@ -5868,13 +6091,17 @@ function executeFighterAction(actor, target, act) {
     if (actor.id === "dune" && !isFreeSand) {
       actor.sand = Math.max(0, actor.sand - 35);
     }
+    if (actor.id === "phantom" && !(isAdmSelf && adminPowers.noCooldowns)) {
+      actor.shadow = Math.max(0, actor.shadow - 40);
+    }
     actor.cd.q = actor.maxCd.q * rageCdScale;
     actor.attackAnim = 1.15;
     actor.attackType = "q";
-    actor.invulnTimer = actor.id === "dune" ? 2.5 : 1.3;
+    actor.invulnTimer = (actor.id === "dune" || actor.id === "phantom" || actor.id === "titanium") ? 2.75 : 1.3;
     playSfx("laserCharge");
 
-    const cutsceneLength = actor.id === "surgeon" ? 2.8 : (actor.id === "dune" ? 2.35 : 1.15);
+    const cutsceneLength = actor.id === "surgeon" ? 2.8 : ((actor.id === "phantom" || actor.id === "titanium") ? 2.65 : (actor.id === "dune" ? 2.35 : 1.15));
+    const styleName = (actor.id === "surgeon" || actor.id === "dune" || actor.id === "phantom" || actor.id === "titanium") ? actor.id : "standard";
     activeCutscene = {
       actorSlot: actor.slot,
       timer: cutsceneLength,
@@ -5882,7 +6109,7 @@ function executeFighterAction(actor, target, act) {
       executed: false,
       title: t(actor.cfg.secretKey),
       color: (actor.id === "dune" && actor.blackRageTimer > 0) ? "#94a3b8" : actor.cfg.color,
-      style: actor.id === "surgeon" ? "surgeon" : (actor.id === "dune" ? "dune" : "standard")
+      style: styleName
     };
   }
 }
@@ -5987,6 +6214,29 @@ function executeSecretTechnique(actor, target) {
       }
     });
     addFloatingText(WORLD_WIDTH / 2, FLOOR_Y - 210, "🔺 PYRAMID TECHNIQUE!", "#fde68a");
+  } else if (actor.id === "phantom") {
+    // PHANTOM [Q]: ETERNAL NIGHT — darkness + eyes + giant shadow claws + final strike (110 HP)
+    actor.x = Math.max(70, Math.min(WORLD_WIDTH - 70, target.x - target.facing * 75));
+    actor.facing = target.x >= actor.x ? 1 : -1;
+    actor.phantomClawAnim = 0.65;
+    triggerScreenShake(24, 0.5);
+    spawnParticles(target.x, target.y - 70, "#4338ca", 70, 460);
+    spawnParticles(target.x, target.y - 70, "#e2e8f0", 28, 340);
+    const dmg = Math.round(110 * actor.dmgMult);
+    dealDamage(actor, target, dmg, actor.facing * 520, -340);
+    addFloatingText(target.x, target.y - 180, "🌑 ETERNAL NIGHT!", "#e2e8f0");
+  } else if (actor.id === "titanium") {
+    // TITANIUM [Q]: ABSOLUTE FORGE — liquid bronze colossus smashes opponent into the ground (120 HP)
+    actor.weaponTransform = "hammer";
+    actor.weaponTransformTimer = 0.75;
+    waveEffects.push({ x: target.x - 30, y: FLOOR_Y, vx: -760, color: "#cd7f32", height: 175, life: 0.75 });
+    waveEffects.push({ x: target.x + 30, y: FLOOR_Y, vx: 760, color: "#fde68a", height: 175, life: 0.75 });
+    triggerScreenShake(26, 0.55);
+    spawnParticles(target.x, FLOOR_Y - 40, "#cd7f32", 75, 480);
+    spawnParticles(target.x, FLOOR_Y - 80, "#fef08a", 35, 380);
+    const dmg = Math.round(120 * actor.dmgMult);
+    dealDamage(actor, target, dmg, 0, -380);
+    addFloatingText(target.x, target.y - 185, "⚒️ ABSOLUTE FORGE!", "#fef08a");
   }
 }
 
@@ -6019,6 +6269,28 @@ function dealDamage(attacker, defender, amount, knockVx, knockVy) {
   if (!defender || defender.jon <= 0) return;
   if (defender.slot === 0 && isAdminActive() && adminPowers.godMode) {
     addFloatingText(defender.x, defender.y - 125, "👑 GOD!", "#fde047");
+    return;
+  }
+  if (defender.ironWallTimer > 0) {
+    playSfx("shield");
+    spawnParticles(defender.x, defender.y - 68, "#fde68a", 16, 200);
+    addFloatingText(defender.x, defender.y - 130, "🛡️ IRON WALL!", "#fde68a");
+    return;
+  }
+  if (defender.umbralCounterTimer > 0 && attacker && attacker.slot !== defender.slot && attacker.team !== defender.team) {
+    defender.umbralCounterTimer = 0;
+    defender.invulnTimer = Math.max(defender.invulnTimer, 0.35);
+    defender.phantomClawAnim = 0.45;
+    defender.x = Math.max(70, Math.min(WORLD_WIDTH - 70, attacker.x - attacker.facing * 72));
+    defender.y = Math.min(FLOOR_Y, attacker.y);
+    defender.facing = attacker.x >= defender.x ? 1 : -1;
+    playSfx("slash");
+    triggerScreenShake(14, 0.25);
+    spawnSlashArc(attacker.x, attacker.y - 68, defender.facing, "#e2e8f0");
+    spawnParticles(attacker.x, attacker.y - 68, "#4338ca", 32, 300);
+    addFloatingText(defender.x, defender.y - 145, "👁️ UMBRAL COUNTER!", "#e2e8f0");
+    const counterDmg = Math.round(30 * defender.dmgMult);
+    dealDamage(defender, attacker, counterDmg, defender.facing * 460, -240);
     return;
   }
   if (defender.invulnTimer > 0) {
@@ -6210,10 +6482,12 @@ function updateSimulation(dt) {
     const opp = getNearestOpponent(f);
     f.animTime += dt;
 
-    // Stamina & Sand Meter regeneration
+    // Stamina & Sand/Shadow/Armor regeneration
     if (f.slot === 0 && isAdminActive() && adminPowers.noCooldowns) {
       f.stamina = f.maxStamina;
       if (f.id === "dune") f.sand = f.maxSand;
+      if (f.id === "phantom") f.shadow = f.maxShadow;
+      if (f.id === "titanium") f.armor = f.maxArmor;
       ["z", "x", "c", "f", "q", "dash"].forEach(k => { f.cd[k] = 0; });
     } else {
       f.stamina = Math.min(f.maxStamina, f.stamina + f.staminaRegen * dt);
@@ -6228,6 +6502,25 @@ function updateSimulation(dt) {
     }
     if (f.attackAnim > 0) f.attackAnim = Math.max(0, f.attackAnim - dt);
     if (f.dunePunchTimer > 0) f.dunePunchTimer = Math.max(0, f.dunePunchTimer - dt);
+    if (f.phantomClawAnim > 0) f.phantomClawAnim = Math.max(0, f.phantomClawAnim - dt);
+    if (f.phantomCloneAnim > 0) f.phantomCloneAnim = Math.max(0, f.phantomCloneAnim - dt);
+    if (f.phantomDoppelTimer > 0) {
+      f.phantomDoppelTimer = Math.max(0, f.phantomDoppelTimer - dt);
+      if (f.phantomDoppelTimer <= 0) f.phantomDoppelReady = false;
+    }
+    if (f.umbralCounterTimer > 0) {
+      f.umbralCounterTimer = Math.max(0, f.umbralCounterTimer - dt);
+      if (Math.random() < 0.45) spawnParticles(f.x + (Math.random() - 0.5) * 32, f.y - 65, "#4338ca", 1, 70);
+    }
+    if (f.ironWallTimer > 0) f.ironWallTimer = Math.max(0, f.ironWallTimer - dt);
+    if (f.weaponTransformTimer > 0) {
+      f.weaponTransformTimer = Math.max(0, f.weaponTransformTimer - dt);
+      if (f.weaponTransformTimer <= 0) f.weaponTransform = null;
+    }
+    if (f.id === "phantom") {
+      const targetShadowX = f.x - f.facing * 24 + Math.sin(f.animTime * 2.4) * 14;
+      f.phantomShadowX += (targetShadowX - f.phantomShadowX) * Math.min(1, dt * 3.4);
+    }
     if (f.hurtFlash > 0) f.hurtFlash = Math.max(0, f.hurtFlash - dt);
     if (f.invulnTimer > 0) f.invulnTimer = Math.max(0, f.invulnTimer - dt);
     if (f.infernoTimer > 0) f.infernoTimer = Math.max(0, f.infernoTimer - dt);
@@ -6237,7 +6530,7 @@ function updateSimulation(dt) {
     }
     if (f.dashTimer > 0) f.dashTimer = Math.max(0, f.dashTimer - dt);
 
-    // Gravity Lock & Sand Trap Lock timers
+    // Gravity Lock, Sand Trap Lock & Shadow Prison timers
     if (f.gravLockTimer > 0) {
       f.gravLockTimer = Math.max(0, f.gravLockTimer - dt);
       f.vx = 0;
@@ -6248,6 +6541,26 @@ function updateSimulation(dt) {
       f.vx = 0;
       f.vy = 0;
       if (Math.random() < 0.3) spawnParticles(f.x + (Math.random() - 0.5) * 26, FLOOR_Y - 18, "#eab676", 1, 70);
+    }
+    if (f.shadowPrisonTimer > 0) {
+      f.shadowPrisonTimer = Math.max(0, f.shadowPrisonTimer - dt);
+      f.shadowPrisonTickAccum += dt;
+      f.vx = 0;
+      f.vy = 0;
+      if (Math.random() < 0.4) spawnParticles(f.x + (Math.random() - 0.5) * 32, FLOOR_Y - 22, "#4338ca", 1, 85);
+      if (f.shadowPrisonTickAccum >= 1.0) {
+        f.shadowPrisonTickAccum -= 1.0;
+        const caster = fighters[f.shadowPrisonCasterSlot];
+        const prisonDmg = Math.round(10 * (caster ? caster.dmgMult : 1));
+        if (!(f.slot === 0 && isAdminActive() && adminPowers.godMode)) {
+          f.jon = Math.max(0, f.jon - prisonDmg);
+          addFloatingText(f.x, f.y - 128, `-${prisonDmg} ⛓️`, "#818cf8");
+          if (f.jon <= 0) {
+            checkTeamVictoryState();
+            if (!matchActive) return;
+          }
+        }
+      }
     }
 
     // Zero Gravity 10s effect (everyone else drifts upward/floats while user can move)
@@ -6396,7 +6709,7 @@ function updateSimulation(dt) {
     const injurySlow = f.legCutTimer > 0 ? 0.58 : 1.0;
     const moveSpeed = f.cfg.speed * speedMult * injurySlow;
 
-    if (f.gravLockTimer <= 0 && f.sandLockTimer <= 0) {
+    if (f.gravLockTimer <= 0 && f.sandLockTimer <= 0 && f.shadowPrisonTimer <= 0) {
       if (f.fatFlightTimer > 0) {
         f.fatFlightTimer = Math.max(0, f.fatFlightTimer - dt);
         f.vx = f.facing * 920;
@@ -6593,7 +6906,17 @@ function updateSimulation(dt) {
         maxSand: me.maxSand,
         blackRageTimer: me.blackRageTimer,
         sandStormTimer: me.sandStormTimer,
-        sandLockTimer: me.sandLockTimer
+        sandLockTimer: me.sandLockTimer,
+        shadow: me.shadow,
+        maxShadow: me.maxShadow,
+        umbralCounterTimer: me.umbralCounterTimer,
+        shadowPrisonTimer: me.shadowPrisonTimer,
+        phantomDoppelReady: me.phantomDoppelReady,
+        armor: me.armor,
+        maxArmor: me.maxArmor,
+        ironWallTimer: me.ironWallTimer,
+        weaponTransform: me.weaponTransform,
+        weaponTransformTimer: me.weaponTransformTimer
       });
     }
   }
@@ -6620,13 +6943,23 @@ function applyRemoteState(data) {
   if (data.blackRageTimer !== undefined) opp.blackRageTimer = data.blackRageTimer;
   if (data.sandStormTimer !== undefined) opp.sandStormTimer = data.sandStormTimer;
   if (data.sandLockTimer !== undefined) opp.sandLockTimer = data.sandLockTimer;
+  if (data.shadow !== undefined) opp.shadow = data.shadow;
+  if (data.maxShadow !== undefined) opp.maxShadow = data.maxShadow;
+  if (data.umbralCounterTimer !== undefined) opp.umbralCounterTimer = data.umbralCounterTimer;
+  if (data.shadowPrisonTimer !== undefined) opp.shadowPrisonTimer = data.shadowPrisonTimer;
+  if (data.phantomDoppelReady !== undefined) opp.phantomDoppelReady = data.phantomDoppelReady;
+  if (data.armor !== undefined) opp.armor = data.armor;
+  if (data.maxArmor !== undefined) opp.maxArmor = data.maxArmor;
+  if (data.ironWallTimer !== undefined) opp.ironWallTimer = data.ironWallTimer;
+  if (data.weaponTransform !== undefined) opp.weaponTransform = data.weaponTransform;
+  if (data.weaponTransformTimer !== undefined) opp.weaponTransformTimer = data.weaponTransformTimer;
   if (opp.jon <= 0 && matchActive) {
     checkTeamVictoryState();
   }
 }
 
 function updateBotAI(bot, target, dt, moveSpeed) {
-  if (!target || bot.gravLockTimer > 0 || bot.sandLockTimer > 0 || bot.zeroGravTimer > 0) return;
+  if (!target || bot.gravLockTimer > 0 || bot.sandLockTimer > 0 || bot.shadowPrisonTimer > 0 || bot.zeroGravTimer > 0) return;
   bot.aiDecisionTimer -= dt;
   const dx = target.x - bot.x;
   const absDx = Math.abs(dx);
@@ -6665,6 +6998,8 @@ function updateBotAI(bot, target, dt, moveSpeed) {
     }
     if (bot.id === "dune" && bot.sand < 25 && bot.cd.c <= 0) {
       executeFighterAction(bot, target, "c");
+    } else if (((bot.id === "phantom" && bot.shadow < 25) || (bot.id === "titanium" && bot.armor < 35)) && absDx < 165 && bot.cd.z <= 0) {
+      executeFighterAction(bot, target, "z");
     } else if (absDx < 155 && bot.cd.z <= 0 && Math.random() < 0.65) {
       executeFighterAction(bot, target, "z");
     } else if (absDx < 340 && bot.cd.x <= 0 && Math.random() < 0.35) {
@@ -6702,6 +7037,7 @@ function updateCombatHud() {
     const fill = document.getElementById(`hud-${prefix}-sand`);
     const txt = document.getElementById(`hud-${prefix}-sand-text`);
     if (!wrap || !fill || !txt) return;
+    fill.classList.remove("black-rage", "shadow-energy", "metal-armor");
     if (fighter.id === "dune") {
       wrap.style.display = "block";
       const pct = Math.max(0, Math.min(100, (fighter.sand / fighter.maxSand) * 100));
@@ -6710,6 +7046,18 @@ function updateCombatHud() {
       txt.textContent = fighter.blackRageTimer > 0
         ? `🖤 ${t("sandMeter")}: ∞ (${fighter.blackRageTimer.toFixed(1)}s)`
         : `⏳ ${t("sandMeter")}: ${Math.floor(fighter.sand)} / ${fighter.maxSand}`;
+    } else if (fighter.id === "phantom") {
+      wrap.style.display = "block";
+      const pct = Math.max(0, Math.min(100, (fighter.shadow / fighter.maxShadow) * 100));
+      fill.style.width = `${pct}%`;
+      fill.classList.add("shadow-energy");
+      txt.textContent = `🌑 ${t("shadowEnergyMeter")}: ${Math.floor(fighter.shadow)} / ${fighter.maxShadow}`;
+    } else if (fighter.id === "titanium") {
+      wrap.style.display = "block";
+      const pct = Math.max(0, Math.min(100, (fighter.armor / fighter.maxArmor) * 100));
+      fill.style.width = `${pct}%`;
+      fill.classList.add("metal-armor");
+      txt.textContent = `🛡️ ${t("metalArmorMeter")}: ${Math.floor(fighter.armor)} / ${fighter.maxArmor}`;
     } else {
       wrap.style.display = "none";
     }
@@ -6758,6 +7106,10 @@ function updateCombatHud() {
     if (f.sandLockTimer > 0) tags.push(`⏳ TRAP ${f.sandLockTimer.toFixed(1)}s`);
     if (f.sandStormTimer > 0) tags.push(`🌪️ STORM ${f.sandStormTimer.toFixed(1)}s`);
     if (f.blackRageTimer > 0) tags.push(`🖤 RAGE ${f.blackRageTimer.toFixed(1)}s`);
+    if (f.shadowPrisonTimer > 0) tags.push(`⛓️ PRISON ${f.shadowPrisonTimer.toFixed(1)}s`);
+    if (f.umbralCounterTimer > 0) tags.push(`👁️ COUNTER ${f.umbralCounterTimer.toFixed(1)}s`);
+    if (f.phantomDoppelReady) tags.push(`👥 CLONE`);
+    if (f.ironWallTimer > 0) tags.push(`🛡️ WALL ${f.ironWallTimer.toFixed(1)}s`);
     if (f.zeroGravTimer > 0) tags.push(`🌌 ${f.zeroGravTimer.toFixed(1)}s`);
     if (f.infernoTimer > 0) tags.push(`⚡ ${f.infernoTimer.toFixed(1)}s`);
     if (f.poisonTimer > 0) tags.push(`☠ POISON ${f.poisonTimer.toFixed(1)}s`);
@@ -7533,6 +7885,305 @@ function drawDuneEntity(f, crossedArmsCutscene = false) {
   }
 }
 
+function drawPhantomEntity(f) {
+  const speed = Math.abs(f.vx);
+  const runCycle = speed > 25 && f.grounded ? Math.sin(f.animTime * 16) : 0;
+  const idleBob = f.grounded ? Math.sin(f.animTime * 4.5) * 2.5 : 0;
+  const hipY = -40 + idleBob;
+  const shoulderY = -82 + idleBob;
+  const headY = -102 + idleBob;
+
+  // Independent drifting shadow behind Phantom (occasionally forms jagged shadow claws behind it)
+  const shadowRelX = Math.max(-54, Math.min(54, (f.phantomShadowX || f.x) - f.x));
+  ctx.save();
+  ctx.translate(shadowRelX, 0);
+  ctx.fillStyle = "rgba(4, 3, 18, 0.78)";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 32, 8.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const clawPulse = Math.sin(f.animTime * 2.8);
+  if (clawPulse > -0.1 || f.phantomClawAnim > 0) {
+    const reachScale = f.phantomClawAnim > 0 ? 1.35 : 0.78 + clawPulse * 0.28;
+    ctx.fillStyle = "rgba(15, 10, 42, 0.88)";
+    ctx.strokeStyle = "#4f46e5";
+    ctx.lineWidth = 2;
+    for (let c = -1; c <= 1; c++) {
+      ctx.beginPath();
+      ctx.moveTo(c * 11, -2);
+      ctx.quadraticCurveTo(c * 24 - f.facing * 26, -54 * reachScale, c * 18 - f.facing * 40, -92 * reachScale);
+      ctx.quadraticCurveTo(c * 13 - f.facing * 14, -46 * reachScale, c * 7 + 4, -2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // Primed or slashing Shadow Doppelganger clone
+  if (f.phantomDoppelReady || f.phantomCloneAnim > 0) {
+    ctx.save();
+    const cloneOffX = f.phantomCloneAnim > 0 ? f.facing * 26 : -f.facing * 36;
+    ctx.translate(cloneOffX, -4);
+    ctx.globalAlpha = f.phantomCloneAnim > 0 ? 0.72 : 0.45;
+    ctx.strokeStyle = "#312e81";
+    ctx.fillStyle = "#090720";
+    ctx.lineWidth = 5.5;
+    ctx.shadowColor = "#818cf8";
+    ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.arc(0, headY, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, shoulderY); ctx.lineTo(0, hipY);
+    ctx.moveTo(0, hipY); ctx.lineTo(-12, 0); ctx.moveTo(0, hipY); ctx.lineTo(12, 0);
+    ctx.moveTo(0, shoulderY); ctx.lineTo(f.facing * (f.phantomCloneAnim > 0 ? 44 : 18), shoulderY + 12);
+    ctx.stroke();
+    ctx.fillStyle = "#e2e8f0";
+    ctx.beginPath(); ctx.ellipse(f.facing * 6, headY - 2, 3.8, 2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.save();
+  if (f.umbralCounterTimer > 0) {
+    ctx.globalAlpha = 0.45 + Math.sin(dayNightTime * 24) * 0.2;
+  }
+
+  const bodyFill = f.hurtFlash > 0 ? "#ffffff" : "#110e2e";
+  const rimCol = f.hurtFlash > 0 ? "#ffffff" : "#4f46e5";
+  ctx.strokeStyle = bodyFill;
+  ctx.fillStyle = bodyFill;
+  ctx.lineWidth = 6.8;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.shadowColor = "#4f46e5";
+  ctx.shadowBlur = f.umbralCounterTimer > 0 ? 28 : 16;
+
+  // Head
+  ctx.beginPath();
+  ctx.arc(0, headY, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = rimCol;
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  // Glowing Silver Eyes
+  ctx.save();
+  ctx.shadowColor = "#f8fafc";
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = "#e2e8f0";
+  ctx.beginPath();
+  ctx.ellipse(f.facing * 7, headY - 2, 5, 2.4, f.facing * -0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Torso & Limbs
+  ctx.strokeStyle = bodyFill;
+  ctx.lineWidth = 6.8;
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY);
+  ctx.lineTo(0, hipY);
+  ctx.stroke();
+
+  const legSwing = f.grounded ? runCycle * 22 : 14;
+  ctx.beginPath();
+  ctx.moveTo(0, hipY);
+  ctx.lineTo(-legSwing, -18);
+  ctx.lineTo(-legSwing - f.facing * 4, 0);
+  ctx.moveTo(0, hipY);
+  ctx.lineTo(legSwing, -18);
+  ctx.lineTo(legSwing + f.facing * 6, 0);
+  ctx.stroke();
+
+  const punchReach = f.attackAnim > 0 ? 46 : 16;
+  const punchY = f.attackAnim > 0 ? shoulderY + 4 : shoulderY + 18;
+  const backArmX = -f.facing * 16 - runCycle * 10;
+  const frontHandX = f.facing * punchReach;
+
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY);
+  ctx.lineTo(backArmX, shoulderY + 18);
+  ctx.moveTo(0, shoulderY);
+  ctx.lineTo(frontHandX, punchY);
+  ctx.stroke();
+
+  // Active Shadow Claw slash arc
+  if (f.phantomClawAnim > 0) {
+    ctx.save();
+    ctx.translate(frontHandX, punchY);
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.fillStyle = "rgba(30, 27, 75, 0.85)";
+    ctx.lineWidth = 2.5;
+    for (let k = -1; k <= 1; k++) {
+      ctx.beginPath();
+      ctx.moveTo(0, k * 7);
+      ctx.quadraticCurveTo(f.facing * 32, k * 14 - 8, f.facing * 54, k * 19);
+      ctx.quadraticCurveTo(f.facing * 26, k * 10 + 4, 0, k * 7 + 3);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+
+  ctx.shadowBlur = 0;
+  ctx.font = "700 13px Orbitron, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#c7d2fe";
+  const labelText = f.slot === 0 ? (saveData.playerName || t("you")) : (f.team === 0 ? `${t("ally")} (${t(f.cfg.nameKey)})` : t(f.cfg.nameKey));
+  ctx.fillText(labelText, 0, headY - 26);
+}
+
+function drawTitaniumEntity(f) {
+  const speed = Math.abs(f.vx);
+  const runCycle = speed > 25 && f.grounded ? Math.sin(f.animTime * 15) : 0;
+  const idleBob = f.grounded ? Math.sin(f.animTime * 4) * 2 : 0;
+  const hipY = -40 + idleBob;
+  const shoulderY = -82 + idleBob;
+  const headY = -102 + idleBob;
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 28, 7.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const bronze = f.hurtFlash > 0 ? "#ffffff" : "#cd7f32";
+  const darkJoint = f.hurtFlash > 0 ? "#e2e8f0" : "#451a03";
+  const goldEye = "#fef08a";
+
+  ctx.strokeStyle = bronze;
+  ctx.fillStyle = bronze;
+  ctx.lineWidth = 7.4;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.shadowColor = "#f59e0b";
+  ctx.shadowBlur = 15;
+
+  // Metallic Bronze Head
+  ctx.beginPath();
+  ctx.arc(0, headY, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#fde68a";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Glowing Pale-Gold Eyes
+  ctx.save();
+  ctx.shadowColor = goldEye;
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = goldEye;
+  ctx.beginPath();
+  ctx.ellipse(f.facing * 7, headY - 2, 4.8, 2.5, f.facing * -0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Torso
+  ctx.strokeStyle = bronze;
+  ctx.lineWidth = 7.6;
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY);
+  ctx.lineTo(0, hipY);
+  ctx.stroke();
+
+  // Legs with Knee positions
+  const legSwing = f.grounded ? runCycle * 21 : 13;
+  ctx.beginPath();
+  ctx.moveTo(0, hipY);
+  ctx.lineTo(-legSwing, -19);
+  ctx.lineTo(-legSwing - f.facing * 4, 0);
+  ctx.moveTo(0, hipY);
+  ctx.lineTo(legSwing, -19);
+  ctx.lineTo(legSwing + f.facing * 6, 0);
+  ctx.stroke();
+
+  // Arms + Transforming Weapon Arm
+  const punchReach = f.attackAnim > 0 ? 44 : 18;
+  const punchY = f.attackAnim > 0 ? shoulderY + 4 : shoulderY + 18;
+  const backArmX = -f.facing * 17 - runCycle * 9;
+  const frontHandX = f.facing * punchReach;
+
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY);
+  ctx.lineTo(backArmX, shoulderY + 19);
+  ctx.moveTo(0, shoulderY);
+  ctx.lineTo(frontHandX, punchY);
+  ctx.stroke();
+
+  // Darker Metallic Joints (neck, shoulder, hip, knees)
+  ctx.save();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = darkJoint;
+  ctx.strokeStyle = "#92400e";
+  ctx.lineWidth = 1.5;
+  [[0, shoulderY], [0, hipY], [-legSwing, -19], [legSwing, -19], [backArmX, shoulderY + 19]].forEach(([jx, jy]) => {
+    ctx.beginPath();
+    ctx.arc(jx, jy, 4.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  // Transformed Weapon Visual on Front Arm
+  if (f.weaponTransform === "blade") {
+    ctx.save();
+    ctx.translate(frontHandX, punchY);
+    ctx.rotate(f.facing * 0.25);
+    ctx.fillStyle = "#d97706";
+    ctx.strokeStyle = "#fef08a";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -8);
+    ctx.lineTo(f.facing * 64, -18);
+    ctx.lineTo(f.facing * 76, 0);
+    ctx.lineTo(f.facing * 52, 10);
+    ctx.lineTo(0, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  } else if (f.weaponTransform === "hammer") {
+    ctx.save();
+    ctx.translate(frontHandX, punchY);
+    ctx.fillStyle = "#92400e";
+    ctx.strokeStyle = "#fde68a";
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.roundRect(f.facing > 0 ? 4 : -42, -24, 38, 48, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  } else if (f.weaponTransform === "fist") {
+    ctx.save();
+    ctx.translate(frontHandX, punchY);
+    ctx.fillStyle = "#cd7f32";
+    ctx.strokeStyle = "#fef08a";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(f.facing > 0 ? -4 : -24, -13, 28, 26, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Iron Wall Metallic Shield Barrier
+  if (f.ironWallTimer > 0) {
+    ctx.save();
+    ctx.strokeStyle = "#fde68a";
+    ctx.fillStyle = "rgba(205, 127, 50, 0.22)";
+    ctx.shadowColor = "#fef08a";
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.ellipse(0, -56, 44, 68, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.shadowBlur = 0;
+  ctx.font = "700 13px Orbitron, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#fde68a";
+  const labelText = f.slot === 0 ? (saveData.playerName || t("you")) : (f.team === 0 ? `${t("ally")} (${t(f.cfg.nameKey)})` : t(f.cfg.nameKey));
+  ctx.fillText(labelText, 0, headY - 26);
+}
+
 function drawStickman(f) {
   if (!f || f.jon <= 0) return;
 
@@ -7594,6 +8245,18 @@ function drawStickman(f) {
 
   if (f.id === "dune") {
     drawDuneEntity(f);
+    ctx.restore();
+    return;
+  }
+
+  if (f.id === "phantom") {
+    drawPhantomEntity(f);
+    ctx.restore();
+    return;
+  }
+
+  if (f.id === "titanium") {
+    drawTitaniumEntity(f);
     ctx.restore();
     return;
   }
@@ -7753,6 +8416,21 @@ function drawStickman(f) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    ctx.restore();
+  }
+  if (f.shadowPrisonTimer > 0) {
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 10, 46, 0.85)";
+    ctx.strokeStyle = "#818cf8";
+    ctx.lineWidth = 2.5;
+    for (let s = -1; s <= 1; s++) {
+      ctx.beginPath();
+      ctx.moveTo(s * 18 - 6, 0);
+      ctx.quadraticCurveTo(s * 14, -52, s * 6, -98);
+      ctx.quadraticCurveTo(s * 16, -48, s * 18 + 6, 0);
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -7947,8 +8625,11 @@ function renderArena() {
   // Cinematic Secret Move Cutscene Overlay
   if (activeCutscene) {
     const actor = fighters[activeCutscene.actorSlot];
+    const target = actor ? (getNearestOpponent(actor) || fighters[1 - actor.slot]) : null;
     ctx.save();
-    ctx.fillStyle = activeCutscene.style === "dune" ? "rgba(28, 20, 10, 0.84)" : "rgba(3, 6, 16, 0.76)";
+    ctx.fillStyle = activeCutscene.style === "phantom"
+      ? "rgba(2, 2, 10, 0.96)"
+      : (activeCutscene.style === "titanium" ? "rgba(22, 12, 5, 0.86)" : (activeCutscene.style === "dune" ? "rgba(28, 20, 10, 0.84)" : "rgba(3, 6, 16, 0.76)"));
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
     // Letterbox bars
@@ -7956,7 +8637,120 @@ function renderArena() {
     ctx.fillRect(0, 0, WORLD_WIDTH, 76);
     ctx.fillRect(0, WORLD_HEIGHT - 76, WORLD_WIDTH, 76);
 
-    if (activeCutscene.style === "dune" && actor) {
+    if (activeCutscene.style === "phantom" && actor) {
+      const tx = target ? target.x : WORLD_WIDTH / 2;
+      const ty = target ? target.y : FLOOR_Y;
+      const progress = 1 - Math.max(0, activeCutscene.timer / activeCutscene.maxTimer);
+
+      if (target) drawStickman(target);
+
+      // Multiple glowing silver eye pairs appearing around the opponent in pitch blackness
+      const eyeSpots = [
+        [tx - 160, ty - 140], [tx + 170, ty - 130], [tx - 210, ty - 55],
+        [tx + 200, ty - 45], [tx - 90, ty - 205], [tx + 95, ty - 195]
+      ];
+      eyeSpots.forEach(([ex, ey], idx) => {
+        if (progress > idx * 0.08) {
+          ctx.save();
+          ctx.shadowColor = "#f8fafc";
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = "#e2e8f0";
+          ctx.beginPath(); ctx.ellipse(ex - 9, ey, 6, 2.5, 0.15, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(ex + 9, ey, 6, 2.5, -0.15, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      // Giant shadow claws emerging repeatedly from darkness before final strike
+      if (progress > 0.25) {
+        const clawCount = Math.min(6, Math.floor((progress - 0.25) / 0.1) + 1);
+        for (let c = 0; c < clawCount; c++) {
+          const ang = -0.9 + c * 0.36;
+          ctx.save();
+          ctx.translate(tx, ty - 65);
+          ctx.rotate(ang);
+          ctx.strokeStyle = c === 5 ? "#e2e8f0" : "#6366f1";
+          ctx.lineWidth = c === 5 ? 6 : 4;
+          ctx.shadowColor = "#818cf8";
+          ctx.shadowBlur = 20;
+          ctx.beginPath();
+          ctx.moveTo(-120, -14); ctx.quadraticCurveTo(0, -34, 130, 12);
+          ctx.moveTo(-120, 14); ctx.quadraticCurveTo(0, -4, 130, 34);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      if (progress > 0.72) {
+        ctx.save();
+        ctx.translate(tx - 65, ty);
+        drawPhantomEntity(actor);
+        ctx.restore();
+      }
+    } else if (activeCutscene.style === "titanium" && actor) {
+      const tx = target ? target.x : WORLD_WIDTH / 2;
+      const ty = target ? target.y : FLOOR_Y;
+      const progress = 1 - Math.max(0, activeCutscene.timer / activeCutscene.maxTimer);
+
+      if (target) drawStickman(target);
+
+      // Liquid bronze metal spreading across arena floor
+      const poolSpread = Math.min(1, progress / 0.38);
+      ctx.save();
+      const metalGrad = ctx.createLinearGradient(0, FLOOR_Y - 18, 0, FLOOR_Y + 6);
+      metalGrad.addColorStop(0, "#fde68a");
+      metalGrad.addColorStop(0.5, "#cd7f32");
+      metalGrad.addColorStop(1, "#78350f");
+      ctx.fillStyle = metalGrad;
+      ctx.shadowColor = "#f59e0b";
+      ctx.shadowBlur = 22;
+      ctx.beginPath();
+      ctx.ellipse(WORLD_WIDTH / 2, FLOOR_Y - 4, 140 + poolSpread * 520, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Gigantic humanoid bronze colossus rising behind opponent & slamming giant fist down
+      if (progress > 0.24) {
+        const rise = Math.min(1, (progress - 0.24) / 0.35);
+        const smash = progress > 0.68 ? Math.min(1, (progress - 0.68) / 0.22) : 0;
+        const gx = tx + 55;
+        const gy = FLOOR_Y;
+        ctx.save();
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = "#b45309";
+        ctx.strokeStyle = "#fde68a";
+        ctx.lineWidth = 4;
+        ctx.shadowColor = "#f59e0b";
+        ctx.shadowBlur = 28;
+        // Giant Torso & Shoulders
+        ctx.beginPath();
+        ctx.moveTo(gx - 95 * rise, gy);
+        ctx.lineTo(gx - 125 * rise, gy - 260 * rise);
+        ctx.lineTo(gx + 125 * rise, gy - 260 * rise);
+        ctx.lineTo(gx + 95 * rise, gy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Colossus Head & Pale-Gold Eyes
+        ctx.beginPath();
+        ctx.arc(gx, gy - 305 * rise, 44 * rise, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        if (rise > 0.6) {
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath(); ctx.ellipse(gx - 15, gy - 308 * rise, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(gx + 15, gy - 308 * rise, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        // Enormous Metallic Fist slamming straight onto target
+        const fistX = tx;
+        const fistY = (gy - 340) + smash * 295;
+        ctx.fillStyle = "#cd7f32";
+        ctx.beginPath();
+        ctx.roundRect(fistX - 56, fistY - 52, 112, 104, 20);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else if (activeCutscene.style === "dune" && actor) {
       const cx = WORLD_WIDTH / 2;
       const cy = FLOOR_Y - 12;
       const isBlack = actor.blackRageTimer > 0;
@@ -8072,10 +8866,13 @@ function renderArena() {
     ctx.fillStyle = "#ffffff";
     ctx.shadowColor = activeCutscene.color;
     ctx.shadowBlur = 24;
-    const bannerY = activeCutscene.style === "dune" ? 132 : WORLD_HEIGHT / 2 - 40;
+    const bannerY = (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium") ? 132 : WORLD_HEIGHT / 2 - 40;
     ctx.fillText(activeCutscene.style === "surgeon"
       ? "✦ SURGICAL PRECISION ✦"
-      : (activeCutscene.style === "dune" ? "🔺 PYRAMID TECHNIQUE 🔺" : `⚡ ${activeCutscene.title.toUpperCase()} ⚡`), WORLD_WIDTH / 2, bannerY);
+      : (activeCutscene.style === "dune" ? "🔺 PYRAMID TECHNIQUE 🔺"
+      : (activeCutscene.style === "phantom" ? "🌑 ETERNAL NIGHT 🌑"
+      : (activeCutscene.style === "titanium" ? "⚒️ ABSOLUTE FORGE ⚒️"
+      : `⚡ ${activeCutscene.title.toUpperCase()} ⚡`))), WORLD_WIDTH / 2, bannerY);
 
     if (activeCutscene.style === "surgeon") {
       ctx.font = "900 58px sans-serif";
@@ -8086,7 +8883,7 @@ function renderArena() {
 
     ctx.font = "700 18px Orbitron, sans-serif";
     ctx.fillStyle = activeCutscene.color;
-    ctx.fillText(t("chargingSecret"), WORLD_WIDTH / 2, activeCutscene.style === "dune" ? 168 : WORLD_HEIGHT / 2 + 5);
+    ctx.fillText(t("chargingSecret"), WORLD_WIDTH / 2, (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium") ? 168 : WORLD_HEIGHT / 2 + 5);
     ctx.restore();
   }
 
