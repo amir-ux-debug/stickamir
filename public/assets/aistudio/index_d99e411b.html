@@ -9314,6 +9314,7 @@ function renderArena() {
   const viewH = canvas.height / dpr;
 
   ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.scale(dpr, dpr);
   ctx.fillStyle = "#050711";
   ctx.fillRect(0, 0, viewW, viewH);
@@ -9560,7 +9561,7 @@ function renderArena() {
     ctx.fillStyle = activeCutscene.style === "phantom"
       ? "rgba(2, 2, 10, 0.96)"
       : (activeCutscene.style === "titanium" ? "rgba(22, 12, 5, 0.86)"
-      : (activeCutscene.style === "clown" ? "rgba(8, 12, 32, 0.9)"
+      : (activeCutscene.style === "clown" ? "rgba(15, 23, 52, 0.72)"
       : (activeCutscene.style === "dune" ? "rgba(28, 20, 10, 0.84)" : "rgba(3, 6, 16, 0.76)")));
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
@@ -9572,6 +9573,14 @@ function renderArena() {
     if (activeCutscene.style === "clown" && actor) {
       const tx = target ? target.x : WORLD_WIDTH * 0.68;
       const ty = target ? target.y : FLOOR_Y;
+
+      // Royal stage spotlight behind Clown & Gamble cards so arena stays vibrant
+      const stageSpot = ctx.createRadialGradient(WORLD_WIDTH / 2, WORLD_HEIGHT / 2 - 20, 30, WORLD_WIDTH / 2, WORLD_HEIGHT / 2 - 20, 560);
+      stageSpot.addColorStop(0, "rgba(250, 204, 21, 0.22)");
+      stageSpot.addColorStop(0.5, "rgba(59, 130, 246, 0.14)");
+      stageSpot.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = stageSpot;
+      ctx.fillRect(0, 76, WORLD_WIDTH, WORLD_HEIGHT - 152);
 
       if (activeCutscene.clownPhase === "choose") {
         // The Clown takes off his hat, bows and presents 3 enormous floating cards!
@@ -9632,13 +9641,10 @@ function renderArena() {
           168
         );
         ctx.restore();
-        ctx.restore();
-        return;
-      }
-
-      // Phase 2: Card Selected Cinematic Attack!
-      const progress = 1 - Math.max(0, activeCutscene.timer / activeCutscene.maxTimer);
-      const choice = activeCutscene.clownChoice || "ace";
+      } else {
+        // Phase 2: Card Selected Cinematic Attack!
+        const progress = 1 - Math.max(0, activeCutscene.timer / activeCutscene.maxTimer);
+        const choice = activeCutscene.clownChoice || "ace";
 
       if (choice === "joker") {
         // THE JOKER: Arena transforms into a vibrant Royal Circus (stripes, spinning wheels, bouncing objects)
@@ -9739,6 +9745,7 @@ function renderArena() {
             ctx.restore();
           }
         }
+      }
       }
     } else if (activeCutscene.style === "phantom" && actor) {
       const tx = target ? target.x : WORLD_WIDTH / 2;
@@ -9964,31 +9971,33 @@ function renderArena() {
       }
     }
 
-    ctx.font = "900 38px Orbitron, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = activeCutscene.color;
-    ctx.shadowBlur = 24;
-    const bannerY = (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown") ? 132 : WORLD_HEIGHT / 2 - 40;
-    ctx.fillText(activeCutscene.style === "surgeon"
-      ? "✦ SURGICAL PRECISION ✦"
-      : (activeCutscene.style === "dune" ? "🔺 PYRAMID TECHNIQUE 🔺"
-      : (activeCutscene.style === "phantom" ? "🌑 ETERNAL NIGHT 🌑"
-      : (activeCutscene.style === "titanium" ? "⚒️ ABSOLUTE FORGE ⚒️"
-      : (activeCutscene.style === "clown"
-        ? (activeCutscene.clownChoice === "king" ? "👑 THE KING 👑" : (activeCutscene.clownChoice === "joker" ? "🎪 THE JOKER 🎪" : "♠ THE ACE ♠"))
-        : `⚡ ${activeCutscene.title.toUpperCase()} ⚡`)))), WORLD_WIDTH / 2, bannerY);
+    if (!(activeCutscene.style === "clown" && activeCutscene.clownPhase === "choose")) {
+      ctx.font = "900 38px Orbitron, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = activeCutscene.color;
+      ctx.shadowBlur = 24;
+      const bannerY = (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown") ? 132 : WORLD_HEIGHT / 2 - 40;
+      ctx.fillText(activeCutscene.style === "surgeon"
+        ? "✦ SURGICAL PRECISION ✦"
+        : (activeCutscene.style === "dune" ? "🔺 PYRAMID TECHNIQUE 🔺"
+        : (activeCutscene.style === "phantom" ? "🌑 ETERNAL NIGHT 🌑"
+        : (activeCutscene.style === "titanium" ? "⚒️ ABSOLUTE FORGE ⚒️"
+        : (activeCutscene.style === "clown"
+          ? (activeCutscene.clownChoice === "king" ? "👑 THE KING 👑" : (activeCutscene.clownChoice === "joker" ? "🎪 THE JOKER 🎪" : "♠ THE ACE ♠"))
+          : `⚡ ${activeCutscene.title.toUpperCase()} ⚡`)))), WORLD_WIDTH / 2, bannerY);
 
-    if (activeCutscene.style === "surgeon") {
-      ctx.font = "900 58px sans-serif";
-      ctx.fillStyle = "#f8fafc";
-      ctx.shadowColor = "#7dd3fc";
-      ctx.fillText(activeCutscene.timer > 1.35 ? "⚕️  🗡️" : "♥", WORLD_WIDTH / 2, WORLD_HEIGHT / 2 + 88);
+      if (activeCutscene.style === "surgeon") {
+        ctx.font = "900 58px sans-serif";
+        ctx.fillStyle = "#f8fafc";
+        ctx.shadowColor = "#7dd3fc";
+        ctx.fillText(activeCutscene.timer > 1.35 ? "⚕️  🗡️" : "♥", WORLD_WIDTH / 2, WORLD_HEIGHT / 2 + 88);
+      }
+
+      ctx.font = "700 18px Orbitron, sans-serif";
+      ctx.fillStyle = activeCutscene.color;
+      ctx.fillText(t("chargingSecret"), WORLD_WIDTH / 2, (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown") ? 168 : WORLD_HEIGHT / 2 + 5);
     }
-
-    ctx.font = "700 18px Orbitron, sans-serif";
-    ctx.fillStyle = activeCutscene.color;
-    ctx.fillText(t("chargingSecret"), WORLD_WIDTH / 2, (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown") ? 168 : WORLD_HEIGHT / 2 + 5);
     ctx.restore();
   }
 
