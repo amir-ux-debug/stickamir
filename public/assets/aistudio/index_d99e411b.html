@@ -758,6 +758,28 @@
       transition: width 0.08s linear;
     }
 
+    .sand-bar-outer {
+      position: relative;
+      height: 12px;
+      margin-top: 4px;
+      background: rgba(15, 23, 42, 0.94);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(234, 182, 118, 0.45);
+    }
+
+    .sand-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #d97706, #eab676, #fde68a);
+      transition: width 0.08s linear;
+    }
+
+    .sand-bar-fill.black-rage {
+      background: linear-gradient(90deg, #090d16, #334155, #1e293b);
+      box-shadow: inset 0 0 8px rgba(148, 163, 184, 0.45);
+    }
+
     .jon-bar-fill {
       height: 100%;
       width: 100%;
@@ -1813,6 +1835,10 @@
         <div class="stamina-bar-outer">
           <div class="stamina-bar-fill" id="hud-p1-stamina"></div>
         </div>
+        <div class="sand-bar-outer" id="hud-p1-sand-wrap" style="display:none;">
+          <div class="sand-bar-fill" id="hud-p1-sand"></div>
+          <div class="jon-text" id="hud-p1-sand-text" style="font-size:0.62rem;">Sand: 100 / 100</div>
+        </div>
         <div class="status-badges" id="hud-p1-badges"></div>
       </div>
 
@@ -1841,6 +1867,10 @@
         </div>
         <div class="stamina-bar-outer">
           <div class="stamina-bar-fill" id="hud-p2-stamina"></div>
+        </div>
+        <div class="sand-bar-outer" id="hud-p2-sand-wrap" style="display:none;">
+          <div class="sand-bar-fill" id="hud-p2-sand"></div>
+          <div class="jon-text" id="hud-p2-sand-text" style="font-size:0.62rem;">Sand: 100 / 100</div>
         </div>
         <div class="status-badges" id="hud-p2-badges"></div>
       </div>
@@ -2146,9 +2176,13 @@ const I18N = {
     abRain: "Glimmer Rain", abSmash: "Smash", abParry: "Parry", abFlare: "Solar Flare", abGravLock: "Grav Orb",
     abTurtle: "Sea Turtle", abInferno: "Inferno", abDragon: "Dragon", abCharge: "Overcharge", abGravSlam: "Grav Slam",
     abSecBalze: "Hellfire Nova", abSecHydro: "The Great Flood", abSecFlora: "Verdant Tempest", abSecBolt: "Thunder Zenith", abSecGrav: "Singular Void",
-    fatmanName: "Fatman",
+    fatmanName: "Herald",
     fatmanDesc: "Giant yellow heavyweight! Bigger than fighters, smaller than bosses. [Z] Punch (15 dmg). [X] Stomach punch (30 dmg). [C] Fat punch (50 dmg). [F] Fat flight (60 dmg). [Q] Fat jump (150 dmg).",
     abFatPunch: "Punch", abStomachPunch: "Stomach punch", abFatSlamPunch: "Fat punch", abFatFlight: "Fat flight", abFatJump: "Fat jump",
+    duneName: "Dune",
+    duneDesc: "Living sand warrior with 2 floating giant sand fists & a Sand Meter! [Z] Sand punch (24 dmg, -6 Sand). [X] Sand trap (18 dmg + locks enemy 2s, -20 Sand). [C] Sand storm (8 dmg/s & +18 Sand/s for 5s). [F] Black rage (black sand, faster CDs, 0 Sand cost for 7s, -25 Sand). [Q Lv.4] Pyramid technique (85 dmg explosion, -35 Sand).",
+    abSandPunch: "Sand punch", abSandTrap: "Sand trap", abSandStorm: "Sand storm", abBlackRage: "Black rage", abPyramidTech: "Pyramid technique",
+    sandMeter: "Sand",
     abDashAct: "Dash",
     homeSub: "Cozy Futuristic Stickman Combat Hub",
     homeBot: "1vBot", homeBotSub: "Battle smart AI anytime",
@@ -2238,8 +2272,10 @@ const I18N = {
     greenDesc: "Изумрудная буря! [Z] Катаны (25 Jon). [X] 6 молний (60 Jon). [C] Вихрь. [F] Дракон. [Q Ур.4] Буря.",
     yellowDesc: "Золотой боец! Пассивно +50 Jon/10с. [Z] Удар грома. [X] Телепорт. [C] Вспышка. [F] Заряд. [Q Ур.6] Зенит.",
     purpleDesc: "Властелин гравитации! [Z] Грав-клинок (30 Jon). [X] Невесомость 10с (все улетают вверх, а вы свободно двигаетесь!). [C] Фиолетовый шар (заморозка на 3с при попадании). [F] Грав-удар (35 Jon). [Q Ур.8] Сингулярная бездна (50% HP).",
-    fatmanName: "Fatman",
+    fatmanName: "Herald",
     fatmanDesc: "Огромный жёлтый тяжеловес! Больше бойцов, меньше боссов. [Z] Punch (15 урона). [X] Stomach punch (30 урона). [C] Fat punch (50 урона). [F] Fat flight (60 урона). [Q] Fat jump (150 урона).",
+    duneName: "Dune",
+    duneDesc: "Песчаный воин с 2 парящими гигантскими кулаками и шкалой песка! [Z] Sand punch (24 ур., -6 песка). [X] Sand trap (18 ур. + ловушка на 2с, -20 песка). [C] Sand storm (8 ур/с и +18 песка/с 5с). [F] Black rage (чёрный песок, быстрый откат, 0 расхода песка 7с). [Q Ур.4] Pyramid technique (85 ур. взрыв пирамиды).",
     flame: "Ожог", rain: "Дождь", turtle: "Черепаха", gravLock: "Грав-блок", zeroGrav: "Невесомость",
     abAtk: "Водн. разрез", abBlade: "Клинок Blaze", abKatana: "Катана", abPunch: "Кулак", abGravBlade: "Грав-клинок",
     abTidal: "Прилив", abDash: "Рывок", abLight: "Молния", abTele: "Телепорт", abGravShift: "Невесомость",
@@ -2326,8 +2362,10 @@ const I18N = {
     greenDesc: "Zumrad bo'roni! [Z] Qo'sh Katana (25 Jon). [X] 6x Chaqmoq (60 Jon). [C] Quyushqon. [F] Ajdaho. [Q 4-dar] Yashil Bo'ron.",
     yellowDesc: "Oltin jangchi! Passiv +50 Jon/10s. [Z] Momaqaldiroq mushti. [X] Teleport. [C] Quyosh chaqnashi. [F] Quvvat. [Q 6-dar] Zenit.",
     purpleDesc: "Gravitatsiya ustasi! [Z] Gravitatsiya qilichi (30 Jon). [X] Gravitatsiyani 10s yo'qotadi (hamma uchib ketadi, siz esa yura olasiz!). [C] Binafsha shar (tegsa 3s muzlatadi). [F] Gravitatsiya zarbasi (35 Jon). [Q 8-dar] Yagona bo'shliq (50% HP).",
-    fatmanName: "Fatman",
+    fatmanName: "Herald",
     fatmanDesc: "Katta sariq og'ir vaznli jangchi! Oddiy jangchilardan katta, bosslardan kichik. [Z] Punch (15 dmg). [X] Stomach punch (30 dmg). [C] Fat punch (50 dmg). [F] Fat flight (60 dmg). [Q] Fat jump (150 dmg).",
+    duneName: "Dune",
+    duneDesc: "Qumdan yaralgan jangchi — havoda suzuvchi 2 ta ulkan qum mushti va Qum o'lchagichga ega! [Z] Sand punch (24 dmg, -6 Qum). [X] Sand trap (18 dmg + raqibni 2s qamab qo'yadi, -20 Qum). [C] Sand storm (5s davomida 8 dmg/s va +18 Qum/s). [F] Black rage (qora qum, tezroq CD, 7s qum sarflamaydi). [Q 4-dar] Pyramid technique (85 dmg piramida portlashi).",
     flame: "Olov", rain: "Yomg'ir", turtle: "Toshbaqa", gravLock: "Grav Qulf", zeroGrav: "Gravitatsiya 0",
     abAtk: "Suv Kesimi", abBlade: "Blaze Qilich", abKatana: "Katana", abPunch: "Musht", abGravBlade: "Grav Qilich",
     abTidal: "To'lqin", abDash: "Otilish", abLight: "Chaqmoq", abTele: "Teleport", abGravShift: "Grav Yo'q",
@@ -2414,8 +2452,10 @@ const I18N = {
     greenDesc: "Tempête Émeraude ! [Z] Double Katana. [X] 6 Éclairs (60 Jon). [C] Tourbillon. [F] Dragon. [Q Niv.4] Tempête.",
     yellowDesc: "Frappeur Doré ! Passif +50 Jon/10s. [Z] Poing Tonnerre. [X] Téléport. [C] Éclat Solaire. [F] Surcharge. [Q Niv.6] Zénith.",
     purpleDesc: "Maître de la gravité ! [Z] Lame Gravité (30 Jon). [X] Zéro Gravité 10s (tout le monde dérive sauf vous !). [C] Orbe Violet (gèle 3s à l'impact). [F] Choc Gravité (35 Jon). [Q Niv.8] Vide Singulier (50% PV).",
-    fatmanName: "Fatman",
+    fatmanName: "Herald",
     fatmanDesc: "Colosse jaune poids lourd ! Plus grand que les combattants, plus petit que les boss. [Z] Punch (15 dég.). [X] Stomach punch (30 dég.). [C] Fat punch (50 dég.). [F] Fat flight (60 dég.). [Q] Fat jump (150 dég.).",
+    duneName: "Dune",
+    duneDesc: "Guerrier fait de sable avec 2 poings géants flottants et une jauge de Sable ! [Z] Sand punch (24 dég.). [X] Sand trap (18 dég. + bloque 2s). [C] Sand storm (8 dég./s & recharge Sable 5s). [F] Black rage (sable noir, CD réduits, 0 coût en Sable 7s). [Q Niv.4] Pyramid technique (85 dég.).",
     flame: "Brûlure", rain: "Pluie", turtle: "Tortue", gravLock: "Verrou Grav", zeroGrav: "Zéro-G",
     abAtk: "Lame d'Eau", abBlade: "Lame Blaze", abKatana: "Katana", abPunch: "Poing", abGravBlade: "Lame Grav",
     abTidal: "Marée", abDash: "Ruée", abLight: "Éclair", abTele: "Téléport", abGravShift: "Zéro Grav",
@@ -2502,8 +2542,10 @@ const I18N = {
     greenDesc: "¡Tempestad Esmeralda! [Z] Doble Katana. [X] 6 Rayos (60 Jon). [C] Torbellino. [F] Dragón. [Q Nv.4] Tempestad.",
     yellowDesc: "¡Golpeador Dorado! Pasivo +50 Jon/10s. [Z] Puño Trueno. [X] Teletransporte. [C] Destello. [F] Sobrecarga. [Q Nv.6] Cenit.",
     purpleDesc: "¡Señor de la gravedad! [Z] Hoja Gravedad (30 Jon). [X] Gravedad Cero 10s (¡todos flotan excepto tú!). [C] Orbe Morado (congela 3s al golpear). [F] Impacto Gravedad (35 Jon). [Q Nv.8] Vacío Singular (50% HP).",
-    fatmanName: "Fatman",
+    fatmanName: "Herald",
     fatmanDesc: "¡Gigante amarillo peso pesado! Más grande que los luchadores, más pequeño que los jefes. [Z] Punch (15 dmg). [X] Stomach punch (30 dmg). [C] Fat punch (50 dmg). [F] Fat flight (60 dmg). [Q] Fat jump (150 dmg).",
+    duneName: "Dune",
+    duneDesc: "¡Guerrero de arena con 2 puños gigantes flotantes y medidor de Arena! [Z] Sand punch (24 dmg). [X] Sand trap (18 dmg + inmoviliza 2s). [C] Sand storm (8 dmg/s y recarga Arena 5s). [F] Black rage (arena negra, menos CD y sin gasto de Arena 7s). [Q Nv.4] Pyramid technique (85 dmg).",
     flame: "Fuego", rain: "Lluvia", turtle: "Tortuga", gravLock: "Bloqueo", zeroGrav: "Gravedad 0",
     abAtk: "Corte Agua", abBlade: "Hoja Blaze", abKatana: "Katana", abPunch: "Puño", abGravBlade: "Hoja Grav",
     abTidal: "Marea", abDash: "Carrera", abLight: "Rayo", abTele: "Teletrans.", abGravShift: "Gravedad 0",
@@ -2590,8 +2632,10 @@ const I18N = {
     greenDesc: "Tempestade Esmeralda! [Z] Katana Dupla. [X] 6 Raios (60 Jon). [C] Redemoinho. [F] Dragão. [Q Nv.4] Tempestade.",
     yellowDesc: "Atacante Dourado! Passivo +50 Jon/10s. [Z] Soco Trovão. [X] Teleporte. [C] Clarão. [F] Sobrecarga. [Q Nv.6] Zênite.",
     purpleDesc: "Mestre da gravidade! [Z] Lâmina Gravidade (30 Jon). [X] Gravidade Zero 10s (todos flutuam exceto você!). [C] Orbe Roxo (congela 3s ao acertar). [F] Impacto Gravidade (35 Jon). [Q Nv.8] Vazio Singular (50% HP).",
-    fatmanName: "Fatman",
+    fatmanName: "Herald",
     fatmanDesc: "Gigante amarelo peso-pesado! Maior que lutadores, menor que chefes. [Z] Punch (15 dmg). [X] Stomach punch (30 dmg). [C] Fat punch (50 dmg). [F] Fat flight (60 dmg). [Q] Fat jump (150 dmg).",
+    duneName: "Dune",
+    duneDesc: "Guerreiro de areia com 2 punhos gigantes flutuantes e medidor de Areia! [Z] Sand punch (24 dmg). [X] Sand trap (18 dmg + prende 2s). [C] Sand storm (8 dmg/s e recarrega Areia 5s). [F] Black rage (areia negra, CD menor e sem gasto de Areia 7s). [Q Nv.4] Pyramid technique (85 dmg).",
     flame: "Chama", rain: "Chuva", turtle: "Tartaruga", gravLock: "Trava Grav", zeroGrav: "Gravidade 0",
     abAtk: "Corte d'Água", abBlade: "Lâmina Blaze", abKatana: "Katana", abPunch: "Soco", abGravBlade: "Lâmina Grav",
     abTidal: "Maré", abDash: "Avanço", abLight: "Relâmpago", abTele: "Teleporte", abGravShift: "Gravidade 0",
@@ -2659,7 +2703,7 @@ const I18N = {
 };
 
 const UPGRADE_COSTS = [20, 40, 70, 150, 400, 650, 950, 1300, 1750, 2300];
-const FIGHTER_PRICES = { hydro: 150, yellow: 500, purple: 750, green: 1000, fatman: 1000, surgeon: 1200 };
+const FIGHTER_PRICES = { hydro: 150, yellow: 500, purple: 750, dune: 850, green: 1000, fatman: 1000, surgeon: 1200 };
 
 const FIGHTERS = {
   red: {
@@ -2712,6 +2756,14 @@ const FIGHTERS = {
     speed: 330, jumpForce: -660,
     basicDmg: 15, basicCd: 0.42, sp1Cd: 6, sp2Cd: 9, sp3Cd: 13, secretCd: 20, secretReqLv: 0, secretKey: "abFatJump",
     abilities: { z: "abFatPunch", x: "abStomachPunch", c: "abFatSlamPunch", f: "abFatFlight", q: "abFatJump" }
+  },
+  dune: {
+    id: "dune", nameKey: "duneName", descKey: "duneDesc",
+    img: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2218%22 fill=%22%231c1308%22/%3E%3Cpolygon points=%2264,18 112,108 16,108%22 fill=%22%2392400e%22 opacity=%220.42%22/%3E%3Ccircle cx=%2264%22 cy=%2238%22 r=%2216%22 fill=%22%23eab676%22/%3E%3Crect x=%2260%22 y=%2254%22 width=%228%22 height=%2238%22 rx=%224%22 fill=%22%23eab676%22/%3E%3Ccircle cx=%2224%22 cy=%2262%22 r=%2215%22 fill=%22%23d97706%22 stroke=%22%23fde68a%22 stroke-width=%223%22/%3E%3Ccircle cx=%22104%22 cy=%2262%22 r=%2215%22 fill=%22%23d97706%22 stroke=%22%23fde68a%22 stroke-width=%223%22/%3E%3Ccircle cx=%2270%22 cy=%2237%22 r=%223%22 fill=%22%23090d16%22/%3E%3C/svg%3E",
+    color: "#eab676", glow: "#d97706", baseJon: 330, maxStamina: 110, staminaRegen: 23, maxSand: 100,
+    speed: 375, jumpForce: -690,
+    basicDmg: 24, basicCd: 0.44, sp1Cd: 8, sp2Cd: 14, sp3Cd: 17, secretCd: 24, secretReqLv: 4, secretKey: "abPyramidTech",
+    abilities: { z: "abSandPunch", x: "abSandTrap", c: "abSandStorm", f: "abBlackRage", q: "abPyramidTech" }
   }
 };
 
@@ -2766,6 +2818,7 @@ const BAG_LOOT_TABLE = [
   { type: "fighter", id: "green", weight: 0.8 },
   { type: "fighter", id: "yellow", weight: 2.5 },
   { type: "fighter", id: "purple", weight: 1.2 },
+  { type: "fighter", id: "dune", weight: 1.2 },
   { type: "zone", id: "zone2", weight: 3.0 },
   { type: "zone", id: "zone3", weight: 0.5 }
 ];
@@ -2780,7 +2833,7 @@ const DEFAULT_SAVE = {
   bags: 1,
   unlockedFighters: ["red"],
   unlockedZones: ["zone1", "zone4"],
-  upgrades: { red: 0, hydro: 0, green: 0, yellow: 0, purple: 0, surgeon: 0, fatman: 0 },
+  upgrades: { red: 0, hydro: 0, green: 0, yellow: 0, purple: 0, surgeon: 0, fatman: 0, dune: 0 },
   fatmanPriceInit: true,
   wins: 0,
   highestRankClaimed: 0,
@@ -4766,6 +4819,7 @@ let projectiles = [];
 let lightningBolts = [];
 let floatingTexts = [];
 let waveEffects = [];
+let sandTraps = [];
 let activeCutscene = null;
 let dayNightTime = 0;
 let canvasTouchStartY = null;
@@ -4933,6 +4987,14 @@ function createFighterEntity(slot, fighterId, upgradeLv, isBot, team = 0, spawnX
     infernoTimer: 0,
     fatFlightTimer: 0,
     fatFlightHitSlots: [],
+    sand: cfg.maxSand || 100,
+    maxSand: cfg.maxSand || 100,
+    sandLockTimer: 0,
+    sandStormTimer: 0,
+    sandStormTickAccum: 0,
+    blackRageTimer: 0,
+    duneFistSide: 0,
+    dunePunchTimer: 0,
     poisonTimer: 0, poisonTickAccum: 0,
     bleedTimer: 0, bleedTickAccum: 0,
     legCutTimer: 0, armCutTimer: 0, highlightedPart: null, partGlowTimer: 0,
@@ -5015,6 +5077,14 @@ function createBossEntity(slot, bossTemplate, difficultyLv) {
     infernoTimer: 0,
     fatFlightTimer: 0,
     fatFlightHitSlots: [],
+    sand: 100,
+    maxSand: 100,
+    sandLockTimer: 0,
+    sandStormTimer: 0,
+    sandStormTickAccum: 0,
+    blackRageTimer: 0,
+    duneFistSide: 0,
+    dunePunchTimer: 0,
     poisonTimer: 0, poisonTickAccum: 0,
     bleedTimer: 0, bleedTickAccum: 0,
     legCutTimer: 0, armCutTimer: 0, highlightedPart: null, partGlowTimer: 0,
@@ -5082,6 +5152,7 @@ function launchCombatEngine(isOnline, modeOverride = null) {
   lightningBolts = [];
   floatingTexts = [];
   waveEffects = [];
+  sandTraps = [];
   activeCutscene = null;
   reserveQueue = [];
   shakeTimer = 0;
@@ -5214,6 +5285,10 @@ function setupCombatHud(p1, p2) {
     document.getElementById(`t-sub-${k}`).textContent = label.slice(0, 6).toUpperCase();
   });
   document.getElementById("ab-name-dash").textContent = t("abDashAct");
+  const p1SandWrap = document.getElementById("hud-p1-sand-wrap");
+  const p2SandWrap = document.getElementById("hud-p2-sand-wrap");
+  if (p1SandWrap) p1SandWrap.style.display = p1.id === "dune" ? "block" : "none";
+  if (p2SandWrap) p2SandWrap.style.display = p2.id === "dune" ? "block" : "none";
 }
 
 function exitMatchEarly() {
@@ -5356,6 +5431,9 @@ function executeFighterAction(actor, target, act) {
 
   // JUMP (also supports Admin morphed Boss)
   if (act === "jump") {
+    if ((actor.gravLockTimer > 0 || actor.sandLockTimer > 0) && !(isAdmSelf && adminPowers.godMode)) {
+      return;
+    }
     if (actor.jumpsLeft > 0 || (isAdmSelf && adminPowers.noCooldowns)) {
       const jumpMult = (isAdmSelf && adminPowers.speedBoost) ? 1.32 : 1.0;
       actor.vy = actor.cfg.jumpForce * jumpMult * actor.gravDir;
@@ -5374,10 +5452,12 @@ function executeFighterAction(actor, target, act) {
 
   if (!target) target = getNearestOpponent(actor);
 
-  if (actor.gravLockTimer > 0 && act !== "q" && !(isAdmSelf && adminPowers.godMode)) {
-    addFloatingText(actor.x, actor.y - 135, `🔒 ${t("gravLock")}`, "#c084fc");
+  if ((actor.gravLockTimer > 0 || actor.sandLockTimer > 0) && act !== "q" && !(isAdmSelf && adminPowers.godMode)) {
+    addFloatingText(actor.x, actor.y - 135, actor.sandLockTimer > 0 ? "⏳ SAND TRAP!" : `🔒 ${t("gravLock")}`, actor.sandLockTimer > 0 ? "#eab676" : "#c084fc");
     return;
   }
+
+  const rageCdScale = (actor.id === "dune" && actor.blackRageTimer > 0) ? 0.52 : 1.0;
 
   // DASH
   if (act === "dash") {
@@ -5388,7 +5468,7 @@ function executeFighterAction(actor, target, act) {
     }
     if (!(isAdmSelf && adminPowers.noCooldowns)) {
       actor.stamina -= DASH_COST;
-      actor.cd.dash = actor.maxCd.dash;
+      actor.cd.dash = actor.maxCd.dash * rageCdScale;
     }
     actor.dashTimer = 0.22;
     actor.invulnTimer = 0.24;
@@ -5408,6 +5488,16 @@ function executeFighterAction(actor, target, act) {
 
   if (actor.cd[act] > 0 && !(isAdmSelf && adminPowers.noCooldowns)) return;
 
+  const isFreeSand = (actor.id === "dune" && actor.blackRageTimer > 0) || (isAdmSelf && adminPowers.noCooldowns);
+  if (actor.id === "dune") {
+    const sandCosts = { x: 20, c: 0, f: 25, q: 35 };
+    const reqSand = sandCosts[act];
+    if (reqSand && !isFreeSand && actor.sand < reqSand) {
+      if (actor.slot === 0) addFloatingText(actor.x, actor.y - 138, `⏳ LOW ${t("sandMeter").toUpperCase()}!`, "#eab676");
+      return;
+    }
+  }
+
   if (target && target.x !== actor.x) {
     actor.facing = target.x > actor.x ? 1 : -1;
   }
@@ -5417,31 +5507,47 @@ function executeFighterAction(actor, target, act) {
 
   // ---------------- Z: BASIC ATTACK ----------------
   if (act === "z") {
-    actor.cd.z = actor.maxCd.z;
+    actor.cd.z = actor.maxCd.z * rageCdScale;
     actor.attackAnim = 0.32;
     actor.attackType = "z";
-    playSfx(actor.id === "red" || actor.id === "green" || actor.id === "hydro" || actor.id === "purple" ? "slash" : "hit");
-    const reach = actor.id === "fatman" ? 142 : (actor.id === "green" || actor.id === "red" || actor.id === "hydro" || actor.id === "surgeon" ? 138 : 116);
-    spawnSlashArc(actor.x + actor.facing * 56, actor.y - 68, actor.facing, actor.cfg.color);
-
-    if (target && dist <= reach && vertDist < 105) {
-      const dmg = Math.round(actor.cfg.basicDmg * actor.dmgMult);
-      dealDamage(actor, target, dmg, actor.facing * 260, -140);
-      if (actor.id === "surgeon") {
-        spawnParticles(target.x, target.y - 70, "#e0f2fe", 12, 190);
-        addFloatingText(target.x, target.y - 135, "🧼 CLEAN HIT", "#e0f2fe");
+    if (actor.id === "dune") {
+      actor.duneFistSide = actor.duneFistSide === 0 ? 1 : 0;
+      actor.dunePunchTimer = 0.28;
+      const hasSand = isFreeSand || actor.sand >= 6;
+      if (hasSand && !isFreeSand) actor.sand = Math.max(0, actor.sand - 6);
+      const sandColor = actor.blackRageTimer > 0 ? "#334155" : "#eab676";
+      playSfx("hit");
+      const reach = hasSand ? 160 : 126;
+      spawnParticles(actor.x + actor.facing * 78, actor.y - 76, sandColor, hasSand ? 16 : 8, 220);
+      if (target && dist <= reach && vertDist < 115) {
+        const basePunch = hasSand ? actor.cfg.basicDmg : 10;
+        const dmg = Math.round(basePunch * actor.dmgMult);
+        dealDamage(actor, target, dmg, actor.facing * (hasSand ? 310 : 180), -150);
       }
-      if (actor.id === "red") {
-        target.flameTimer = 5.0;
-        target.flameTickAccum = 0;
-        addFloatingText(target.x, target.y - 135, `🔥 ${t("flame")} 5s`, "#fb923c");
+    } else {
+      playSfx(actor.id === "red" || actor.id === "green" || actor.id === "hydro" || actor.id === "purple" ? "slash" : "hit");
+      const reach = actor.id === "fatman" ? 142 : (actor.id === "green" || actor.id === "red" || actor.id === "hydro" || actor.id === "surgeon" ? 138 : 116);
+      spawnSlashArc(actor.x + actor.facing * 56, actor.y - 68, actor.facing, actor.cfg.color);
+
+      if (target && dist <= reach && vertDist < 105) {
+        const dmg = Math.round(actor.cfg.basicDmg * actor.dmgMult);
+        dealDamage(actor, target, dmg, actor.facing * 260, -140);
+        if (actor.id === "surgeon") {
+          spawnParticles(target.x, target.y - 70, "#e0f2fe", 12, 190);
+          addFloatingText(target.x, target.y - 135, "🧼 CLEAN HIT", "#e0f2fe");
+        }
+        if (actor.id === "red") {
+          target.flameTimer = 5.0;
+          target.flameTickAccum = 0;
+          addFloatingText(target.x, target.y - 135, `🔥 ${t("flame")} 5s`, "#fb923c");
+        }
       }
     }
   }
 
   // ---------------- X: SPECIAL 1 ----------------
   else if (act === "x") {
-    actor.cd.x = actor.maxCd.x;
+    actor.cd.x = actor.maxCd.x * rageCdScale;
     actor.attackAnim = 0.36;
     actor.attackType = "x";
 
@@ -5539,12 +5645,34 @@ function executeFighterAction(actor, target, act) {
         dealDamage(actor, target, dmg, actor.facing * 480, -210);
         addFloatingText(target.x, target.y - 145, "💥 STOMACH PUNCH!", "#fde047");
       }
+    } else if (actor.id === "dune") {
+      // DUNE [X]: Sand trap — places a sand pit under himself that locks stepping opponents for 2s
+      if (!isFreeSand) actor.sand = Math.max(0, actor.sand - 20);
+      playSfx("shield");
+      const ownTraps = sandTraps.filter(tr => tr.owner === actor.slot);
+      if (ownTraps.length >= 2) {
+        const oldestIdx = sandTraps.findIndex(tr => tr.owner === actor.slot);
+        if (oldestIdx !== -1) sandTraps.splice(oldestIdx, 1);
+      }
+      const trapColor = actor.blackRageTimer > 0 ? "#1e293b" : "#eab676";
+      sandTraps.push({
+        owner: actor.slot,
+        ownerTeam: actor.team,
+        x: actor.x,
+        y: FLOOR_Y,
+        radius: 62,
+        life: 12.0,
+        color: trapColor,
+        dmg: Math.round(18 * actor.dmgMult)
+      });
+      spawnParticles(actor.x, FLOOR_Y - 10, trapColor, 22, 180);
+      addFloatingText(actor.x, actor.y - 135, "⏳ SAND TRAP!", trapColor);
     }
   }
 
   // ---------------- C: SPECIAL 2 ----------------
   else if (act === "c") {
-    actor.cd.c = actor.maxCd.c;
+    actor.cd.c = actor.maxCd.c * rageCdScale;
     actor.attackAnim = 0.36;
     actor.attackType = "c";
 
@@ -5630,12 +5758,19 @@ function executeFighterAction(actor, target, act) {
         dealDamage(actor, target, dmg, actor.facing * 660, -340);
         addFloatingText(target.x, target.y - 155, "👊 FAT PUNCH!", "#facc15");
       }
+    } else if (actor.id === "dune") {
+      // DUNE [C]: Sand storm — arena turns pale, damages opponents (8 dmg/s) and refills Sand Meter (+18/s) for 5s
+      playSfx("heal");
+      actor.sandStormTimer = 5.0;
+      actor.sandStormTickAccum = 0;
+      spawnParticles(WORLD_WIDTH / 2, WORLD_HEIGHT / 2, "#fde68a", 40, 340);
+      addFloatingText(actor.x, actor.y - 145, "🌪️ SAND STORM!", "#fde68a");
     }
   }
 
   // ---------------- F: SPECIAL 3 ----------------
   else if (act === "f") {
-    actor.cd.f = actor.maxCd.f;
+    actor.cd.f = actor.maxCd.f * rageCdScale;
     actor.attackAnim = 0.36;
     actor.attackType = "f";
 
@@ -5713,26 +5848,41 @@ function executeFighterAction(actor, target, act) {
       actor.vx = actor.facing * 940;
       spawnParticles(actor.x, actor.y - 75, "#facc15", 30, 280);
       addFloatingText(actor.x, actor.y - 165, "🚀 FAT FLIGHT!", "#fde047");
+    } else if (actor.id === "dune") {
+      // DUNE [F]: Black rage — turns sand black for 7s, shortens cooldowns, abilities cost 0 Sand
+      if (!isFreeSand) actor.sand = Math.max(0, actor.sand - 25);
+      playSfx("secret");
+      actor.blackRageTimer = 7.0;
+      ["z", "x", "c", "q", "dash"].forEach(k => {
+        if (actor.cd[k] > 0) actor.cd[k] *= 0.55;
+      });
+      actor.cd.f = actor.maxCd.f * 0.52;
+      triggerScreenShake(10, 0.2);
+      spawnParticles(actor.x, actor.y - 70, "#1e293b", 34, 290);
+      addFloatingText(actor.x, actor.y - 155, "🖤 BLACK RAGE!", "#cbd5e1");
     }
   }
 
   // ---------------- Q: SECRET MOVE WITH CUTSCENE ----------------
   else if (act === "q") {
-    actor.cd.q = actor.maxCd.q;
+    if (actor.id === "dune" && !isFreeSand) {
+      actor.sand = Math.max(0, actor.sand - 35);
+    }
+    actor.cd.q = actor.maxCd.q * rageCdScale;
     actor.attackAnim = 1.15;
     actor.attackType = "q";
-    actor.invulnTimer = 1.3;
+    actor.invulnTimer = actor.id === "dune" ? 2.5 : 1.3;
     playSfx("laserCharge");
 
-    const cutsceneLength = actor.id === "surgeon" ? 2.8 : 1.15;
+    const cutsceneLength = actor.id === "surgeon" ? 2.8 : (actor.id === "dune" ? 2.35 : 1.15);
     activeCutscene = {
       actorSlot: actor.slot,
       timer: cutsceneLength,
       maxTimer: cutsceneLength,
       executed: false,
       title: t(actor.cfg.secretKey),
-      color: actor.cfg.color,
-      style: actor.id === "surgeon" ? "surgeon" : "standard"
+      color: (actor.id === "dune" && actor.blackRageTimer > 0) ? "#94a3b8" : actor.cfg.color,
+      style: actor.id === "surgeon" ? "surgeon" : (actor.id === "dune" ? "dune" : "standard")
     };
   }
 }
@@ -5821,6 +5971,22 @@ function executeSecretTechnique(actor, target) {
       dealDamage(actor, enemy, dmg, dir * 560, -420);
     });
     addFloatingText(target.x, target.y - 175, "💛 FAT JUMP!", "#fde047");
+  } else if (actor.id === "dune") {
+    // DUNE [Q]: Pyramid technique — massive sand pyramid shatter explosion across arena
+    const waveCol = actor.blackRageTimer > 0 ? "#475569" : "#eab676";
+    waveEffects.push({ x: WORLD_WIDTH / 2 - 40, y: FLOOR_Y, vx: -920, color: waveCol, height: 210, life: 0.9 });
+    waveEffects.push({ x: WORLD_WIDTH / 2 + 40, y: FLOOR_Y, vx: 920, color: waveCol, height: 210, life: 0.9 });
+    triggerScreenShake(26, 0.55);
+    spawnParticles(WORLD_WIDTH / 2, FLOOR_Y - 160, waveCol, 85, 520);
+    spawnParticles(WORLD_WIDTH / 2, FLOOR_Y - 60, "#fde68a", 45, 420);
+    const dmg = Math.round(85 * actor.dmgMult);
+    fighters.forEach(enemy => {
+      if (enemy.team !== actor.team && enemy.jon > 0) {
+        const pushDir = enemy.x >= WORLD_WIDTH / 2 ? 1 : -1;
+        dealDamage(actor, enemy, dmg, pushDir * 600, -390);
+      }
+    });
+    addFloatingText(WORLD_WIDTH / 2, FLOOR_Y - 210, "🔺 PYRAMID TECHNIQUE!", "#fde68a");
   }
 }
 
@@ -6044,28 +6210,44 @@ function updateSimulation(dt) {
     const opp = getNearestOpponent(f);
     f.animTime += dt;
 
-    // Stamina regeneration
+    // Stamina & Sand Meter regeneration
     if (f.slot === 0 && isAdminActive() && adminPowers.noCooldowns) {
       f.stamina = f.maxStamina;
+      if (f.id === "dune") f.sand = f.maxSand;
       ["z", "x", "c", "f", "q", "dash"].forEach(k => { f.cd[k] = 0; });
     } else {
       f.stamina = Math.min(f.maxStamina, f.stamina + f.staminaRegen * dt);
+      if (f.id === "dune") {
+        f.sand = Math.min(f.maxSand, f.sand + 4 * dt);
+      }
+      const cdTickMult = (f.id === "dune" && f.blackRageTimer > 0) ? 1.85 : 1.0;
       // Cooldowns & timers
       ["z", "x", "c", "f", "q", "dash"].forEach(k => {
-        if (f.cd[k] > 0) f.cd[k] = Math.max(0, f.cd[k] - dt);
+        if (f.cd[k] > 0) f.cd[k] = Math.max(0, f.cd[k] - dt * cdTickMult);
       });
     }
     if (f.attackAnim > 0) f.attackAnim = Math.max(0, f.attackAnim - dt);
+    if (f.dunePunchTimer > 0) f.dunePunchTimer = Math.max(0, f.dunePunchTimer - dt);
     if (f.hurtFlash > 0) f.hurtFlash = Math.max(0, f.hurtFlash - dt);
     if (f.invulnTimer > 0) f.invulnTimer = Math.max(0, f.invulnTimer - dt);
     if (f.infernoTimer > 0) f.infernoTimer = Math.max(0, f.infernoTimer - dt);
+    if (f.blackRageTimer > 0) {
+      f.blackRageTimer = Math.max(0, f.blackRageTimer - dt);
+      if (Math.random() < 0.45) spawnParticles(f.x + (Math.random() - 0.5) * 44, f.y - 68, "#334155", 1, 95);
+    }
     if (f.dashTimer > 0) f.dashTimer = Math.max(0, f.dashTimer - dt);
 
-    // Gravity Lock timer
+    // Gravity Lock & Sand Trap Lock timers
     if (f.gravLockTimer > 0) {
       f.gravLockTimer = Math.max(0, f.gravLockTimer - dt);
       f.vx = 0;
       f.vy = 0;
+    }
+    if (f.sandLockTimer > 0) {
+      f.sandLockTimer = Math.max(0, f.sandLockTimer - dt);
+      f.vx = 0;
+      f.vy = 0;
+      if (Math.random() < 0.3) spawnParticles(f.x + (Math.random() - 0.5) * 26, FLOOR_Y - 18, "#eab676", 1, 70);
     }
 
     // Zero Gravity 10s effect (everyone else drifts upward/floats while user can move)
@@ -6175,12 +6357,46 @@ function updateSimulation(dt) {
       }
     }
 
+    // Dune Sand Storm (arena turns pale, deals 8 dmg/s to opponents, refills user's Sand Meter +18/s)
+    if (f.sandStormTimer > 0) {
+      f.sandStormTimer = Math.max(0, f.sandStormTimer - dt);
+      f.sandStormTickAccum += dt;
+      f.sand = Math.min(f.maxSand, f.sand + 18 * dt);
+      if (Math.random() < 0.85) {
+        const stormCol = f.blackRageTimer > 0 ? "#475569" : "#fde68a";
+        particles.push({
+          x: Math.random() * 80,
+          y: 120 + Math.random() * (FLOOR_Y - 120),
+          vx: 580 + Math.random() * 320,
+          vy: (Math.random() - 0.5) * 60,
+          color: stormCol,
+          size: 2.5 + Math.random() * 3,
+          life: 0.75
+        });
+      }
+      if (f.sandStormTickAccum >= 1.0) {
+        f.sandStormTickAccum -= 1.0;
+        const stormDmg = Math.round(8 * f.dmgMult);
+        for (const enemy of fighters) {
+          if (enemy.team !== f.team && enemy.jon > 0) {
+            if (enemy.slot === 0 && isAdminActive() && adminPowers.godMode) continue;
+            enemy.jon = Math.max(0, enemy.jon - stormDmg);
+            addFloatingText(enemy.x, enemy.y - 128, `-${stormDmg} 🌪️`, "#fde68a");
+            if (enemy.jon <= 0) {
+              checkTeamVictoryState();
+              if (!matchActive) return;
+            }
+          }
+        }
+      }
+    }
+
     // Movement
     const speedMult = (f.infernoTimer > 0 ? 1.22 : 1.0) * ((f.slot === 0 && isAdminActive() && adminPowers.speedBoost) ? 1.8 : 1.0);
     const injurySlow = f.legCutTimer > 0 ? 0.58 : 1.0;
     const moveSpeed = f.cfg.speed * speedMult * injurySlow;
 
-    if (f.gravLockTimer <= 0) {
+    if (f.gravLockTimer <= 0 && f.sandLockTimer <= 0) {
       if (f.fatFlightTimer > 0) {
         f.fatFlightTimer = Math.max(0, f.fatFlightTimer - dt);
         f.vx = f.facing * 920;
@@ -6267,6 +6483,33 @@ function updateSimulation(dt) {
   });
   waveEffects = waveEffects.filter(w => w.life > 0);
 
+  // Dune Sand Traps on floor
+  sandTraps.forEach(tr => {
+    tr.life -= dt;
+    if (tr.life <= 0) return;
+    for (const target of fighters) {
+      if (target.slot !== tr.owner && target.team !== tr.ownerTeam && target.jon > 0) {
+        if (Math.abs(target.x - tr.x) <= tr.radius && target.y >= FLOOR_Y - 45) {
+          if (target.invulnTimer > 0 || (target.slot === 0 && isAdminActive() && adminPowers.godMode)) {
+            continue;
+          }
+          const caster = fighters[tr.owner] || fighters[0];
+          dealDamage(caster, target, tr.dmg, 0, 0);
+          target.sandLockTimer = 2.0;
+          target.vx = 0;
+          target.vy = 0;
+          playSfx("shield");
+          triggerScreenShake(9, 0.18);
+          spawnParticles(target.x, FLOOR_Y - 25, tr.color, 30, 250);
+          addFloatingText(target.x, target.y - 145, "⏳ LOCKED 2s!", "#fde68a");
+          tr.life = 0;
+          break;
+        }
+      }
+    }
+  });
+  sandTraps = sandTraps.filter(tr => tr.life > 0);
+
   projectiles.forEach(p => {
     p.x += p.vx * dt;
     if (p.vy !== undefined) p.y += p.vy * dt;
@@ -6345,7 +6588,12 @@ function updateSimulation(dt) {
         attackAnim: me.attackAnim,
         attackType: me.attackType,
         dashTimer: me.dashTimer,
-        infernoTimer: me.infernoTimer
+        infernoTimer: me.infernoTimer,
+        sand: me.sand,
+        maxSand: me.maxSand,
+        blackRageTimer: me.blackRageTimer,
+        sandStormTimer: me.sandStormTimer,
+        sandLockTimer: me.sandLockTimer
       });
     }
   }
@@ -6367,13 +6615,18 @@ function applyRemoteState(data) {
   opp.attackType = data.attackType;
   opp.dashTimer = data.dashTimer;
   opp.infernoTimer = data.infernoTimer;
+  if (data.sand !== undefined) opp.sand = data.sand;
+  if (data.maxSand !== undefined) opp.maxSand = data.maxSand;
+  if (data.blackRageTimer !== undefined) opp.blackRageTimer = data.blackRageTimer;
+  if (data.sandStormTimer !== undefined) opp.sandStormTimer = data.sandStormTimer;
+  if (data.sandLockTimer !== undefined) opp.sandLockTimer = data.sandLockTimer;
   if (opp.jon <= 0 && matchActive) {
     checkTeamVictoryState();
   }
 }
 
 function updateBotAI(bot, target, dt, moveSpeed) {
-  if (!target || bot.gravLockTimer > 0 || bot.zeroGravTimer > 0) return;
+  if (!target || bot.gravLockTimer > 0 || bot.sandLockTimer > 0 || bot.zeroGravTimer > 0) return;
   bot.aiDecisionTimer -= dt;
   const dx = target.x - bot.x;
   const absDx = Math.abs(dx);
@@ -6410,7 +6663,9 @@ function updateBotAI(bot, target, dt, moveSpeed) {
     if (bot.grounded && Math.random() < 0.25) {
       executeFighterAction(bot, target, "jump");
     }
-    if (absDx < 140 && bot.cd.z <= 0 && Math.random() < 0.65) {
+    if (bot.id === "dune" && bot.sand < 25 && bot.cd.c <= 0) {
+      executeFighterAction(bot, target, "c");
+    } else if (absDx < 155 && bot.cd.z <= 0 && Math.random() < 0.65) {
       executeFighterAction(bot, target, "z");
     } else if (absDx < 340 && bot.cd.x <= 0 && Math.random() < 0.35) {
       executeFighterAction(bot, target, "x");
@@ -6441,6 +6696,26 @@ function updateCombatHud() {
   document.getElementById("hud-p1-hp").style.width = `${p1HpPct}%`;
   document.getElementById("hud-p1-jon-text").textContent = `${t("jon")}: ${Math.ceil(p1.jon)} / ${p1.maxJon}`;
   document.getElementById("hud-p1-stamina").style.width = `${Math.max(0, Math.min(100, (p1.stamina / p1.maxStamina) * 100))}%`;
+
+  const updateSandHud = (prefix, fighter) => {
+    const wrap = document.getElementById(`hud-${prefix}-sand-wrap`);
+    const fill = document.getElementById(`hud-${prefix}-sand`);
+    const txt = document.getElementById(`hud-${prefix}-sand-text`);
+    if (!wrap || !fill || !txt) return;
+    if (fighter.id === "dune") {
+      wrap.style.display = "block";
+      const pct = Math.max(0, Math.min(100, (fighter.sand / fighter.maxSand) * 100));
+      fill.style.width = `${pct}%`;
+      fill.classList.toggle("black-rage", fighter.blackRageTimer > 0);
+      txt.textContent = fighter.blackRageTimer > 0
+        ? `🖤 ${t("sandMeter")}: ∞ (${fighter.blackRageTimer.toFixed(1)}s)`
+        : `⏳ ${t("sandMeter")}: ${Math.floor(fighter.sand)} / ${fighter.maxSand}`;
+    } else {
+      wrap.style.display = "none";
+    }
+  };
+  updateSandHud("p1", p1);
+  updateSandHud("p2", p2);
 
   document.getElementById("hud-p2-img").src = p2.cfg.img;
   document.getElementById("hud-p2-name").textContent = p2.isBoss ? p2.cfg.nameKey : t(p2.cfg.nameKey);
@@ -6480,6 +6755,9 @@ function updateCombatHud() {
     if (f.rainTimer > 0) tags.push(`🌧️ ${f.rainTimer.toFixed(1)}s`);
     if (f.turtlePet && f.turtlePet.hp > 0) tags.push(`🐢 ${f.turtlePet.hp}HP`);
     if (f.gravLockTimer > 0) tags.push(`🔒 ${f.gravLockTimer.toFixed(1)}s`);
+    if (f.sandLockTimer > 0) tags.push(`⏳ TRAP ${f.sandLockTimer.toFixed(1)}s`);
+    if (f.sandStormTimer > 0) tags.push(`🌪️ STORM ${f.sandStormTimer.toFixed(1)}s`);
+    if (f.blackRageTimer > 0) tags.push(`🖤 RAGE ${f.blackRageTimer.toFixed(1)}s`);
     if (f.zeroGravTimer > 0) tags.push(`🌌 ${f.zeroGravTimer.toFixed(1)}s`);
     if (f.infernoTimer > 0) tags.push(`⚡ ${f.infernoTimer.toFixed(1)}s`);
     if (f.poisonTimer > 0) tags.push(`☠ POISON ${f.poisonTimer.toFixed(1)}s`);
@@ -7068,6 +7346,193 @@ function drawFatmanEntity(f) {
   ctx.restore();
 }
 
+function drawGiantSandFist(fx, fy, facing, fillCol, rimCol, scale = 1.0, activePunch = false) {
+  ctx.save();
+  ctx.translate(fx, fy);
+  ctx.scale(facing * scale, scale);
+  ctx.fillStyle = fillCol;
+  ctx.strokeStyle = rimCol;
+  ctx.lineWidth = 3;
+  // Floating sand fist body + knuckles
+  ctx.beginPath();
+  ctx.roundRect(-18, -16, 36, 32, 10);
+  ctx.fill();
+  ctx.stroke();
+  for (let k = -1; k <= 1; k++) {
+    ctx.beginPath();
+    ctx.arc(17, k * 9, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.ellipse(-3, -17, 10, 6, 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // Swirling trailing sand specks behind detached fist
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = rimCol;
+  for (let s = 0; s < 3; s++) {
+    ctx.beginPath();
+    ctx.arc(-24 - s * 7, (s - 1) * 8 + (activePunch ? 0 : Math.sin(dayNightTime * 7 + s) * 3), 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawDuneEntity(f, crossedArmsCutscene = false) {
+  const speed = Math.abs(f.vx);
+  const runCycle = speed > 25 && f.grounded ? Math.sin(f.animTime * 15) : 0;
+  const idleBob = f.grounded ? Math.sin(f.animTime * 4.5) * 2.5 : 0;
+  const isBlackRage = f.blackRageTimer > 0;
+
+  const mainColor = f.hurtFlash > 0 ? "#ffffff" : (isBlackRage ? "#18181b" : "#eab676");
+  const rimColor = f.hurtFlash > 0 ? "#ffffff" : (isBlackRage ? "#64748b" : "#b45309");
+  const glowColor = isBlackRage ? "#475569" : "#f59e0b";
+
+  // Ground shadow
+  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 28, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = mainColor;
+  ctx.fillStyle = mainColor;
+  ctx.lineWidth = 6.5;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.shadowColor = glowColor;
+  ctx.shadowBlur = isBlackRage ? 28 : 18;
+
+  if (isBlackRage) {
+    ctx.save();
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, -58, 42 + Math.sin(f.animTime * 18) * 4, 64, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const hipY = -40 + idleBob;
+  const shoulderY = -82 + idleBob;
+  const headY = -102 + idleBob;
+
+  // Sandy head
+  ctx.beginPath();
+  ctx.arc(0, headY, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = rimColor;
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  // Glowing eyes
+  ctx.fillStyle = isBlackRage ? "#f8fafc" : "#090d16";
+  ctx.beginPath();
+  ctx.ellipse(f.facing * 7, headY - 2, 4.5, 2.8, f.facing * -0.25, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Torso
+  ctx.strokeStyle = mainColor;
+  ctx.lineWidth = 6.5;
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY);
+  ctx.lineTo(0, hipY);
+  ctx.stroke();
+
+  // Legs
+  const legSwing = f.grounded && !crossedArmsCutscene ? runCycle * 22 : 12;
+  ctx.beginPath();
+  ctx.moveTo(0, hipY);
+  ctx.lineTo(-legSwing, -18);
+  ctx.lineTo(-legSwing - f.facing * 4, 0);
+  ctx.moveTo(0, hipY);
+  ctx.lineTo(legSwing, -18);
+  ctx.lineTo(legSwing + f.facing * 6, 0);
+  ctx.stroke();
+
+  // Arms: crossed during Pyramid Technique cutscene, relaxed/ready during combat
+  ctx.beginPath();
+  if (crossedArmsCutscene) {
+    ctx.moveTo(-16, shoulderY + 4);
+    ctx.lineTo(14, shoulderY + 20);
+    ctx.moveTo(16, shoulderY + 4);
+    ctx.lineTo(-14, shoulderY + 20);
+  } else {
+    const backArmX = -f.facing * 15 - runCycle * 8;
+    const frontArmX = f.facing * 17 + runCycle * 6;
+    ctx.moveTo(0, shoulderY);
+    ctx.lineTo(backArmX, shoulderY + 20);
+    ctx.moveTo(0, shoulderY);
+    ctx.lineTo(frontArmX, shoulderY + 18);
+  }
+  ctx.stroke();
+
+  // Sand particles drifting off Dune's sandy body
+  ctx.save();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = isBlackRage ? "#64748b" : "#fde68a";
+  for (let g = 0; g < 6; g++) {
+    const gx = Math.sin(f.animTime * 4 + g * 1.9) * 18;
+    const gy = -28 - ((f.animTime * 28 + g * 16) % 82);
+    ctx.beginPath();
+    ctx.arc(gx, gy, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // 2 Giant Detached Floating Sand Fists in the air (NOT connected to body)
+  const hoverA = Math.sin(f.animTime * 3.8) * 8;
+  const hoverB = Math.cos(f.animTime * 3.8) * 8;
+  const punchActive = f.dunePunchTimer > 0 && !crossedArmsCutscene;
+  const fist0Punch = punchActive && f.duneFistSide === 0;
+  const fist1Punch = punchActive && f.duneFistSide === 1;
+
+  const fist0X = crossedArmsCutscene ? -76 : (fist0Punch ? f.facing * 92 : -f.facing * 42);
+  const fist0Y = crossedArmsCutscene ? -86 + hoverA : (fist0Punch ? -76 : -102 + hoverA);
+  const fist1X = crossedArmsCutscene ? 76 : (fist1Punch ? f.facing * 92 : f.facing * 48);
+  const fist1Y = crossedArmsCutscene ? -86 + hoverB : (fist1Punch ? -76 : -92 + hoverB);
+
+  drawGiantSandFist(fist0X, fist0Y, crossedArmsCutscene ? -1 : f.facing, mainColor, rimColor, fist0Punch ? 1.18 : 1.0, fist0Punch);
+  drawGiantSandFist(fist1X, fist1Y, crossedArmsCutscene ? 1 : f.facing, mainColor, rimColor, fist1Punch ? 1.18 : 1.0, fist1Punch);
+
+  if (f.gravLockTimer > 0) {
+    ctx.save();
+    ctx.strokeStyle = "#c084fc";
+    ctx.shadowColor = "#a855f7";
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.ellipse(0, -56, 36, 12, 0.25, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (f.sandLockTimer > 0) {
+    ctx.save();
+    ctx.fillStyle = "rgba(217, 119, 6, 0.72)";
+    ctx.strokeStyle = "#fde68a";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-26, 0);
+    ctx.lineTo(-16, -42);
+    ctx.lineTo(16, -42);
+    ctx.lineTo(26, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (!crossedArmsCutscene) {
+    ctx.shadowBlur = 0;
+    ctx.font = "700 13px Orbitron, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = isBlackRage ? "#cbd5e1" : "#fde68a";
+    const labelText = f.slot === 0 ? (saveData.playerName || t("you")) : (f.team === 0 ? `${t("ally")} (${t(f.cfg.nameKey)})` : t(f.cfg.nameKey));
+    ctx.fillText(labelText, 0, headY - 30);
+  }
+}
+
 function drawStickman(f) {
   if (!f || f.jon <= 0) return;
 
@@ -7123,6 +7588,12 @@ function drawStickman(f) {
 
   if (f.id === "fatman") {
     drawFatmanEntity(f);
+    ctx.restore();
+    return;
+  }
+
+  if (f.id === "dune") {
+    drawDuneEntity(f);
     ctx.restore();
     return;
   }
@@ -7254,7 +7725,7 @@ function drawStickman(f) {
     ctx.restore();
   }
 
-  // Gravity Lock Ring visual around frozen fighter
+  // Gravity Lock & Sand Trap Lock visuals around frozen fighter
   if (f.gravLockTimer > 0) {
     ctx.save();
     ctx.strokeStyle = "#c084fc";
@@ -7266,6 +7737,21 @@ function drawStickman(f) {
     ctx.stroke();
     ctx.beginPath();
     ctx.ellipse(0, -56, 36, 12, -0.25, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (f.sandLockTimer > 0) {
+    ctx.save();
+    ctx.fillStyle = "rgba(217, 119, 6, 0.72)";
+    ctx.strokeStyle = "#fde68a";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-26, 0);
+    ctx.lineTo(-16, -42);
+    ctx.lineTo(16, -42);
+    ctx.lineTo(26, 0);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
     ctx.restore();
   }
@@ -7313,6 +7799,43 @@ function renderArena() {
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     ctx.restore();
   }
+
+  // Dune Sand Storm Pale Atmosphere & Sweeping Wind Streaks
+  const activeSandStormer = fighters.find(f => f.sandStormTimer > 0);
+  if (activeSandStormer) {
+    ctx.save();
+    const isDarkStorm = activeSandStormer.blackRageTimer > 0;
+    ctx.fillStyle = isDarkStorm ? "rgba(148, 163, 184, 0.22)" : "rgba(254, 243, 199, 0.34)";
+    ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+    ctx.strokeStyle = isDarkStorm ? "rgba(51, 65, 85, 0.45)" : "rgba(234, 182, 118, 0.48)";
+    ctx.lineWidth = 2.5;
+    for (let s = 0; s < 14; s++) {
+      const wx = ((dayNightTime * 720 + s * 137) % (WORLD_WIDTH + 220)) - 180;
+      const wy = 90 + ((s * 61) % (FLOOR_Y - 120));
+      ctx.beginPath();
+      ctx.moveTo(wx, wy);
+      ctx.lineTo(wx + 120, wy + 8);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Dune Sand Traps on Arena Floor
+  sandTraps.forEach(tr => {
+    ctx.save();
+    ctx.translate(tr.x, tr.y);
+    ctx.fillStyle = tr.color;
+    ctx.globalAlpha = 0.78;
+    ctx.beginPath();
+    ctx.ellipse(0, -3, tr.radius, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#fde68a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, -3, tr.radius * (0.55 + Math.sin(dayNightTime * 8) * 0.1), 6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  });
 
   // Tidal Waves (Hydro X and Q)
   waveEffects.forEach(w => {
@@ -7425,7 +7948,7 @@ function renderArena() {
   if (activeCutscene) {
     const actor = fighters[activeCutscene.actorSlot];
     ctx.save();
-    ctx.fillStyle = "rgba(3, 6, 16, 0.76)";
+    ctx.fillStyle = activeCutscene.style === "dune" ? "rgba(28, 20, 10, 0.84)" : "rgba(3, 6, 16, 0.76)";
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
     // Letterbox bars
@@ -7433,7 +7956,91 @@ function renderArena() {
     ctx.fillRect(0, 0, WORLD_WIDTH, 76);
     ctx.fillRect(0, WORLD_HEIGHT - 76, WORLD_WIDTH, 76);
 
-    if (actor) {
+    if (activeCutscene.style === "dune" && actor) {
+      const cx = WORLD_WIDTH / 2;
+      const cy = FLOOR_Y - 12;
+      const isBlack = actor.blackRageTimer > 0;
+      const pyrMain = isBlack ? "#1e293b" : "#d97706";
+      const pyrRim = isBlack ? "#94a3b8" : "#fde68a";
+      const progress = 1 - Math.max(0, activeCutscene.timer / activeCutscene.maxTimer);
+
+      // Background Sand Pyramid rises, then shatters and explodes!
+      ctx.save();
+      if (activeCutscene.timer > 1.15) {
+        const rise = Math.min(1, progress / 0.5);
+        const pyrH = 340 * rise;
+        const pyrW = 290 * rise;
+        const gradP = ctx.createLinearGradient(cx, cy - pyrH, cx, cy);
+        gradP.addColorStop(0, pyrRim);
+        gradP.addColorStop(1, pyrMain);
+        ctx.fillStyle = gradP;
+        ctx.strokeStyle = pyrRim;
+        ctx.lineWidth = 4;
+        ctx.shadowColor = pyrRim;
+        ctx.shadowBlur = 30;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - pyrH);
+        ctx.lineTo(cx + pyrW, cy);
+        ctx.lineTo(cx - pyrW, cy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        //Glowing crack lines forming before detonation
+        if (activeCutscene.timer < 1.65) {
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - pyrH * 0.85);
+          ctx.lineTo(cx - 42, cy - pyrH * 0.45);
+          ctx.lineTo(cx + 28, cy - pyrH * 0.15);
+          ctx.moveTo(cx + 15, cy - pyrH * 0.65);
+          ctx.lineTo(cx + 85, cy - pyrH * 0.25);
+          ctx.stroke();
+        }
+      } else {
+        // Pyramid destroyed & blowing up into expanding shockwave + flying shards!
+        const blast = Math.min(1, (1.15 - activeCutscene.timer) / 1.15);
+        const blastR = 90 + blast * 560;
+        const burstGrad = ctx.createRadialGradient(cx, cy - 160, 12, cx, cy - 160, blastR);
+        burstGrad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+        burstGrad.addColorStop(0.35, isBlack ? "rgba(100, 116, 139, 0.68)" : "rgba(251, 191, 36, 0.72)");
+        burstGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = burstGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 160, blastR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Flying destroyed pyramid triangles/shards
+        ctx.fillStyle = pyrMain;
+        ctx.strokeStyle = pyrRim;
+        ctx.lineWidth = 2.5;
+        for (let sh = 0; sh < 12; sh++) {
+          const ang = (sh / 12) * Math.PI * 2 + blast * 1.4;
+          const distS = 60 + blast * (240 + (sh % 3) * 85);
+          const sxP = cx + Math.cos(ang) * distS;
+          const syP = (cy - 170) + Math.sin(ang) * distS * 0.72;
+          ctx.save();
+          ctx.translate(sxP, syP);
+          ctx.rotate(ang + blast * 5);
+          ctx.beginPath();
+          ctx.moveTo(0, -18);
+          ctx.lineTo(14, 14);
+          ctx.lineTo(-14, 14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      // Center-screen Dune with crossed arms & 2 giant flanking sand fists
+      ctx.save();
+      ctx.translate(cx, FLOOR_Y - 35);
+      drawDuneEntity(actor, true);
+      ctx.restore();
+    } else if (actor) {
       // Spotlight behind casting stickman
       const spot = ctx.createRadialGradient(actor.x, actor.y - 65, 10, actor.x, actor.y - 65, 190);
       spot.addColorStop(0, activeCutscene.color + "aa");
@@ -7465,9 +8072,10 @@ function renderArena() {
     ctx.fillStyle = "#ffffff";
     ctx.shadowColor = activeCutscene.color;
     ctx.shadowBlur = 24;
+    const bannerY = activeCutscene.style === "dune" ? 132 : WORLD_HEIGHT / 2 - 40;
     ctx.fillText(activeCutscene.style === "surgeon"
       ? "✦ SURGICAL PRECISION ✦"
-      : `⚡ ${activeCutscene.title.toUpperCase()} ⚡`, WORLD_WIDTH / 2, WORLD_HEIGHT / 2 - 40);
+      : (activeCutscene.style === "dune" ? "🔺 PYRAMID TECHNIQUE 🔺" : `⚡ ${activeCutscene.title.toUpperCase()} ⚡`), WORLD_WIDTH / 2, bannerY);
 
     if (activeCutscene.style === "surgeon") {
       ctx.font = "900 58px sans-serif";
@@ -7478,7 +8086,7 @@ function renderArena() {
 
     ctx.font = "700 18px Orbitron, sans-serif";
     ctx.fillStyle = activeCutscene.color;
-    ctx.fillText(t("chargingSecret"), WORLD_WIDTH / 2, WORLD_HEIGHT / 2 + 5);
+    ctx.fillText(t("chargingSecret"), WORLD_WIDTH / 2, activeCutscene.style === "dune" ? 168 : WORLD_HEIGHT / 2 + 5);
     ctx.restore();
   }
 
