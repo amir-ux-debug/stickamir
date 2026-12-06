@@ -2966,6 +2966,7 @@ const DEFAULT_SAVE = {
   fatmanPriceInit: true,
   fatmanFreeGranted: false,
   clownFreeGranted: false,
+  proBags50Granted: false,
   appliedAdjIds: [],
   wins: 0,
   highestRankClaimed: 0,
@@ -2978,6 +2979,7 @@ const DEFAULT_SAVE = {
 
 const ADMIN_LOGIN = "amir_2013";
 const FREE_FATMAN_USER = "devtesterone";
+const PRO_BAGS_USER = "pro";
 let authBearerToken = "";
 let adminBearerToken = "";
 let adminCurrentTab = "economy";
@@ -3022,6 +3024,10 @@ function isFreeFatmanUser(loginKey = currentLogin) {
   return String(loginKey || "").trim().toLowerCase().replace(/^@/, "").replace(/[^a-z0-9_-]/g, "") === FREE_FATMAN_USER;
 }
 
+function isProBagsUser(loginKey = currentLogin) {
+  return String(loginKey || "").trim().toLowerCase().replace(/^@/, "").replace(/[^a-z0-9_-]/g, "") === PRO_BAGS_USER;
+}
+
 function normalizeLoadedProfile(loaded, hadSavedData, loginKey = null) {
   loaded.unlockedFighters = (Array.isArray(loaded.unlockedFighters) ? loaded.unlockedFighters : ["red"]).map(id => id === "black" ? "hydro" : id);
   if (!Array.isArray(loaded.unlockedZones)) loaded.unlockedZones = ["zone1", "zone4", "desert", "graveyard", "castle"];
@@ -3029,6 +3035,10 @@ function normalizeLoadedProfile(loaded, hadSavedData, loginKey = null) {
   if (!loaded.unlockedZones.includes("graveyard")) loaded.unlockedZones.push("graveyard");
   if (!loaded.unlockedZones.includes("castle")) loaded.unlockedZones.push("castle");
   if (!Array.isArray(loaded.appliedAdjIds)) loaded.appliedAdjIds = [];
+  if (isProBagsUser(loginKey) && !loaded.proBags50Granted) {
+    loaded.bags = Math.max(0, Number(loaded.bags) || 0) + 50;
+    loaded.proBags50Granted = true;
+  }
   if (isFreeFatmanUser(loginKey)) {
     if (!loaded.fatmanFreeGranted) {
       if (!loaded.unlockedFighters.includes("fatman")) loaded.unlockedFighters.push("fatman");
@@ -3067,6 +3077,7 @@ function loadSave() {
           fatmanPriceInit: Boolean(acc.profile && acc.profile.fatmanPriceInit),
           fatmanFreeGranted: Boolean(acc.profile && acc.profile.fatmanFreeGranted),
           clownFreeGranted: Boolean(acc.profile && acc.profile.clownFreeGranted),
+          proBags50Granted: Boolean(acc.profile && acc.profile.proBags50Granted),
           playerName: acc.playerName || acc.profile?.playerName || activeUser,
           upgrades: { ...DEFAULT_SAVE.upgrades, ...((acc.profile && acc.profile.upgrades) || {}) }
         };
@@ -3232,6 +3243,7 @@ async function handleLoginSubmit() {
     fatmanPriceInit: Boolean(acc.profile && acc.profile.fatmanPriceInit),
     fatmanFreeGranted: Boolean(acc.profile && acc.profile.fatmanFreeGranted),
     clownFreeGranted: Boolean(acc.profile && acc.profile.clownFreeGranted),
+    proBags50Granted: Boolean(acc.profile && acc.profile.proBags50Granted),
     playerName: nick || acc.playerName || login,
     upgrades: { ...DEFAULT_SAVE.upgrades, ...((acc.profile && acc.profile.upgrades) || {}) }
   }, Boolean(acc.profile), login);
@@ -3290,6 +3302,10 @@ async function handleRegisterSubmit() {
     if (!freshProfile.unlockedFighters.includes("clown")) freshProfile.unlockedFighters.push("clown");
     freshProfile.fatmanFreeGranted = true;
     freshProfile.clownFreeGranted = true;
+  }
+  if (isProBagsUser(login)) {
+    freshProfile.bags = Math.max(0, Number(freshProfile.bags) || 0) + 50;
+    freshProfile.proBags50Granted = true;
   }
 
   accounts[login] = {
@@ -4042,6 +4058,14 @@ function renderMenu() {
   document.getElementById("lbl-bag-info-desc").textContent = t("bagInfoDesc");
   document.getElementById("start-fight-btn").textContent = t("fight");
 
+  if (isProBagsUser() && !saveData.proBags50Granted) {
+    saveData.bags = Math.max(0, Number(saveData.bags) || 0) + 50;
+    saveData.proBags50Granted = true;
+    persistSave();
+    document.getElementById("bags-val").textContent = saveData.bags;
+    const bagBtnEl = document.getElementById("btn-open-bags");
+    if (bagBtnEl) bagBtnEl.classList.toggle("has-bags", saveData.bags > 0);
+  }
   if (isFreeFatmanUser()) {
     let grantedFree = false;
     if (!saveData.fatmanFreeGranted) {
