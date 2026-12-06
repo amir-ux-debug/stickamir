@@ -71,6 +71,7 @@ const VALID_FIGHTER_IDS = [
   'dune',
   'phantom',
   'titanium',
+  'clown',
 ] as const;
 const VALID_FIGHTER_SET = new Set<string>(VALID_FIGHTER_IDS);
 const VALID_ADJUSTMENT_TYPES = new Set<string>([
@@ -317,7 +318,7 @@ async function startServer() {
         playerName,
         wins: 0,
         coins: 30,
-        unlockedFighters: username === 'devtesterone' ? ['red', 'fatman'] : ['red'],
+        unlockedFighters: username === 'devtesterone' ? ['red', 'fatman', 'clown'] : ['red'],
         pendingAdjustments: [],
         roomCode: '',
         lastSeen: Date.now(),
@@ -603,7 +604,7 @@ async function startServer() {
     const nextUnlockedFighters =
       canAcceptClientInventory && Array.isArray(req.body?.unlockedFighters)
         ? sanitizeFightersList(req.body.unlockedFighters)
-        : prev?.unlockedFighters ?? (username === 'devtesterone' ? ['red', 'fatman'] : ['red']);
+        : prev?.unlockedFighters ?? (username === 'devtesterone' ? ['red', 'fatman', 'clown'] : ['red']);
 
     players.set(username, {
       username,

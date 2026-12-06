@@ -790,6 +790,11 @@
       box-shadow: inset 0 0 8px rgba(254, 240, 138, 0.4);
     }
 
+    .sand-bar-fill.luck-deck {
+      background: linear-gradient(90deg, #2563eb, #ef4444, #facc15);
+      box-shadow: inset 0 0 8px rgba(250, 204, 21, 0.4);
+    }
+
     .jon-bar-fill {
       height: 100%;
       width: 100%;
@@ -2204,6 +2209,10 @@ const I18N = {
     titaniumDesc: "Bronze metallic warrior with dark mechanical joints, pale-gold eyes & transforming weapon arms! Mechanic: 100 Metal Armor (Iron Wall spends 35, Z hits restore +10). [Z] Metal Fist (30 dmg). [X] Blade Transformation (35 dmg). [C] Iron Wall (blocks damage 3s). [F] Hammer Crash (45 dmg). [Q Lv.6] ABSOLUTE FORGE (120 dmg).",
     abMetalFist: "Metal Fist", abBladeTrans: "Blade Morph", abIronWall: "Iron Wall", abHammerCrash: "Hammer Crash", abAbsoluteForge: "ABSOLUTE FORGE",
     metalArmorMeter: "Metal Armor",
+    clownName: "The Clown",
+    clownDesc: "Blue & red royal jester and mastermind! Always smiling, carrying a golden bell & Luck Deck. [Z] Royal Cards (3 cards: 8+8+9 = 25 dmg). [X] Trickster's Gamble (Ace 35 dmg / Joker confuses & reverses / King blocks next hit). [C] Royal Decree (2 guards strike for 20 dmg). [F] Bell Ring (interrupts, 15 dmg & slows). [Q Lv.5] THE FINAL GAMBLE (opponent picks King 120 / Joker 100 / Ace 140!).",
+    abRoyalCards: "Royal Cards", abTrickGamble: "Gamble", abRoyalDecree: "Royal Decree", abBellRing: "Bell Ring", abFinalGamble: "FINAL GAMBLE",
+    luckDeckMeter: "Luck Deck",
     abDashAct: "Dash",
     homeSub: "Cozy Futuristic Stickman Combat Hub",
     homeBot: "1vBot", homeBotSub: "Battle smart AI anytime",
@@ -2301,6 +2310,8 @@ const I18N = {
     phantomDesc: "Тёмно-индиговый боец с серебристыми глазами и живой тенью! Энергия тени (100): [Z] Shadow Claw (25 ур., +энергия). [X] Shadow Doppelganger (копия след. Z, 15 ур.). [C] Shadow Prison (10 ур./с, 3с). [F] Umbral Counter (контратака 30 ур.). [Q Ур.5] ETERNAL NIGHT (110 ур.).",
     titaniumName: "Titanium",
     titaniumDesc: "Бронзовый металлический боец с руками-трансформерами и Бронёй (100)! [Z] Metal Fist (30 ур., +10 брони). [X] Blade Transformation (35 ур.). [C] Iron Wall (блок урона 3с). [F] Hammer Crash (45 ур.). [Q Ур.6] ABSOLUTE FORGE (120 ур.).",
+    clownName: "The Clown",
+    clownDesc: "Сине-красный королевский шут и стратег! Всегда улыбается, с золотым колокольчиком и колодой удачи. [Z] Royal Cards (3 карты = 25 ур.). [X] Trickster's Gamble (Туз 35 ур. / Джокер путает / Король щит). [C] Royal Decree (2 стража: 20 ур.). [F] Bell Ring (сбивает атаки, 15 ур. + замедление). [Q Ур.5] THE FINAL GAMBLE (100–140 ур.).",
     flame: "Ожог", rain: "Дождь", turtle: "Черепаха", gravLock: "Грав-блок", zeroGrav: "Невесомость",
     abAtk: "Водн. разрез", abBlade: "Клинок Blaze", abKatana: "Катана", abPunch: "Кулак", abGravBlade: "Грав-клинок",
     abTidal: "Прилив", abDash: "Рывок", abLight: "Молния", abTele: "Телепорт", abGravShift: "Невесомость",
@@ -2395,6 +2406,8 @@ const I18N = {
     phantomDesc: "To'q indigo soya jangchisi — kumush ko'zlar va mustaqil harakatlanuvchi soya! Soya Energiyasi (100): [Z] Shadow Claw (25 dmg). [X] Shadow Doppelganger (keyingi Z ni takrorlaydi, 15 dmg). [C] Shadow Prison (3s 10 dmg/s). [F] Umbral Counter (30 dmg qarshi zarba). [Q 5-dar] ETERNAL NIGHT (110 dmg).",
     titaniumName: "Titanium",
     titaniumDesc: "Bronza metall jangchi — qurolga aylanuvchi qo'llar va 100 Metall Zirh! [Z] Metal Fist (30 dmg, +10 Zirh). [X] Blade Transformation (35 dmg). [C] Iron Wall (3s zararni to'sadi). [F] Hammer Crash (45 dmg). [Q 6-dar] ABSOLUTE FORGE (120 dmg).",
+    clownName: "The Clown",
+    clownDesc: "Ko'k va qizil qirollik masxarabozi hamda daho strateg! Har doim tabassumda, oltin qo'ng'iroq va Sehrli Karta Kolodasi bilan. [Z] Royal Cards (3 karta = 25 dmg). [X] Trickster's Gamble (Tuz 35 / Joker boshqaruvni teskari / Qirol qalqon). [C] Royal Decree (2 qo'riqchi: 20 dmg). [F] Bell Ring (qobiliyatni to'xtatadi, 15 dmg + sekinlatish). [Q 5-dar] THE FINAL GAMBLE (100–140 dmg).",
     flame: "Olov", rain: "Yomg'ir", turtle: "Toshbaqa", gravLock: "Grav Qulf", zeroGrav: "Gravitatsiya 0",
     abAtk: "Suv Kesimi", abBlade: "Blaze Qilich", abKatana: "Katana", abPunch: "Musht", abGravBlade: "Grav Qilich",
     abTidal: "To'lqin", abDash: "Otilish", abLight: "Chaqmoq", abTele: "Teleport", abGravShift: "Grav Yo'q",
@@ -2489,6 +2502,8 @@ const I18N = {
     phantomDesc: "Assassin indigo sombre aux yeux d'argent et ombre vivante ! Énergie d'Ombre (100) : [Z] Shadow Claw (25 dég.). [X] Shadow Doppelganger (copie le prochain Z, 15 dég.). [C] Shadow Prison (10 dég./s pendant 3s). [F] Umbral Counter (contre 30 dég.). [Q Niv.5] ETERNAL NIGHT (110 dég.).",
     titaniumName: "Titanium",
     titaniumDesc: "Combattant métallique bronze aux bras transformables et Armure (100) ! [Z] Metal Fist (30 dég., +10 Armure). [X] Blade Transformation (35 dég.). [C] Iron Wall (bloque les dégâts 3s). [F] Hammer Crash (45 dég.). [Q Niv.6] ABSOLUTE FORGE (120 dég.).",
+    clownName: "The Clown",
+    clownDesc: "Bouffon royal bleu & rouge et fin stratège ! Toujours souriant, avec clochette d'or et Jeu de Chance. [Z] Royal Cards (3 cartes = 25 dég.). [X] Trickster's Gamble (As 35 / Joker inverse / Roi bouclier). [C] Royal Decree (2 gardes : 20 dég.). [F] Bell Ring (interrompt, 15 dég. + ralentit). [Q Niv.5] THE FINAL GAMBLE (100–140 dég.).",
     flame: "Brûlure", rain: "Pluie", turtle: "Tortue", gravLock: "Verrou Grav", zeroGrav: "Zéro-G",
     abAtk: "Lame d'Eau", abBlade: "Lame Blaze", abKatana: "Katana", abPunch: "Poing", abGravBlade: "Lame Grav",
     abTidal: "Marée", abDash: "Ruée", abLight: "Éclair", abTele: "Téléport", abGravShift: "Zéro Grav",
@@ -2583,6 +2598,8 @@ const I18N = {
     phantomDesc: "¡Asesino índigo oscuro con ojos plateados y sombra viva! Energía Sombría (100): [Z] Shadow Claw (25 dmg). [X] Shadow Doppelganger (copia el siguiente Z, 15 dmg). [C] Shadow Prison (10 dmg/s por 3s). [F] Umbral Counter (contraataque 30 dmg). [Q Nv.5] ETERNAL NIGHT (110 dmg).",
     titaniumName: "Titanium",
     titaniumDesc: "¡Guerrero metálico bronce con brazos transformables y Armadura (100)! [Z] Metal Fist (30 dmg, +10 Armadura). [X] Blade Transformation (35 dmg). [C] Iron Wall (bloquea daño 3s). [F] Hammer Crash (45 dmg). [Q Nv.6] ABSOLUTE FORGE (120 dmg).",
+    clownName: "The Clown",
+    clownDesc: "¡Bufón real azul y rojo y brillante estratega! Siempre sonriendo, con cascabel dorado y Baraja de Suerte. [Z] Royal Cards (3 cartas = 25 dmg). [X] Trickster's Gamble (As 35 / Joker invierte / Rey escudo). [C] Royal Decree (2 guardias: 20 dmg). [F] Bell Ring (interrumpe, 15 dmg + ralentiza). [Q Nv.5] THE FINAL GAMBLE (100–140 dmg).",
     flame: "Fuego", rain: "Lluvia", turtle: "Tortuga", gravLock: "Bloqueo", zeroGrav: "Gravedad 0",
     abAtk: "Corte Agua", abBlade: "Hoja Blaze", abKatana: "Katana", abPunch: "Puño", abGravBlade: "Hoja Grav",
     abTidal: "Marea", abDash: "Carrera", abLight: "Rayo", abTele: "Teletrans.", abGravShift: "Gravedad 0",
@@ -2677,6 +2694,8 @@ const I18N = {
     phantomDesc: "Assassino índigo escuro com olhos prateados e sombra viva! Energia Sombria (100): [Z] Shadow Claw (25 dmg). [X] Shadow Doppelganger (copia o próximo Z, 15 dmg). [C] Shadow Prison (10 dmg/s por 3s). [F] Umbral Counter (contra-ataque 30 dmg). [Q Nv.5] ETERNAL NIGHT (110 dmg).",
     titaniumName: "Titanium",
     titaniumDesc: "Guerreiro metálico bronze com braços transformáveis e Armadura (100)! [Z] Metal Fist (30 dmg, +10 Armadura). [X] Blade Transformation (35 dmg). [C] Iron Wall (bloqueia dano 3s). [F] Hammer Crash (45 dmg). [Q Nv.6] ABSOLUTE FORGE (120 dmg).",
+    clownName: "The Clown",
+    clownDesc: "Bobo da corte real azul e vermelho e mestre estrategista! Sempre sorrindo, com sino dourado e Baralho da Sorte. [Z] Royal Cards (3 cartas = 25 dmg). [X] Trickster's Gamble (Ás 35 / Coringa inverte / Rei escudo). [C] Royal Decree (2 guardas: 20 dmg). [F] Bell Ring (interrompe, 15 dmg + lentidão). [Q Nv.5] THE FINAL GAMBLE (100–140 dmg).",
     flame: "Chama", rain: "Chuva", turtle: "Tartaruga", gravLock: "Trava Grav", zeroGrav: "Gravidade 0",
     abAtk: "Corte d'Água", abBlade: "Lâmina Blaze", abKatana: "Katana", abPunch: "Soco", abGravBlade: "Lâmina Grav",
     abTidal: "Maré", abDash: "Avanço", abLight: "Relâmpago", abTele: "Teleporte", abGravShift: "Gravidade 0",
@@ -2744,7 +2763,7 @@ const I18N = {
 };
 
 const UPGRADE_COSTS = [20, 40, 70, 150, 400, 650, 950, 1300, 1750, 2300];
-const FIGHTER_PRICES = { red: 100, hydro: 150, yellow: 500, purple: 750, dune: 850, phantom: 950, green: 1000, fatman: 1000, titanium: 1100, surgeon: 1200 };
+const FIGHTER_PRICES = { red: 100, hydro: 150, yellow: 500, purple: 750, dune: 850, phantom: 950, green: 1000, fatman: 1000, titanium: 1100, surgeon: 1200, clown: 2000 };
 
 const FIGHTERS = {
   red: {
@@ -2821,6 +2840,14 @@ const FIGHTERS = {
     speed: 350, jumpForce: -670,
     basicDmg: 30, basicCd: 0.48, sp1Cd: 8, sp2Cd: 14, sp3Cd: 15, secretCd: 28, secretReqLv: 6, secretKey: "abAbsoluteForge",
     abilities: { z: "abMetalFist", x: "abBladeTrans", c: "abIronWall", f: "abHammerCrash", q: "abAbsoluteForge" }
+  },
+  clown: {
+    id: "clown", nameKey: "clownName", descKey: "clownDesc",
+    img: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2218%22 fill=%22%230b1430%22/%3E%3Cpath d=%22M24 38 Q42 8 64 32 Q86 8 104 38 L86 44 L42 44 Z%22 fill=%22%232563eb%22 stroke=%22%23facc15%22 stroke-width=%222.5%22/%3E%3Cpath d=%22M64 32 Q86 8 104 38 L86 44 L64 44 Z%22 fill=%22%23ef4444%22/%3E%3Ccircle cx=%2224%22 cy=%2238%22 r=%225.5%22 fill=%22%23facc15%22/%3E%3Ccircle cx=%22104%22 cy=%2238%22 r=%225.5%22 fill=%22%23facc15%22/%3E%3Ccircle cx=%2264%22 cy=%2258%22 r=%2220%22 fill=%22%23fef9c3%22 stroke=%22%23facc15%22 stroke-width=%222.5%22/%3E%3Cpath d=%22M52 54 Q56 49 60 54 M68 54 Q72 49 76 54%22 stroke=%22%230f172a%22 stroke-width=%222.8%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2264%22 cy=%2259%22 r=%223.8%22 fill=%22%23ef4444%22/%3E%3Cpath d=%22M53 65 Q64 74 75 65%22 stroke=%22%23dc2626%22 stroke-width=%223%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M30 116 L44 79 L64 84 L64 116 Z%22 fill=%22%232563eb%22/%3E%3Cpath d=%22M98 116 L84 79 L64 84 L64 116 Z%22 fill=%22%23ef4444%22/%3E%3Ccircle cx=%2264%22 cy=%2286%22 r=%226.5%22 fill=%22%23facc15%22 stroke=%22%2392400e%22 stroke-width=%222%22/%3E%3Crect x=%2286%22 y=%2282%22 width=%2218%22 height=%2225%22 rx=%223%22 transform=%22rotate(14 95 94)%22 fill=%22%23ffffff%22 stroke=%22%232563eb%22 stroke-width=%222%22/%3E%3C/svg%3E",
+    color: "#3b82f6", glow: "#ef4444", baseJon: 325, maxStamina: 115, staminaRegen: 25, maxDeck: 100,
+    speed: 405, jumpForce: -710,
+    basicDmg: 25, basicCd: 0.45, sp1Cd: 8.5, sp2Cd: 11.5, sp3Cd: 14.5, secretCd: 26, secretReqLv: 5, secretKey: "abFinalGamble",
+    abilities: { z: "abRoyalCards", x: "abTrickGamble", c: "abRoyalDecree", f: "abBellRing", q: "abFinalGamble" }
   }
 };
 
@@ -2897,9 +2924,10 @@ const DEFAULT_SAVE = {
   bags: 1,
   unlockedFighters: ["red"],
   unlockedZones: ["zone1", "zone4", "desert"],
-  upgrades: { red: 0, hydro: 0, green: 0, yellow: 0, purple: 0, surgeon: 0, fatman: 0, dune: 0, phantom: 0, titanium: 0 },
+  upgrades: { red: 0, hydro: 0, green: 0, yellow: 0, purple: 0, surgeon: 0, fatman: 0, dune: 0, phantom: 0, titanium: 0, clown: 0 },
   fatmanPriceInit: true,
   fatmanFreeGranted: false,
+  clownFreeGranted: false,
   appliedAdjIds: [],
   wins: 0,
   highestRankClaimed: 0,
@@ -2966,6 +2994,10 @@ function normalizeLoadedProfile(loaded, hadSavedData, loginKey = null) {
       if (!loaded.unlockedFighters.includes("fatman")) loaded.unlockedFighters.push("fatman");
       loaded.fatmanFreeGranted = true;
     }
+    if (!loaded.clownFreeGranted) {
+      if (!loaded.unlockedFighters.includes("clown")) loaded.unlockedFighters.push("clown");
+      loaded.clownFreeGranted = true;
+    }
     loaded.fatmanPriceInit = true;
     return loaded;
   }
@@ -2994,6 +3026,7 @@ function loadSave() {
           ...(acc.profile || {}),
           fatmanPriceInit: Boolean(acc.profile && acc.profile.fatmanPriceInit),
           fatmanFreeGranted: Boolean(acc.profile && acc.profile.fatmanFreeGranted),
+          clownFreeGranted: Boolean(acc.profile && acc.profile.clownFreeGranted),
           playerName: acc.playerName || acc.profile?.playerName || activeUser,
           upgrades: { ...DEFAULT_SAVE.upgrades, ...((acc.profile && acc.profile.upgrades) || {}) }
         };
@@ -3158,6 +3191,7 @@ async function handleLoginSubmit() {
     ...(acc.profile || {}),
     fatmanPriceInit: Boolean(acc.profile && acc.profile.fatmanPriceInit),
     fatmanFreeGranted: Boolean(acc.profile && acc.profile.fatmanFreeGranted),
+    clownFreeGranted: Boolean(acc.profile && acc.profile.clownFreeGranted),
     playerName: nick || acc.playerName || login,
     upgrades: { ...DEFAULT_SAVE.upgrades, ...((acc.profile && acc.profile.upgrades) || {}) }
   }, Boolean(acc.profile), login);
@@ -3213,7 +3247,9 @@ async function handleRegisterSubmit() {
   freshProfile.sfxEnabled = saveData.sfxEnabled;
   if (isFreeFatmanUser(login)) {
     if (!freshProfile.unlockedFighters.includes("fatman")) freshProfile.unlockedFighters.push("fatman");
+    if (!freshProfile.unlockedFighters.includes("clown")) freshProfile.unlockedFighters.push("clown");
     freshProfile.fatmanFreeGranted = true;
+    freshProfile.clownFreeGranted = true;
   }
 
   accounts[login] = {
@@ -3794,6 +3830,8 @@ function handleIncomingPeerData(data) {
     applyRemoteState(data);
   } else if (data.type === "action" && matchActive) {
     executeRemoteAction(data.action);
+  } else if (data.type === "clownPick" && matchActive) {
+    selectClownFinalCard(data.choice, true);
   }
 }
 
@@ -3907,7 +3945,7 @@ function getFighterStats(fighterId, lv) {
 
 function buyFighter(id) {
   if (saveData.unlockedFighters.includes(id)) return;
-  const isFreeForUser = id === "fatman" && isFreeFatmanUser();
+  const isFreeForUser = (id === "fatman" || id === "clown") && isFreeFatmanUser();
   const price = isFreeForUser ? 0 : FIGHTER_PRICES[id];
   if (price === undefined) return;
   if (price > 0 && saveData.coins < price) {
@@ -3964,12 +4002,19 @@ function renderMenu() {
   document.getElementById("lbl-bag-info-desc").textContent = t("bagInfoDesc");
   document.getElementById("start-fight-btn").textContent = t("fight");
 
-  if (isFreeFatmanUser() && !saveData.fatmanFreeGranted) {
-    if (!saveData.unlockedFighters.includes("fatman")) {
-      saveData.unlockedFighters.push("fatman");
+  if (isFreeFatmanUser()) {
+    let grantedFree = false;
+    if (!saveData.fatmanFreeGranted) {
+      if (!saveData.unlockedFighters.includes("fatman")) saveData.unlockedFighters.push("fatman");
+      saveData.fatmanFreeGranted = true;
+      grantedFree = true;
     }
-    saveData.fatmanFreeGranted = true;
-    persistSave();
+    if (!saveData.clownFreeGranted) {
+      if (!saveData.unlockedFighters.includes("clown")) saveData.unlockedFighters.push("clown");
+      saveData.clownFreeGranted = true;
+      grantedFree = true;
+    }
+    if (grantedFree) persistSave();
   }
   if (!saveData.unlockedZones.includes(selectedZone)) selectedZone = "zone1";
   if (!saveData.unlockedFighters.includes(selectedFighter)) {
@@ -4228,6 +4273,7 @@ function applyServerAdjustments(adjustments) {
       if (FIGHTERS[fid]) {
         saveData.unlockedFighters = saveData.unlockedFighters.filter(id => id !== fid);
         if (fid === "fatman") saveData.fatmanFreeGranted = true;
+        if (fid === "clown") saveData.clownFreeGranted = true;
         if (selectedFighter === fid) selectedFighter = saveData.unlockedFighters[0] || "";
         changed = true;
         lastToast = `👑 Admin picked ${t(FIGHTERS[fid].nameKey)}`;
@@ -4996,6 +5042,8 @@ let lightningBolts = [];
 let floatingTexts = [];
 let waveEffects = [];
 let sandTraps = [];
+let royalGuards = [];
+let bellWaves = [];
 let activeCutscene = null;
 let dayNightTime = 0;
 let canvasTouchStartY = null;
@@ -5027,7 +5075,15 @@ window.addEventListener("keydown", e => {
     }
     return;
   }
-  if (!matchActive || activeCutscene) return;
+  if (!matchActive) return;
+  if (activeCutscene) {
+    if (activeCutscene.style === "clown" && activeCutscene.clownPhase === "choose" && activeCutscene.clownHumanChooser) {
+      if (e.code === "Digit1" || e.code === "Numpad1") selectClownFinalCard("king");
+      else if (e.code === "Digit2" || e.code === "Numpad2") selectClownFinalCard("joker");
+      else if (e.code === "Digit3" || e.code === "Numpad3") selectClownFinalCard("ace");
+    }
+    return;
+  }
   const code = e.code;
   if (code === "KeyA" || code === "ArrowLeft") keys.left = true;
   if (code === "KeyD" || code === "ArrowRight") keys.right = true;
@@ -5106,6 +5162,29 @@ canvas.addEventListener("touchmove", e => {
 canvas.addEventListener("touchend", () => {
   canvasTouchStartY = null;
 }, { passive: true });
+
+canvas.addEventListener("pointerdown", e => {
+  if (!matchActive || !activeCutscene || activeCutscene.style !== "clown") return;
+  if (activeCutscene.clownPhase !== "choose" || !activeCutscene.clownHumanChooser) return;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const scale = Math.min(rect.width / WORLD_WIDTH, rect.height / WORLD_HEIGHT);
+  const offsetX = (rect.width - WORLD_WIDTH * scale) * 0.5;
+  const offsetY = (rect.height - WORLD_HEIGHT * scale) * 0.5;
+  const wx = (e.clientX - rect.left - offsetX) / scale;
+  const wy = (e.clientY - rect.top - offsetY) / scale;
+  const choices = [
+    { key: "king", x: 340 },
+    { key: "joker", x: 640 },
+    { key: "ace", x: 940 }
+  ];
+  for (const ch of choices) {
+    if (Math.abs(wx - ch.x) <= 100 && Math.abs(wy - 390) <= 145) {
+      selectClownFinalCard(ch.key);
+      break;
+    }
+  }
+});
 
 function resizeCanvas() {
   const parent = canvas.parentElement;
@@ -5189,6 +5268,17 @@ function createFighterEntity(slot, fighterId, upgradeLv, isBot, team = 0, spawnX
     ironWallTimer: 0,
     weaponTransform: null,
     weaponTransformTimer: 0,
+    deck: cfg.maxDeck || 100,
+    maxDeck: cfg.maxDeck || 100,
+    clownLastCard: "",
+    clownKingShield: false,
+    clownKingShieldTimer: 0,
+    confuseTimer: 0,
+    slowTimer: 0,
+    silenceTimer: 0,
+    clownSnapAnim: 0,
+    clownBellAnim: 0,
+    clownHatBowAnim: 0,
     poisonTimer: 0, poisonTickAccum: 0,
     bleedTimer: 0, bleedTickAccum: 0,
     legCutTimer: 0, armCutTimer: 0, highlightedPart: null, partGlowTimer: 0,
@@ -5297,6 +5387,17 @@ function createBossEntity(slot, bossTemplate, difficultyLv) {
     ironWallTimer: 0,
     weaponTransform: null,
     weaponTransformTimer: 0,
+    deck: 100,
+    maxDeck: 100,
+    clownLastCard: "",
+    clownKingShield: false,
+    clownKingShieldTimer: 0,
+    confuseTimer: 0,
+    slowTimer: 0,
+    silenceTimer: 0,
+    clownSnapAnim: 0,
+    clownBellAnim: 0,
+    clownHatBowAnim: 0,
     poisonTimer: 0, poisonTickAccum: 0,
     bleedTimer: 0, bleedTickAccum: 0,
     legCutTimer: 0, armCutTimer: 0, highlightedPart: null, partGlowTimer: 0,
@@ -5369,6 +5470,8 @@ function launchCombatEngine(isOnline, modeOverride = null) {
   floatingTexts = [];
   waveEffects = [];
   sandTraps = [];
+  royalGuards = [];
+  bellWaves = [];
   activeCutscene = null;
   reserveQueue = [];
   shakeTimer = 0;
@@ -5503,7 +5606,7 @@ function setupCombatHud(p1, p2) {
   document.getElementById("ab-name-dash").textContent = t("abDashAct");
   const p1SandWrap = document.getElementById("hud-p1-sand-wrap");
   const p2SandWrap = document.getElementById("hud-p2-sand-wrap");
-  const hasUniqueMeter = id => id === "dune" || id === "phantom" || id === "titanium";
+  const hasUniqueMeter = id => id === "dune" || id === "phantom" || id === "titanium" || id === "clown";
   if (p1SandWrap) p1SandWrap.style.display = hasUniqueMeter(p1.id) ? "block" : "none";
   if (p2SandWrap) p2SandWrap.style.display = hasUniqueMeter(p2.id) ? "block" : "none";
 }
@@ -5676,6 +5779,11 @@ function executeFighterAction(actor, target, act) {
     return;
   }
 
+  if (actor.silenceTimer > 0 && act !== "z" && !(isAdmSelf && adminPowers.noCooldowns)) {
+    if (actor.slot === 0) addFloatingText(actor.x, actor.y - 135, "🔔 SILENCED!", "#facc15");
+    return;
+  }
+
   const rageCdScale = (actor.id === "dune" && actor.blackRageTimer > 0) ? 0.52 : 1.0;
 
   // DASH
@@ -5801,6 +5909,34 @@ function executeFighterAction(actor, target, act) {
         actor.armor = Math.min(actor.maxArmor, actor.armor + 10);
         addFloatingText(actor.x, actor.y - 135, "+10 ARMOR", "#fde68a");
       }
+    } else if (actor.id === "clown") {
+      // THE CLOWN [Z]: Royal Cards — throws 3 sharp playing cards (8 + 8 + 9 = 25 HP)
+      actor.deck = Math.min(actor.maxDeck, actor.deck + 14);
+      const cardDamages = [8, 8, 9];
+      const cardSuits = ["spade", "heart", "crown"];
+      const cardColors = ["#3b82f6", "#ef4444", "#facc15"];
+      cardDamages.forEach((baseD, idx) => {
+        setTimeout(() => {
+          if (!matchActive || actor.jon <= 0) return;
+          const dir = actor.facing;
+          playSfx("slash");
+          projectiles.push({
+            owner: actor.slot,
+            ownerTeam: actor.team,
+            type: "clownCard",
+            suit: cardSuits[idx],
+            x: actor.x + dir * 42,
+            y: actor.y - 72 + (idx - 1) * 9,
+            vx: dir * (780 + idx * 55),
+            vy: (idx - 1) * 22,
+            spin: idx * 1.1,
+            color: cardColors[idx],
+            dmg: Math.round(baseD * actor.dmgMult),
+            life: 1.05
+          });
+          spawnParticles(actor.x + dir * 42, actor.y - 70, cardColors[idx], 7, 170);
+        }, idx * 95);
+      });
     } else {
       playSfx(actor.id === "red" || actor.id === "green" || actor.id === "hydro" || actor.id === "purple" ? "slash" : "hit");
       const reach = actor.id === "fatman" ? 142 : (actor.id === "green" || actor.id === "red" || actor.id === "hydro" || actor.id === "surgeon" ? 138 : 116);
@@ -5967,6 +6103,63 @@ function executeFighterAction(actor, target, act) {
         dealDamage(actor, target, dmg, actor.facing * 430, -210);
         addFloatingText(target.x, target.y - 145, "⚔️ BLADE MORPH!", "#fde68a");
       }
+    } else if (actor.id === "clown") {
+      // THE CLOWN [X]: Trickster's Gamble — throws a mysterious card into the air (Ace / Joker / King)
+      actor.deck = Math.max(0, actor.deck - 18);
+      const roll = Math.floor(Math.random() * 3);
+      const cardType = roll === 0 ? "ace" : (roll === 1 ? "joker" : "king");
+      actor.clownLastCard = cardType.toUpperCase();
+      // Decorative tossed gamble card arc
+      projectiles.push({
+        owner: actor.slot,
+        ownerTeam: actor.team,
+        type: "clownTossDecor",
+        suit: cardType,
+        x: actor.x,
+        y: actor.y - 96,
+        vx: actor.facing * 45,
+        vy: -320,
+        spin: 0,
+        color: cardType === "ace" ? "#ef4444" : (cardType === "joker" ? "#3b82f6" : "#facc15"),
+        dmg: 0,
+        life: 0.48
+      });
+      if (cardType === "ace") {
+        playSfx("laserFire");
+        projectiles.push({
+          owner: actor.slot,
+          ownerTeam: actor.team,
+          type: "clownAceCard",
+          suit: "ace",
+          x: actor.x + actor.facing * 50,
+          y: actor.y - 70,
+          vx: actor.facing * 880,
+          vy: 0,
+          spin: 0,
+          color: "#ef4444",
+          dmg: Math.round(35 * actor.dmgMult),
+          life: 1.4
+        });
+        spawnParticles(actor.x + actor.facing * 45, actor.y - 70, "#ef4444", 22, 240);
+        addFloatingText(actor.x, actor.y - 145, "♠ ACE! 35 DMG", "#f87171");
+      } else if (cardType === "joker") {
+        playSfx("teleport");
+        const victims = fighters.filter(v => v.team !== actor.team && v.jon > 0);
+        const primary = target || victims[0];
+        if (primary) {
+          primary.confuseTimer = 3.2;
+          spawnParticles(primary.x, primary.y - 80, "#3b82f6", 28, 250);
+          addFloatingText(primary.x, primary.y - 155, "🃏 JOKER! REVERSED!", "#60a5fa");
+        } else {
+          addFloatingText(actor.x, actor.y - 145, "🃏 JOKER!", "#60a5fa");
+        }
+      } else {
+        playSfx("shield");
+        actor.clownKingShield = true;
+        actor.clownKingShieldTimer = 10.0;
+        spawnParticles(actor.x, actor.y - 70, "#facc15", 26, 220);
+        addFloatingText(actor.x, actor.y - 145, "👑 KING SHIELD!", "#fde047");
+      }
     }
   }
 
@@ -6088,6 +6281,33 @@ function executeFighterAction(actor, target, act) {
       actor.ironWallTimer = 3.0;
       spawnParticles(actor.x, actor.y - 68, "#fde68a", 28, 220);
       addFloatingText(actor.x, actor.y - 145, "🛡️ IRON WALL 3s!", "#fde68a");
+    } else if (actor.id === "clown") {
+      // THE CLOWN [C]: Royal Decree — snaps fingers & summons 2 royal guards behind opponent who rush and strike for 20 HP
+      actor.deck = Math.max(0, actor.deck - 16);
+      actor.clownSnapAnim = 0.45;
+      playSfx("slash");
+      const guardTarget = target || getNearestOpponent(actor);
+      const centerX = guardTarget ? guardTarget.x : Math.max(180, Math.min(WORLD_WIDTH - 180, actor.x + actor.facing * 260));
+      const guardDmg = Math.round(20 * actor.dmgMult);
+      [-1, 1].forEach((side, idx) => {
+        const spawnGx = Math.max(45, Math.min(WORLD_WIDTH - 45, centerX + side * 125));
+        royalGuards.push({
+          owner: actor.slot,
+          ownerTeam: actor.team,
+          targetSlot: guardTarget ? guardTarget.slot : -1,
+          x: spawnGx,
+          y: FLOOR_Y,
+          facing: -side,
+          speed: 440,
+          color: idx === 0 ? "#2563eb" : "#ef4444",
+          dmg: guardDmg,
+          hit: false,
+          life: 0.56,
+          maxLife: 0.56
+        });
+        spawnParticles(spawnGx, FLOOR_Y - 55, idx === 0 ? "#3b82f6" : "#ef4444", 16, 190);
+      });
+      addFloatingText(actor.x, actor.y - 145, "✨ ROYAL DECREE!", "#fde047");
     }
   }
 
@@ -6207,6 +6427,29 @@ function executeFighterAction(actor, target, act) {
         }
       });
       addFloatingText(actor.x, actor.y - 150, "🔨 HAMMER CRASH!", "#fde68a");
+    } else if (actor.id === "clown") {
+      // THE CLOWN [F]: Bell Ring — interrupts abilities, sonic shockwave deals 15 HP & slows briefly
+      actor.clownBellAnim = 0.58;
+      playSfx("bagOpen");
+      triggerScreenShake(11, 0.22);
+      bellWaves.push({ x: actor.x, y: actor.y - 72, radius: 18, maxRadius: 275, color: "#facc15", life: 0.42, maxLife: 0.42 });
+      spawnParticles(actor.x, actor.y - 75, "#facc15", 26, 250);
+      const dmg = Math.round(15 * actor.dmgMult);
+      fighters.forEach(enemy => {
+        if (enemy.team !== actor.team && enemy.jon > 0 && Math.abs(enemy.x - actor.x) <= 275 && Math.abs(enemy.y - actor.y) < 155) {
+          enemy.attackAnim = 0;
+          enemy.umbralCounterTimer = 0;
+          enemy.weaponTransform = null;
+          enemy.weaponTransformTimer = 0;
+          enemy.fatFlightTimer = 0;
+          enemy.sandStormTimer = 0;
+          enemy.silenceTimer = 1.45;
+          enemy.slowTimer = 3.0;
+          const pushDir = enemy.x >= actor.x ? 1 : -1;
+          dealDamage(actor, enemy, dmg, pushDir * 320, -170);
+          addFloatingText(enemy.x, enemy.y - 150, "🔔 INTERRUPTED & SLOWED!", "#fde047");
+        }
+      });
     }
   }
 
@@ -6218,11 +6461,35 @@ function executeFighterAction(actor, target, act) {
     if (actor.id === "phantom" && !(isAdmSelf && adminPowers.noCooldowns)) {
       actor.shadow = Math.max(0, actor.shadow - 40);
     }
+    if (actor.id === "clown") {
+      actor.deck = actor.maxDeck;
+      actor.clownHatBowAnim = 2.4;
+    }
     actor.cd.q = actor.maxCd.q * rageCdScale;
     actor.attackAnim = 1.15;
     actor.attackType = "q";
-    actor.invulnTimer = (actor.id === "dune" || actor.id === "phantom" || actor.id === "titanium") ? 2.75 : 1.3;
+    actor.invulnTimer = (actor.id === "dune" || actor.id === "phantom" || actor.id === "titanium" || actor.id === "clown") ? 4.4 : 1.3;
     playSfx("laserCharge");
+
+    if (actor.id === "clown") {
+      const oppTarget = target || getNearestOpponent(actor);
+      const humanChooser = Boolean(oppTarget && oppTarget.slot === 0 && !oppTarget.isBot);
+      activeCutscene = {
+        actorSlot: actor.slot,
+        timer: 2.35,
+        maxTimer: 2.35,
+        executed: false,
+        title: t(actor.cfg.secretKey),
+        color: "#facc15",
+        style: "clown",
+        clownPhase: "choose",
+        clownChoice: null,
+        clownSelectTimer: 2.35,
+        clownHumanChooser: humanChooser,
+        clownHoverIdx: 0
+      };
+      return;
+    }
 
     const cutsceneLength = actor.id === "surgeon" ? 2.8 : ((actor.id === "phantom" || actor.id === "titanium") ? 2.65 : (actor.id === "dune" ? 2.35 : 1.15));
     const styleName = (actor.id === "surgeon" || actor.id === "dune" || actor.id === "phantom" || actor.id === "titanium") ? actor.id : "standard";
@@ -6235,6 +6502,22 @@ function executeFighterAction(actor, target, act) {
       color: (actor.id === "dune" && actor.blackRageTimer > 0) ? "#94a3b8" : actor.cfg.color,
       style: styleName
     };
+  }
+}
+
+function selectClownFinalCard(choice, fromRemote = false) {
+  if (!activeCutscene || activeCutscene.style !== "clown" || activeCutscene.clownPhase !== "choose") return;
+  const clean = ["king", "joker", "ace"].includes(choice) ? choice : "ace";
+  activeCutscene.clownChoice = clean;
+  activeCutscene.clownPhase = "cinematic";
+  activeCutscene.timer = 1.95;
+  activeCutscene.maxTimer = 1.95;
+  activeCutscene.color = clean === "king" ? "#facc15" : (clean === "joker" ? "#ef4444" : "#3b82f6");
+  const actor = fighters[activeCutscene.actorSlot];
+  if (actor) actor.clownLastCard = clean.toUpperCase();
+  playSfx("secret");
+  if (matchMode === "online" && !fromRemote) {
+    sendPeerPacket({ type: "clownPick", choice: clean });
   }
 }
 
@@ -6361,6 +6644,34 @@ function executeSecretTechnique(actor, target) {
     const dmg = Math.round(120 * actor.dmgMult);
     dealDamage(actor, target, dmg, 0, -380);
     addFloatingText(target.x, target.y - 185, "⚒️ ABSOLUTE FORGE!", "#fef08a");
+  } else if (actor.id === "clown") {
+    const choice = (activeCutscene && activeCutscene.clownChoice) || "ace";
+    triggerScreenShake(26, 0.55);
+    if (choice === "king") {
+      // 1. THE KING: Giant royal throne crashes down on opponent (120 HP)
+      waveEffects.push({ x: target.x - 28, y: FLOOR_Y, vx: -700, color: "#facc15", height: 165, life: 0.7 });
+      waveEffects.push({ x: target.x + 28, y: FLOOR_Y, vx: 700, color: "#ef4444", height: 165, life: 0.7 });
+      spawnParticles(target.x, FLOOR_Y - 45, "#facc15", 65, 460);
+      spawnParticles(target.x, FLOOR_Y - 70, "#ef4444", 35, 380);
+      const dmg = Math.round(120 * actor.dmgMult);
+      dealDamage(actor, target, dmg, 0, -360);
+      addFloatingText(target.x, target.y - 190, "👑 THE KING! 120 DMG", "#fde047");
+    } else if (choice === "joker") {
+      // 2. THE JOKER: Circus mayhem — giant spinning wheels & bouncing tricks attack opponent (100 HP)
+      spawnParticles(target.x, target.y - 75, "#3b82f6", 50, 440);
+      spawnParticles(target.x, target.y - 75, "#ef4444", 50, 440);
+      const dmg = Math.round(100 * actor.dmgMult);
+      dealDamage(actor, target, dmg, actor.facing * 420, -340);
+      target.confuseTimer = Math.max(target.confuseTimer || 0, 2.5);
+      addFloatingText(target.x, target.y - 190, "🎪 THE JOKER! 100 DMG", "#60a5fa");
+    } else {
+      // 3. THE ACE: Enormous golden card splits into hundreds of smaller cards striking opponent (140 HP)
+      spawnParticles(target.x, target.y - 80, "#facc15", 85, 520);
+      spawnParticles(target.x, target.y - 80, "#ffffff", 40, 420);
+      const dmg = Math.round(140 * actor.dmgMult);
+      dealDamage(actor, target, dmg, actor.facing * 560, -380);
+      addFloatingText(target.x, target.y - 190, "♠ THE ACE! 140 DMG", "#fef08a");
+    }
   }
 }
 
@@ -6399,6 +6710,14 @@ function dealDamage(attacker, defender, amount, knockVx, knockVy) {
     playSfx("shield");
     spawnParticles(defender.x, defender.y - 68, "#fde68a", 16, 200);
     addFloatingText(defender.x, defender.y - 130, "🛡️ IRON WALL!", "#fde68a");
+    return;
+  }
+  if (defender.clownKingShield) {
+    defender.clownKingShield = false;
+    defender.clownKingShieldTimer = 0;
+    playSfx("shield");
+    spawnParticles(defender.x, defender.y - 72, "#facc15", 28, 260);
+    addFloatingText(defender.x, defender.y - 140, "👑 KING BLOCKED!", "#fde047");
     return;
   }
   if (defender.umbralCounterTimer > 0 && attacker && attacker.slot !== defender.slot && attacker.team !== defender.team) {
@@ -6575,9 +6894,24 @@ function updateSimulation(dt) {
 
   // Handle Secret Move Cutscene progression
   if (activeCutscene) {
-    activeCutscene.timer -= dt;
     const actor = fighters[activeCutscene.actorSlot];
     const target = getNearestOpponent(actor) || fighters[1 - activeCutscene.actorSlot];
+    if (activeCutscene.style === "clown" && activeCutscene.clownPhase === "choose") {
+      activeCutscene.clownSelectTimer -= dt;
+      activeCutscene.clownHoverIdx = Math.floor(dayNightTime * 5) % 3;
+      if (actor) actor.animTime += dt * 1.2;
+      if (!activeCutscene.clownHumanChooser && activeCutscene.clownSelectTimer <= 1.05) {
+        const aiChoices = ["king", "joker", "ace"];
+        selectClownFinalCard(aiChoices[Math.floor(Math.random() * aiChoices.length)], false);
+      } else if (activeCutscene.clownSelectTimer <= 0) {
+        const autoChoices = ["king", "joker", "ace"];
+        selectClownFinalCard(autoChoices[Math.floor(Math.random() * autoChoices.length)], false);
+      }
+      updateCombatHud();
+      return;
+    }
+
+    activeCutscene.timer -= dt;
     if (actor) {
       actor.animTime += dt * 1.4;
       spawnParticles(actor.x, actor.y - 70, activeCutscene.color, 3, 180);
@@ -6612,11 +6946,15 @@ function updateSimulation(dt) {
       if (f.id === "dune") f.sand = f.maxSand;
       if (f.id === "phantom") f.shadow = f.maxShadow;
       if (f.id === "titanium") f.armor = f.maxArmor;
+      if (f.id === "clown") f.deck = f.maxDeck;
       ["z", "x", "c", "f", "q", "dash"].forEach(k => { f.cd[k] = 0; });
     } else {
       f.stamina = Math.min(f.maxStamina, f.stamina + f.staminaRegen * dt);
       if (f.id === "dune") {
         f.sand = Math.min(f.maxSand, f.sand + 4 * dt);
+      }
+      if (f.id === "clown") {
+        f.deck = Math.min(f.maxDeck, f.deck + 5 * dt);
       }
       const cdTickMult = (f.id === "dune" && f.blackRageTimer > 0) ? 1.85 : 1.0;
       // Cooldowns & timers
@@ -6637,6 +6975,16 @@ function updateSimulation(dt) {
       if (Math.random() < 0.45) spawnParticles(f.x + (Math.random() - 0.5) * 32, f.y - 65, "#4338ca", 1, 70);
     }
     if (f.ironWallTimer > 0) f.ironWallTimer = Math.max(0, f.ironWallTimer - dt);
+    if (f.clownKingShieldTimer > 0) {
+      f.clownKingShieldTimer = Math.max(0, f.clownKingShieldTimer - dt);
+      if (f.clownKingShieldTimer <= 0) f.clownKingShield = false;
+    }
+    if (f.confuseTimer > 0) f.confuseTimer = Math.max(0, f.confuseTimer - dt);
+    if (f.slowTimer > 0) f.slowTimer = Math.max(0, f.slowTimer - dt);
+    if (f.silenceTimer > 0) f.silenceTimer = Math.max(0, f.silenceTimer - dt);
+    if (f.clownSnapAnim > 0) f.clownSnapAnim = Math.max(0, f.clownSnapAnim - dt);
+    if (f.clownBellAnim > 0) f.clownBellAnim = Math.max(0, f.clownBellAnim - dt);
+    if (f.clownHatBowAnim > 0) f.clownHatBowAnim = Math.max(0, f.clownHatBowAnim - dt);
     if (f.weaponTransformTimer > 0) {
       f.weaponTransformTimer = Math.max(0, f.weaponTransformTimer - dt);
       if (f.weaponTransformTimer <= 0) f.weaponTransform = null;
@@ -6830,7 +7178,7 @@ function updateSimulation(dt) {
 
     // Movement
     const speedMult = (f.infernoTimer > 0 ? 1.22 : 1.0) * ((f.slot === 0 && isAdminActive() && adminPowers.speedBoost) ? 1.8 : 1.0);
-    const injurySlow = f.legCutTimer > 0 ? 0.58 : 1.0;
+    const injurySlow = (f.legCutTimer > 0 ? 0.58 : 1.0) * (f.slowTimer > 0 ? 0.55 : 1.0);
     const moveSpeed = f.cfg.speed * speedMult * injurySlow;
 
     if (f.gravLockTimer <= 0 && f.sandLockTimer <= 0 && f.shadowPrisonTimer <= 0) {
@@ -6870,6 +7218,7 @@ function updateSimulation(dt) {
           let dir = 0;
           if (keys.left) dir -= 1;
           if (keys.right) dir += 1;
+          if (f.confuseTimer > 0) dir = -dir;
           if (dir !== 0 && f.dashTimer <= 0) {
             f.vx = dir * moveSpeed;
             f.facing = dir;
@@ -6947,16 +7296,49 @@ function updateSimulation(dt) {
   });
   sandTraps = sandTraps.filter(tr => tr.life > 0);
 
+  // The Clown's Royal Decree Guards
+  royalGuards.forEach(g => {
+    g.life -= dt;
+    const tFighter = fighters[g.targetSlot] && fighters[g.targetSlot].jon > 0 ? fighters[g.targetSlot] : fighters.find(v => v.team !== g.ownerTeam && v.jon > 0);
+    if (!g.hit && tFighter) {
+      const dx = tFighter.x - g.x;
+      const step = Math.sign(dx || g.facing) * g.speed * dt;
+      g.facing = dx >= 0 ? 1 : -1;
+      g.x += step;
+      if (Math.abs(tFighter.x - g.x) <= 36) {
+        g.hit = true;
+        const caster = fighters[g.owner] || fighters[0];
+        dealDamage(caster, tFighter, Math.max(1, Math.round(g.dmg * 0.5)), g.facing * 120, -140);
+        playSfx("hit");
+        spawnParticles(tFighter.x, FLOOR_Y - 68, g.color, 16, 210);
+      }
+    }
+  });
+  royalGuards = royalGuards.filter(g => g.life > 0);
+
+  // Bell Ring expanding sonic shockwaves
+  bellWaves.forEach(bw => {
+    bw.life -= dt;
+    const prog = 1 - Math.max(0, bw.life / bw.maxLife);
+    bw.radius = 18 + (bw.maxRadius - 18) * prog;
+  });
+  bellWaves = bellWaves.filter(bw => bw.life > 0);
+
   projectiles.forEach(p => {
     p.x += p.vx * dt;
     if (p.vy !== undefined) p.y += p.vy * dt;
+    if (p.spin !== undefined) p.spin += dt * 16;
     p.life -= dt;
+    if (p.type === "clownTossDecor") return;
     if (p.type === "gravLockOrb" && Math.random() < 0.75) {
       spawnParticles(p.x, p.y, "#c084fc", 1, 75);
     }
+    if ((p.type === "clownCard" || p.type === "clownAceCard") && Math.random() < 0.55) {
+      spawnParticles(p.x, p.y, p.color, 1, 80);
+    }
     const shooter = fighters[p.owner];
     const shooterTeam = p.ownerTeam !== undefined ? p.ownerTeam : (shooter ? shooter.team : 0);
-    const hitRadius = p.type === "gravLockOrb" ? 48 : (p.type === "surgeonSyringe" ? 26 : 42);
+    const hitRadius = p.type === "gravLockOrb" ? 48 : (p.type === "surgeonSyringe" ? 26 : (p.type === "clownCard" ? 30 : 42));
 
     for (const target of fighters) {
       if (target.slot !== p.owner && target.team !== shooterTeam && target.jon > 0) {
@@ -6980,6 +7362,9 @@ function updateSimulation(dt) {
               spawnParticles(target.x, target.y - 60, "#a855f7", 30, 230);
               addFloatingText(target.x, target.y - 135, `🔒 ${t("gravLock")} 3s`, "#c084fc");
             }
+          } else if (p.type === "clownCard" || p.type === "clownAceCard") {
+            dealDamage(shooter || fighters[0], target, p.dmg, Math.sign(p.vx) * (p.type === "clownAceCard" ? 460 : 190), -140);
+            spawnParticles(target.x, target.y - 65, p.color, p.type === "clownAceCard" ? 26 : 10, 210);
           } else {
             dealDamage(shooter || fighters[0], target, p.dmg, Math.sign(p.vx) * 320, -180);
           }
@@ -7040,7 +7425,12 @@ function updateSimulation(dt) {
         maxArmor: me.maxArmor,
         ironWallTimer: me.ironWallTimer,
         weaponTransform: me.weaponTransform,
-        weaponTransformTimer: me.weaponTransformTimer
+        weaponTransformTimer: me.weaponTransformTimer,
+        deck: me.deck,
+        maxDeck: me.maxDeck,
+        clownKingShield: me.clownKingShield,
+        confuseTimer: me.confuseTimer,
+        slowTimer: me.slowTimer
       });
     }
   }
@@ -7077,6 +7467,11 @@ function applyRemoteState(data) {
   if (data.ironWallTimer !== undefined) opp.ironWallTimer = data.ironWallTimer;
   if (data.weaponTransform !== undefined) opp.weaponTransform = data.weaponTransform;
   if (data.weaponTransformTimer !== undefined) opp.weaponTransformTimer = data.weaponTransformTimer;
+  if (data.deck !== undefined) opp.deck = data.deck;
+  if (data.maxDeck !== undefined) opp.maxDeck = data.maxDeck;
+  if (data.clownKingShield !== undefined) opp.clownKingShield = data.clownKingShield;
+  if (data.confuseTimer !== undefined) opp.confuseTimer = data.confuseTimer;
+  if (data.slowTimer !== undefined) opp.slowTimer = data.slowTimer;
   if (opp.jon <= 0 && matchActive) {
     checkTeamVictoryState();
   }
@@ -7102,7 +7497,8 @@ function updateBotAI(bot, target, dt, moveSpeed) {
       else if (bot.cd.f <= 0 && Math.random() < 0.55) executeFighterAction(bot, target, "f");
     }
     if (bot.dashTimer <= 0) {
-      bot.vx = bot.aiMoveDir * bossSpeed;
+      const confDir = bot.confuseTimer > 0 ? -1 : 1;
+      bot.vx = bot.aiMoveDir * confDir * bossSpeed;
     }
     return;
   }
@@ -7124,13 +7520,15 @@ function updateBotAI(bot, target, dt, moveSpeed) {
       executeFighterAction(bot, target, "c");
     } else if (((bot.id === "phantom" && bot.shadow < 25) || (bot.id === "titanium" && bot.armor < 35)) && absDx < 165 && bot.cd.z <= 0) {
       executeFighterAction(bot, target, "z");
+    } else if (bot.id === "clown" && absDx < 420 && bot.cd.z <= 0 && Math.random() < 0.55) {
+      executeFighterAction(bot, target, "z");
     } else if (absDx < 155 && bot.cd.z <= 0 && Math.random() < 0.65) {
       executeFighterAction(bot, target, "z");
-    } else if (absDx < 340 && bot.cd.x <= 0 && Math.random() < 0.35) {
+    } else if (absDx < 360 && bot.cd.x <= 0 && Math.random() < 0.35) {
       executeFighterAction(bot, target, "x");
-    } else if (absDx < 240 && bot.cd.c <= 0 && Math.random() < 0.3) {
+    } else if (absDx < 320 && bot.cd.c <= 0 && Math.random() < 0.32) {
       executeFighterAction(bot, target, "c");
-    } else if (absDx < 280 && bot.cd.f <= 0 && Math.random() < 0.28) {
+    } else if (absDx < 275 && bot.cd.f <= 0 && Math.random() < 0.3) {
       executeFighterAction(bot, target, "f");
     } else if (bot.upgradeLv >= bot.cfg.secretReqLv && bot.cd.q <= 0 && Math.random() < 0.2) {
       executeFighterAction(bot, target, "q");
@@ -7140,7 +7538,8 @@ function updateBotAI(bot, target, dt, moveSpeed) {
   }
 
   if (bot.dashTimer <= 0) {
-    bot.vx = bot.aiMoveDir * moveSpeed;
+    const confDir = bot.confuseTimer > 0 ? -1 : 1;
+    bot.vx = bot.aiMoveDir * confDir * moveSpeed;
   }
 }
 
@@ -7161,7 +7560,7 @@ function updateCombatHud() {
     const fill = document.getElementById(`hud-${prefix}-sand`);
     const txt = document.getElementById(`hud-${prefix}-sand-text`);
     if (!wrap || !fill || !txt) return;
-    fill.classList.remove("black-rage", "shadow-energy", "metal-armor");
+    fill.classList.remove("black-rage", "shadow-energy", "metal-armor", "luck-deck");
     if (fighter.id === "dune") {
       wrap.style.display = "block";
       const pct = Math.max(0, Math.min(100, (fighter.sand / fighter.maxSand) * 100));
@@ -7182,6 +7581,13 @@ function updateCombatHud() {
       fill.style.width = `${pct}%`;
       fill.classList.add("metal-armor");
       txt.textContent = `🛡️ ${t("metalArmorMeter")}: ${Math.floor(fighter.armor)} / ${fighter.maxArmor}`;
+    } else if (fighter.id === "clown") {
+      wrap.style.display = "block";
+      const pct = Math.max(0, Math.min(100, (fighter.deck / fighter.maxDeck) * 100));
+      fill.style.width = `${pct}%`;
+      fill.classList.add("luck-deck");
+      const lastCard = fighter.clownLastCard ? ` • ${fighter.clownLastCard}` : "";
+      txt.textContent = `🃏 ${t("luckDeckMeter")}: ${Math.floor(fighter.deck)} / ${fighter.maxDeck}${lastCard}`;
     } else {
       wrap.style.display = "none";
     }
@@ -7234,6 +7640,10 @@ function updateCombatHud() {
     if (f.umbralCounterTimer > 0) tags.push(`👁️ COUNTER ${f.umbralCounterTimer.toFixed(1)}s`);
     if (f.phantomDoppelReady) tags.push(`👥 CLONE`);
     if (f.ironWallTimer > 0) tags.push(`🛡️ WALL ${f.ironWallTimer.toFixed(1)}s`);
+    if (f.clownKingShield) tags.push(`👑 KING SHIELD`);
+    if (f.confuseTimer > 0) tags.push(`🃏 CONFUSED ${f.confuseTimer.toFixed(1)}s`);
+    if (f.silenceTimer > 0) tags.push(`🔔 SILENCED ${f.silenceTimer.toFixed(1)}s`);
+    if (f.slowTimer > 0) tags.push(`🐌 SLOW ${f.slowTimer.toFixed(1)}s`);
     if (f.zeroGravTimer > 0) tags.push(`🌌 ${f.zeroGravTimer.toFixed(1)}s`);
     if (f.infernoTimer > 0) tags.push(`⚡ ${f.infernoTimer.toFixed(1)}s`);
     if (f.poisonTimer > 0) tags.push(`☠ POISON ${f.poisonTimer.toFixed(1)}s`);
@@ -8391,6 +8801,239 @@ function drawTitaniumEntity(f) {
   ctx.fillText(labelText, 0, headY - 26);
 }
 
+function drawClownEntity(f, bowMode = false) {
+  const speed = Math.abs(f.vx);
+  const runCycle = speed > 25 && f.grounded ? Math.sin(f.animTime * 17) : 0;
+  // Theatrical bouncy movement & playful tip-toe tilt
+  const theatricalBob = bowMode ? 6 : (f.grounded ? Math.abs(Math.sin(f.animTime * 5.8)) * -4.5 : -2);
+  const hipY = -40 + theatricalBob;
+  const shoulderY = -82 + theatricalBob;
+  const headY = -102 + theatricalBob;
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 27, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const blueCol = f.hurtFlash > 0 ? "#ffffff" : "#2563eb";
+  const redCol = f.hurtFlash > 0 ? "#ffffff" : "#ef4444";
+  const goldCol = "#facc15";
+
+  ctx.save();
+  if (!bowMode && speed > 25) {
+    ctx.rotate(f.facing * 0.09 * Math.sin(f.animTime * 10));
+  }
+
+  // Legs (one royal blue leg, one crimson red leg with curled jester shoes)
+  ctx.lineWidth = 6.2;
+  ctx.lineCap = "round";
+  const legSwing = bowMode ? 6 : (f.grounded ? runCycle * 22 : 14);
+  ctx.strokeStyle = blueCol;
+  ctx.beginPath();
+  ctx.moveTo(-2, hipY);
+  ctx.lineTo(-legSwing, -18);
+  ctx.lineTo(-legSwing - f.facing * 4, 0);
+  ctx.stroke();
+
+  ctx.strokeStyle = redCol;
+  ctx.beginPath();
+  ctx.moveTo(2, hipY);
+  ctx.lineTo(legSwing, -18);
+  ctx.lineTo(legSwing + f.facing * 6, 0);
+  ctx.stroke();
+
+  // Royal Harlequin Split Tunic (Blue left half, Red right half, gold trim)
+  ctx.save();
+  ctx.shadowColor = "#3b82f6";
+  ctx.shadowBlur = 12;
+  ctx.fillStyle = blueCol;
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY - 2);
+  ctx.lineTo(-15, shoulderY + 4);
+  ctx.lineTo(-17, hipY + 7);
+  ctx.lineTo(0, hipY + 7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = redCol;
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY - 2);
+  ctx.lineTo(15, shoulderY + 4);
+  ctx.lineTo(17, hipY + 7);
+  ctx.lineTo(0, hipY + 7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = goldCol;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-15, shoulderY + 2, 30, 3);
+  ctx.restore();
+
+  // Golden Bell attached to his costume (swings merrily)
+  const bellSwing = Math.sin(f.animTime * (f.clownBellAnim > 0 ? 28 : 7)) * (f.clownBellAnim > 0 ? 7 : 2.5);
+  ctx.save();
+  ctx.translate(bellSwing, shoulderY + 12);
+  ctx.fillStyle = goldCol;
+  ctx.strokeStyle = "#92400e";
+  ctx.lineWidth = 1.6;
+  ctx.shadowColor = goldCol;
+  ctx.shadowBlur = f.clownBellAnim > 0 ? 22 : 10;
+  ctx.beginPath();
+  ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // Arms
+  const punchReach = bowMode ? 32 : (f.attackAnim > 0 ? 44 : 18);
+  const punchY = bowMode ? shoulderY + 12 : (f.attackAnim > 0 ? shoulderY + 2 : shoulderY + 16);
+  const backArmX = bowMode ? -f.facing * 26 : (-f.facing * 18 - runCycle * 10);
+  const frontHandX = f.facing * punchReach;
+
+  ctx.strokeStyle = blueCol;
+  ctx.lineWidth = 6.2;
+  ctx.beginPath();
+  ctx.moveTo(-4, shoulderY + 2);
+  ctx.lineTo(backArmX, shoulderY + 14);
+  ctx.stroke();
+
+  ctx.strokeStyle = redCol;
+  ctx.beginPath();
+  ctx.moveTo(4, shoulderY + 2);
+  ctx.lineTo(frontHandX, punchY);
+  ctx.stroke();
+
+  // Magical Deck of Cards carried near back hand
+  ctx.save();
+  ctx.translate(backArmX, shoulderY + 10);
+  for (let c = -1; c <= 1; c++) {
+    ctx.save();
+    ctx.rotate(c * 0.28 + Math.sin(f.animTime * 4 + c) * 0.06);
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = c === -1 ? "#2563eb" : (c === 1 ? "#ef4444" : "#facc15");
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(-6, -15, 12, 17, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Golden Bell held out during F (Bell Ring)
+  if (f.clownBellAnim > 0) {
+    ctx.save();
+    ctx.translate(frontHandX, punchY - 6);
+    ctx.rotate(Math.sin(dayNightTime * 35) * 0.35);
+    ctx.fillStyle = goldCol;
+    ctx.strokeStyle = "#fef08a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-9, 8);
+    ctx.quadraticCurveTo(-8, -10, 0, -12);
+    ctx.quadraticCurveTo(8, -10, 9, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Head — Always smiling, cheerful royal entertainer (never angry or horror)
+  const headCenterX = bowMode ? f.facing * 5 : 0;
+  const headCenterY = bowMode ? headY + 10 : headY;
+  ctx.save();
+  ctx.translate(headCenterX, headCenterY);
+  ctx.fillStyle = f.hurtFlash > 0 ? "#ffffff" : "#fef9c3";
+  ctx.strokeStyle = goldCol;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.arc(0, 0, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Happy curved eyes (always cheerful & smiling!)
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.arc(f.facing * 3 - 4, -3, 3.2, Math.PI * 1.1, Math.PI * 1.9);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(f.facing * 3 + 5, -3, 3.2, Math.PI * 1.1, Math.PI * 1.9);
+  ctx.stroke();
+
+  // Rosy entertainer nose & permanent bright smile
+  ctx.fillStyle = "#ef4444";
+  ctx.beginPath();
+  ctx.arc(f.facing * 3 + 0.5, 2, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#dc2626";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(f.facing * 2.5, 4.5, 7.5, 0.18 * Math.PI, 0.82 * Math.PI);
+  ctx.stroke();
+
+  // Blue & Red Jester Hat with Golden Bells (held in hand during bow/cutscene)
+  ctx.save();
+  if (bowMode || f.clownHatBowAnim > 0) {
+    ctx.translate(frontHandX - headCenterX, punchY - headCenterY - 8);
+    ctx.rotate(f.facing * 0.45);
+  }
+  ctx.fillStyle = blueCol;
+  ctx.strokeStyle = goldCol;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-16, -11);
+  ctx.quadraticCurveTo(-22, -32, -28, -18);
+  ctx.quadraticCurveTo(-12, -19, 0, -15);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = redCol;
+  ctx.beginPath();
+  ctx.moveTo(16, -11);
+  ctx.quadraticCurveTo(22, -32, 28, -18);
+  ctx.quadraticCurveTo(12, -19, 0, -15);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = goldCol;
+  ctx.beginPath(); ctx.arc(-28, -18, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(28, -18, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  ctx.restore();
+  ctx.restore();
+
+  // King Card Shield Aura (X gamble = King)
+  if (f.clownKingShield) {
+    ctx.save();
+    ctx.strokeStyle = "#facc15";
+    ctx.fillStyle = "rgba(250, 204, 21, 0.14)";
+    ctx.shadowColor = "#facc15";
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, -56, 42, 66, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = "900 16px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fde047";
+    ctx.fillText("👑", 0, headY - 38);
+    ctx.restore();
+  }
+
+  if (!bowMode) {
+    ctx.shadowBlur = 0;
+    ctx.font = "700 13px Orbitron, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#93c5fd";
+    const labelText = f.slot === 0 ? (saveData.playerName || t("you")) : (f.team === 0 ? `${t("ally")} (${t(f.cfg.nameKey)})` : t(f.cfg.nameKey));
+    ctx.fillText(labelText, 0, headY - 32);
+  }
+}
+
 function drawStickman(f) {
   if (!f || f.jon <= 0) return;
 
@@ -8464,6 +9107,12 @@ function drawStickman(f) {
 
   if (f.id === "titanium") {
     drawTitaniumEntity(f);
+    ctx.restore();
+    return;
+  }
+
+  if (f.id === "clown") {
+    drawClownEntity(f);
     ctx.restore();
     return;
   }
@@ -8640,6 +9289,14 @@ function drawStickman(f) {
     }
     ctx.restore();
   }
+  if (f.confuseTimer > 0) {
+    ctx.save();
+    ctx.font = "900 16px Orbitron, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#60a5fa";
+    ctx.fillText("🃏 ? ? ?", Math.sin(dayNightTime * 10) * 10, headY - 46);
+    ctx.restore();
+  }
 
   ctx.shadowBlur = 0;
   ctx.font = "700 13px Orbitron, sans-serif";
@@ -8737,13 +9394,79 @@ function renderArena() {
     ctx.restore();
   });
 
+  // Bell Ring Sonic Waves (The Clown [F])
+  bellWaves.forEach(bw => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, bw.life / bw.maxLife) * 0.85;
+    ctx.strokeStyle = bw.color;
+    ctx.shadowColor = "#fef08a";
+    ctx.shadowBlur = 20;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(bw.x, bw.y, bw.radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // Royal Decree Guards (The Clown [C])
+  royalGuards.forEach(g => {
+    ctx.save();
+    ctx.translate(g.x, g.y);
+    ctx.globalAlpha = Math.min(1, g.life * 3);
+    ctx.strokeStyle = g.color;
+    ctx.fillStyle = g.color;
+    ctx.lineWidth = 5.5;
+    ctx.lineCap = "round";
+    ctx.shadowColor = "#facc15";
+    ctx.shadowBlur = 12;
+    // Armored Royal Helmet & Visor
+    ctx.beginPath(); ctx.arc(0, -96, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(-10, -104, 20, 5);
+    // Body & legs
+    ctx.beginPath();
+    ctx.moveTo(0, -82); ctx.lineTo(0, -38);
+    ctx.moveTo(0, -38); ctx.lineTo(-14, 0);
+    ctx.moveTo(0, -38); ctx.lineTo(14, 0);
+    ctx.moveTo(0, -76); ctx.lineTo(g.facing * 28, -68);
+    ctx.stroke();
+    // Royal Halberd Lance
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(g.facing * 12, -52);
+    ctx.lineTo(g.facing * 52, -78);
+    ctx.stroke();
+    ctx.restore();
+  });
+
   // Projectiles
   projectiles.forEach(p => {
     ctx.save();
     ctx.fillStyle = p.color;
     ctx.shadowColor = p.color;
     ctx.shadowBlur = 22;
-    if (p.type === "surgeonSyringe") {
+    if (p.type === "clownCard" || p.type === "clownAceCard" || p.type === "clownTossDecor") {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.spin || 0);
+      const cw = p.type === "clownAceCard" ? 28 : 16;
+      const ch = p.type === "clownAceCard" ? 38 : 22;
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = p.type === "clownAceCard" ? 3.5 : 2.2;
+      ctx.beginPath();
+      ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = p.color;
+      ctx.font = `900 ${p.type === "clownAceCard" ? 18 : 11}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const glyph = p.suit === "heart" ? "♥" : (p.suit === "crown" ? "♛" : (p.suit === "joker" ? "🃏" : "♠"));
+      ctx.fillText(glyph, 0, 1);
+      ctx.restore();
+    } else if (p.type === "surgeonSyringe") {
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(Math.PI / 2 + Math.atan2(p.vy || 1, p.vx || 0));
@@ -8836,7 +9559,9 @@ function renderArena() {
     ctx.save();
     ctx.fillStyle = activeCutscene.style === "phantom"
       ? "rgba(2, 2, 10, 0.96)"
-      : (activeCutscene.style === "titanium" ? "rgba(22, 12, 5, 0.86)" : (activeCutscene.style === "dune" ? "rgba(28, 20, 10, 0.84)" : "rgba(3, 6, 16, 0.76)"));
+      : (activeCutscene.style === "titanium" ? "rgba(22, 12, 5, 0.86)"
+      : (activeCutscene.style === "clown" ? "rgba(8, 12, 32, 0.9)"
+      : (activeCutscene.style === "dune" ? "rgba(28, 20, 10, 0.84)" : "rgba(3, 6, 16, 0.76)")));
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
     // Letterbox bars
@@ -8844,7 +9569,178 @@ function renderArena() {
     ctx.fillRect(0, 0, WORLD_WIDTH, 76);
     ctx.fillRect(0, WORLD_HEIGHT - 76, WORLD_WIDTH, 76);
 
-    if (activeCutscene.style === "phantom" && actor) {
+    if (activeCutscene.style === "clown" && actor) {
+      const tx = target ? target.x : WORLD_WIDTH * 0.68;
+      const ty = target ? target.y : FLOOR_Y;
+
+      if (activeCutscene.clownPhase === "choose") {
+        // The Clown takes off his hat, bows and presents 3 enormous floating cards!
+        ctx.save();
+        ctx.translate(WORLD_WIDTH / 2, FLOOR_Y - 12);
+        drawClownEntity(actor, true);
+        ctx.restore();
+
+        const cardDefs = [
+          { id: "king", num: "1", title: "THE KING", sub: "120 DMG", icon: "👑", col: "#facc15", x: 340 },
+          { id: "joker", num: "2", title: "THE JOKER", sub: "100 DMG", icon: "🎪", col: "#ef4444", x: 640 },
+          { id: "ace", num: "3", title: "THE ACE", sub: "140 DMG", icon: "♠", col: "#3b82f6", x: 940 }
+        ];
+        cardDefs.forEach((cd, idx) => {
+          const isHov = !activeCutscene.clownHumanChooser && activeCutscene.clownHoverIdx === idx;
+          const bob = Math.sin(dayNightTime * 5 + idx * 1.4) * 10;
+          ctx.save();
+          ctx.translate(cd.x, 375 + bob);
+          ctx.shadowColor = cd.col;
+          ctx.shadowBlur = isHov ? 36 : 18;
+          ctx.fillStyle = isHov ? "#1e293b" : "#0f172a";
+          ctx.strokeStyle = cd.col;
+          ctx.lineWidth = isHov ? 5 : 3;
+          ctx.beginPath();
+          ctx.roundRect(-84, -120, 168, 240, 14);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = cd.col;
+          ctx.font = "900 20px Orbitron, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`[${cd.num}]`, 0, -82);
+          ctx.font = "900 54px sans-serif";
+          ctx.fillText(cd.icon, 0, -6);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 18px Orbitron, sans-serif";
+          ctx.fillText(cd.title, 0, 56);
+          ctx.fillStyle = cd.col;
+          ctx.font = "800 14px Orbitron, sans-serif";
+          ctx.fillText(cd.sub, 0, 86);
+          ctx.restore();
+        });
+
+        ctx.save();
+        ctx.font = "900 32px Orbitron, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#facc15";
+        ctx.shadowColor = "#ef4444";
+        ctx.shadowBlur = 18;
+        ctx.fillText("🃏 THE FINAL GAMBLE 🃏", WORLD_WIDTH / 2, 132);
+        ctx.font = "800 17px Orbitron, sans-serif";
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillText(
+          activeCutscene.clownHumanChooser
+            ? "OPPONENT CHOICE: CLICK A CARD OR PRESS [1] [2] [3]!"
+            : "OPPONENT IS CHOOSING A FATE CARD...",
+          WORLD_WIDTH / 2,
+          168
+        );
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+
+      // Phase 2: Card Selected Cinematic Attack!
+      const progress = 1 - Math.max(0, activeCutscene.timer / activeCutscene.maxTimer);
+      const choice = activeCutscene.clownChoice || "ace";
+
+      if (choice === "joker") {
+        // THE JOKER: Arena transforms into a vibrant Royal Circus (stripes, spinning wheels, bouncing objects)
+        ctx.save();
+        for (let st = 0; st < 16; st++) {
+          ctx.fillStyle = st % 2 === 0 ? "rgba(37, 99, 235, 0.28)" : "rgba(239, 68, 68, 0.28)";
+          ctx.fillRect(st * (WORLD_WIDTH / 16), 76, WORLD_WIDTH / 16, WORLD_HEIGHT - 152);
+        }
+        // Giant spinning circus wheels behind opponent
+        [tx - 150, tx + 150].forEach((wx, wIdx) => {
+          ctx.save();
+          ctx.translate(wx, ty - 135);
+          ctx.rotate(dayNightTime * (wIdx === 0 ? 5 : -5));
+          ctx.strokeStyle = wIdx === 0 ? "#3b82f6" : "#ef4444";
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
+          for (let sp = 0; sp < 8; sp++) {
+            const a = (sp / 8) * Math.PI * 2;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 74, Math.sin(a) * 74); ctx.stroke();
+          }
+          ctx.restore();
+        });
+        if (target) drawStickman(target);
+        // Bouncing circus balls & magical trick stars hitting opponent
+        for (let b = 0; b < 8; b++) {
+          const bx = tx + Math.sin(progress * 11 + b * 1.7) * 165;
+          const by = ty - 20 - Math.abs(Math.sin(progress * 9 + b)) * 185;
+          ctx.fillStyle = b % 3 === 0 ? "#facc15" : (b % 3 === 1 ? "#3b82f6" : "#ef4444");
+          ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      } else if (choice === "king") {
+        // THE KING: Giant royal throne appears above the opponent and crashes down on them
+        if (target) drawStickman(target);
+        const dropEase = Math.min(1, Math.pow(progress / 0.78, 2));
+        const throneY = 120 + dropEase * (ty - 140);
+        ctx.save();
+        ctx.translate(tx, throneY);
+        ctx.shadowColor = "#facc15";
+        ctx.shadowBlur = 32;
+        ctx.fillStyle = "#b91c1c";
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 6;
+        // High Royal Throne Backrest + Crown Top
+        ctx.beginPath();
+        ctx.roundRect(-86, -195, 172, 165, 16);
+        ctx.fill();
+        ctx.stroke();
+        // Throne Seat & Pillars
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(-102, -45, 204, 34);
+        ctx.fillStyle = "#1d4ed8";
+        ctx.fillRect(-92, -140, 22, 115);
+        ctx.fillRect(70, -140, 22, 115);
+        ctx.font = "900 54px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fef08a";
+        ctx.fillText("👑", 0, -145);
+        ctx.restore();
+      } else {
+        // THE ACE: Enormous golden card splits into hundreds of smaller cards striking opponent
+        if (target) drawStickman(target);
+        ctx.save();
+        ctx.translate(WORLD_WIDTH * 0.24, FLOOR_Y - 12);
+        drawClownEntity(actor, false);
+        ctx.restore();
+        if (progress < 0.35) {
+          const bigX = WORLD_WIDTH * 0.28 + (tx - WORLD_WIDTH * 0.28) * (progress / 0.35) * 0.55;
+          ctx.save();
+          ctx.translate(bigX, ty - 145);
+          ctx.rotate(progress * 8);
+          ctx.fillStyle = "#fef08a";
+          ctx.strokeStyle = "#facc15";
+          ctx.lineWidth = 5;
+          ctx.shadowColor = "#facc15";
+          ctx.shadowBlur = 32;
+          ctx.beginPath(); ctx.roundRect(-48, -68, 96, 136, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "900 46px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("♠", 0, 14);
+          ctx.restore();
+        } else {
+          const splitP = (progress - 0.35) / 0.65;
+          for (let mc = 0; mc < 52; mc++) {
+            const ang = (mc / 52) * Math.PI * 2 + splitP * 4;
+            const rad = (1 - splitP * 0.72) * (120 + (mc % 5) * 45);
+            const cx = tx + Math.cos(ang) * rad;
+            const cy = (ty - 70) + Math.sin(ang) * rad * 0.65;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(ang + splitP * 9);
+            ctx.fillStyle = mc % 3 === 0 ? "#fef08a" : (mc % 3 === 1 ? "#3b82f6" : "#ef4444");
+            ctx.strokeStyle = "#facc15";
+            ctx.lineWidth = 1.6;
+            ctx.fillRect(-7, -10, 14, 20);
+            ctx.strokeRect(-7, -10, 14, 20);
+            ctx.restore();
+          }
+        }
+      }
+    } else if (activeCutscene.style === "phantom" && actor) {
       const tx = target ? target.x : WORLD_WIDTH / 2;
       const ty = target ? target.y : FLOOR_Y;
       const progress = 1 - Math.max(0, activeCutscene.timer / activeCutscene.maxTimer);
@@ -9073,13 +9969,15 @@ function renderArena() {
     ctx.fillStyle = "#ffffff";
     ctx.shadowColor = activeCutscene.color;
     ctx.shadowBlur = 24;
-    const bannerY = (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium") ? 132 : WORLD_HEIGHT / 2 - 40;
+    const bannerY = (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown") ? 132 : WORLD_HEIGHT / 2 - 40;
     ctx.fillText(activeCutscene.style === "surgeon"
       ? "✦ SURGICAL PRECISION ✦"
       : (activeCutscene.style === "dune" ? "🔺 PYRAMID TECHNIQUE 🔺"
       : (activeCutscene.style === "phantom" ? "🌑 ETERNAL NIGHT 🌑"
       : (activeCutscene.style === "titanium" ? "⚒️ ABSOLUTE FORGE ⚒️"
-      : `⚡ ${activeCutscene.title.toUpperCase()} ⚡`))), WORLD_WIDTH / 2, bannerY);
+      : (activeCutscene.style === "clown"
+        ? (activeCutscene.clownChoice === "king" ? "👑 THE KING 👑" : (activeCutscene.clownChoice === "joker" ? "🎪 THE JOKER 🎪" : "♠ THE ACE ♠"))
+        : `⚡ ${activeCutscene.title.toUpperCase()} ⚡`)))), WORLD_WIDTH / 2, bannerY);
 
     if (activeCutscene.style === "surgeon") {
       ctx.font = "900 58px sans-serif";
@@ -9090,7 +9988,7 @@ function renderArena() {
 
     ctx.font = "700 18px Orbitron, sans-serif";
     ctx.fillStyle = activeCutscene.color;
-    ctx.fillText(t("chargingSecret"), WORLD_WIDTH / 2, (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium") ? 168 : WORLD_HEIGHT / 2 + 5);
+    ctx.fillText(t("chargingSecret"), WORLD_WIDTH / 2, (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown") ? 168 : WORLD_HEIGHT / 2 + 5);
     ctx.restore();
   }
 
@@ -9491,6 +10389,7 @@ function syncLocalAccountAfterAdminAction(username, action, amount, fighterId, a
     } else if (action === "take_fighter") {
       saveData.unlockedFighters = saveData.unlockedFighters.filter(id => id !== fighterId);
       if (fighterId === "fatman") saveData.fatmanFreeGranted = true;
+      if (fighterId === "clown") saveData.clownFreeGranted = true;
       if (selectedFighter === fighterId) selectedFighter = saveData.unlockedFighters[0] || "";
     }
     persistSave();
@@ -9517,6 +10416,7 @@ function syncLocalAccountAfterAdminAction(username, action, amount, fighterId, a
     } else if (action === "take_fighter") {
       acc.profile.unlockedFighters = (Array.isArray(acc.profile.unlockedFighters) ? acc.profile.unlockedFighters : []).filter(id => id !== fighterId);
       if (fighterId === "fatman") acc.profile.fatmanFreeGranted = true;
+      if (fighterId === "clown") acc.profile.clownFreeGranted = true;
     }
     saveAccounts(accounts);
   }
