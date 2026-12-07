@@ -1,5 +1,7 @@
 import crypto from 'crypto';
 import express, {type NextFunction, type Request, type Response} from 'express';
+import {getApp as getFirebaseAdminApp, getApps as getFirebaseAdminApps, initializeApp as initializeFirebaseAdminApp} from 'firebase-admin/app';
+import {getAuth as getFirebaseAdminAuth} from 'firebase-admin/auth';
 import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
@@ -80,6 +82,8 @@ const DATA_DIR = path.resolve(__dirname, 'data');
 const PLAYERS_FILE = path.join(DATA_DIR, 'players.json');
 const AUTH_FILE = path.join(DATA_DIR, 'auth.json');
 const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
+const GOOGLE_LINKS_FILE = path.join(DATA_DIR, 'google_links.json');
+const FIREBASE_CONFIG_FILE = path.resolve(__dirname, 'firebase-applet-config.json');
 const USERNAME_RE = /^[a-z0-9_-]{2,24}$/;
 const ADMIN_USERNAME = 'amir_2013';
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
@@ -111,9 +115,38 @@ const VALID_ADJUSTMENT_TYPES = new Set<string>([
 
 const players = new Map<string, PlayerRecord>();
 const authAccounts = new Map<string, AuthAccountRecord>();
+const googleLinks = new Map<string, string>();
 const pendingInvites = new Map<string, InviteRecord[]>();
 const sessions = new Map<string, SessionRecord>();
 let announcement: AnnouncementRecord = {text: '', from: ADMIN_USERNAME, updatedAt: 0};
+
+function readPublicFirebaseConfig(): Record<string, string> | null {
+  try {
+    if (!fs.existsSync(FIREBASE_CONFIG_FILE)) return null;
+    const raw = fs.readFileSync(FIREBASE_CONFIG_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.projectId !== 'string' || !parsed.projectId || parsed.projectId === 'remixed-project-id') {
+      return null;
+    }
+    return {
+      projectId: String(parsed.projectId || ''),
+      appId: String(parsed.appId || ''),
+      apiKey: String(parsed.apiKey || ''),
+      authDomain: String(parsed.authDomain || ''),
+      storageBucket: String(parsed.storageBucket || ''),
+      messagingSenderId: String(parsed.messagingSenderId || ''),
+    };
+  } catch {
+    return null;
+  }
+}
+
+const publicFirebaseConfig = readPublicFirebaseConfig();
+const firebaseAdminApp = publicFirebaseConfig?.projectId
+  ? (getFirebaseAdminApps().length
+      ? getFirebaseAdminApp()
+      : initializeFirebaseAdminApp({projectId: publicFirebaseConfig.projectId}))
+  : null;
 
 function sanitizeUsername(raw: unknown): string {
   if (typeof raw !== 'string') return '';
@@ -545,9 +578,60 @@ function savePlayersToDisk(): void {
   }
 }
 
+function loadGoogleLinksFromDisk(): void {
+  try {
+    if (!fs.existsSync(GOOGLE_LINKS_FILE)) return;
+    const raw = fs.readFileSync(GOOGLE_LINKS_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (item && typeof item.uid === 'string' && typeof item.username === 'string' && USERNAME_RE.test(item.username)) {
+          googleLinks.set(item.uid, item.username);
+        }
+      }
+    }
+  } catch {
+    // Ignore corrupt Google links cache
+  }
+}
+
+function saveGoogleLinksToDisk(): void {
+  try {
+    ensureDataDir();
+    const list = Array.from(googleLinks.entries()).map(([uid, username]) => ({uid, username})).slice(0, 5000);
+    fs.writeFileSync(GOOGLE_LINKS_FILE, JSON.stringify(list, null, 2), 'utf8');
+  } catch {
+    // Ignore disk write issues on read-only environments
+  }
+}
+
+function deriveGoogleUsername(email: string, displayName: string, uid: string, preferredRaw?: string): string {
+  const preferred = sanitizeUsername(preferredRaw);
+  if (USERNAME_RE.test(preferred) && preferred.length >= 3 && !players.has(preferred) && !authAccounts.has(preferred)) {
+    return preferred;
+  }
+  const emailLocal = email.includes('@') ? email.split('@')[0] : '';
+  let base = sanitizeUsername(emailLocal || displayName || '');
+  if (base.length < 3) {
+    base = `player_${uid.slice(0, 5).toLowerCase()}`;
+  }
+  base = base.slice(0, 20);
+  if (!players.has(base) && !authAccounts.has(base)) {
+    return base;
+  }
+  for (let i = 2; i < 500; i++) {
+    const candidate = `${base.slice(0, 18)}_${i}`;
+    if (!players.has(candidate) && !authAccounts.has(candidate)) {
+      return candidate;
+    }
+  }
+  return `g_${uid.slice(0, 12).toLowerCase()}`;
+}
+
 loadAuthAccountsFromDisk();
 loadPlayersFromDisk();
 loadSessionsFromDisk();
+loadGoogleLinksFromDisk();
 
 async function startServer() {
   const app = express();
@@ -661,6 +745,74 @@ async function startServer() {
       token,
       profile: buildClientProfilePayload(rec),
     });
+  });
+
+  app.get('/api/auth/firebase-config', (_req, res) => {
+    if (!publicFirebaseConfig) {
+      res.status(404).json({error: 'Firebase not configured'});
+      return;
+    }
+    res.json(publicFirebaseConfig);
+  });
+
+  app.post('/api/auth/google', async (req, res) => {
+    if (!firebaseAdminApp) {
+      res.status(503).json({error: 'Google login is not configured on the server.'});
+      return;
+    }
+    const idToken = typeof req.body?.idToken === 'string' ? req.body.idToken.trim() : '';
+    if (!idToken) {
+      res.status(400).json({error: 'Missing Google ID token'});
+      return;
+    }
+
+    try {
+      const decoded = await getFirebaseAdminAuth(firebaseAdminApp).verifyIdToken(idToken);
+      const uid = decoded.uid;
+      const email = typeof decoded.email === 'string' ? decoded.email : '';
+      const tokenName = typeof decoded.name === 'string' ? decoded.name.trim() : '';
+      const bodyName = typeof req.body?.playerName === 'string' ? req.body.playerName.trim() : '';
+      const preferredUsername = typeof req.body?.preferredUsername === 'string' ? req.body.preferredUsername : '';
+
+      let username = googleLinks.get(uid) || '';
+      if (!username || !USERNAME_RE.test(username)) {
+        username = deriveGoogleUsername(email, tokenName || bodyName, uid, preferredUsername);
+        googleLinks.set(uid, username);
+        saveGoogleLinksToDisk();
+      }
+
+      const now = Date.now();
+      let rec = players.get(username);
+      if (rec?.banned) {
+        res.status(403).json({error: 'Account banned by admin'});
+        return;
+      }
+
+      const displayPlayerName = (bodyName || tokenName || username).slice(0, 24);
+      if (!rec) {
+        rec = createDefaultPlayerRecord(username, displayPlayerName, now);
+      } else {
+        if (bodyName && bodyName !== rec.playerName) {
+          rec.playerName = bodyName.slice(0, 24);
+        }
+        applySpecialAccountGrants(rec);
+      }
+      rec.lastSeen = now;
+      players.set(username, rec);
+      savePlayersToDisk();
+
+      const token = issueSessionToken(username);
+      res.json({
+        ok: true,
+        username,
+        email,
+        isAdmin: username === ADMIN_USERNAME,
+        token,
+        profile: buildClientProfilePayload(rec),
+      });
+    } catch {
+      res.status(401).json({error: 'Invalid or expired Google sign-in token'});
+    }
   });
 
   app.post('/api/auth/logout', (req, res) => {

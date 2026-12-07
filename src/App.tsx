@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   Check,
   Copy,
@@ -11,8 +11,9 @@ import {
   Globe,
   Terminal,
 } from 'lucide-react';
+import {signInWithGooglePopup, signOutGoogle} from './firebase';
 
-const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=26';
+const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=27';
 
 const README_CONTENT = `# Stickman Arena — Gravitron & Boss Fight
 
@@ -112,11 +113,52 @@ jobs:
 `;
 
 export default function App() {
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [activeTab, setActiveTab] = useState<'play' | 'github'>('play');
   const [githubUser, setGithubUser] = useState('your-username');
   const [repoName, setRepoName] = useState('stickman-arena');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [downloadingHtml, setDownloadingHtml] = useState(false);
+
+  useEffect(() => {
+    const handleMessage = async (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const payload = event.data;
+      if (!payload || typeof payload !== 'object') return;
+
+      if (payload.type === 'STICKMAN_GOOGLE_LOGIN') {
+        const targetWin = iframeRef.current?.contentWindow || (event.source as Window | null);
+        try {
+          const result = await signInWithGooglePopup();
+          targetWin?.postMessage(
+            {
+              type: 'STICKMAN_GOOGLE_LOGIN_RESULT',
+              ok: true,
+              idToken: result.idToken,
+              email: result.email,
+              displayName: result.displayName,
+            },
+            window.location.origin,
+          );
+        } catch (err) {
+          const message = err instanceof Error ? err.message : 'Google sign-in failed';
+          targetWin?.postMessage(
+            {
+              type: 'STICKMAN_GOOGLE_LOGIN_RESULT',
+              ok: false,
+              error: message,
+            },
+            window.location.origin,
+          );
+        }
+      } else if (payload.type === 'STICKMAN_GOOGLE_LOGOUT') {
+        signOutGoogle().catch(() => {});
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
 
   const cleanUser = githubUser.trim().replace(/[^a-zA-Z0-9-]/g, '') || 'your-username';
   const cleanRepo = repoName.trim().replace(/[^a-zA-Z0-9._-]/g, '') || 'stickman-arena';
@@ -214,6 +256,7 @@ export default function App() {
       <main className="relative flex-1 overflow-hidden">
         {/* Game Viewport */}
         <iframe
+          ref={iframeRef}
           src={GAME_ASSET_PATH}
           title="Stickman Arena — Gravitron & Boss Fight"
           className={`h-full w-full border-0 ${activeTab === 'play' ? 'block' : 'hidden'}`}
