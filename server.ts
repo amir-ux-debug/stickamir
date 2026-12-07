@@ -772,11 +772,12 @@ async function startServer() {
       const email = typeof decoded.email === 'string' ? decoded.email : '';
       const tokenName = typeof decoded.name === 'string' ? decoded.name.trim() : '';
       const bodyName = typeof req.body?.playerName === 'string' ? req.body.playerName.trim() : '';
+      const googleName = typeof req.body?.googleName === 'string' ? req.body.googleName.trim() : '';
       const preferredUsername = typeof req.body?.preferredUsername === 'string' ? req.body.preferredUsername : '';
 
       let username = googleLinks.get(uid) || '';
       if (!username || !USERNAME_RE.test(username)) {
-        username = deriveGoogleUsername(email, tokenName || bodyName, uid, preferredUsername);
+        username = deriveGoogleUsername(email, tokenName || bodyName || googleName, uid, preferredUsername);
         googleLinks.set(uid, username);
         saveGoogleLinksToDisk();
       }
@@ -788,7 +789,7 @@ async function startServer() {
         return;
       }
 
-      const displayPlayerName = (bodyName || tokenName || username).slice(0, 24);
+      const displayPlayerName = (bodyName || googleName || tokenName || username).slice(0, 24);
       if (!rec) {
         rec = createDefaultPlayerRecord(username, displayPlayerName, now);
       } else {
@@ -810,7 +811,13 @@ async function startServer() {
         token,
         profile: buildClientProfilePayload(rec),
       });
-    } catch {
+    } catch (err) {
+      const code = typeof (err as {code?: unknown})?.code === 'string' ? (err as {code: string}).code : '';
+      console.error('Google auth verification failed:', code || err);
+      if (code === 'auth/id-token-expired') {
+        res.status(401).json({error: 'Google session expired. Please sign in with Google again.'});
+        return;
+      }
       res.status(401).json({error: 'Invalid or expired Google sign-in token'});
     }
   });
@@ -982,8 +989,16 @@ async function startServer() {
     players.delete(username);
     authAccounts.delete(username);
     pendingInvites.delete(username);
+    let removedGoogleLink = false;
+    for (const [uid, linkedUser] of googleLinks.entries()) {
+      if (linkedUser === username) {
+        googleLinks.delete(uid);
+        removedGoogleLink = true;
+      }
+    }
     savePlayersToDisk();
     saveAuthAccountsToDisk();
+    if (removedGoogleLink) saveGoogleLinksToDisk();
     res.json({ok: true});
   });
 

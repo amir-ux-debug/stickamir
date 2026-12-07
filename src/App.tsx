@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import {signInWithGooglePopup, signOutGoogle} from './firebase';
 
-const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=29';
+const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=30';
 
 const README_CONTENT = `# Stickman Arena — Gravitron & Boss Fight
 
@@ -311,7 +311,7 @@ export default function App() {
           src={GAME_ASSET_PATH}
           title="Stickman Arena — Gravitron & Boss Fight"
           className={`h-full w-full border-0 ${activeTab === 'play' ? 'block' : 'hidden'}`}
-          allow="autoplay; fullscreen"
+          allow="autoplay; fullscreen; identity-credentials-get"
         />
 
         {/* GitHub Repository Setup & Export Panel */}

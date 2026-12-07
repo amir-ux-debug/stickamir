@@ -1295,7 +1295,9 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       z-index: 50;
     }
 
@@ -1385,14 +1387,27 @@
       background: linear-gradient(160deg, #0b1122 0%, #17203d 100%);
       border: 2px solid rgba(56, 189, 248, 0.6);
       border-radius: 22px;
-      padding: 24px;
+      padding: 20px 22px;
       max-width: 400px;
       width: 100%;
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      margin: auto;
       text-align: left;
       box-shadow: 0 20px 55px rgba(0, 0, 0, 0.85), 0 0 32px rgba(56, 189, 248, 0.25);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
+    }
+
+    @media (max-height: 580px) {
+      .auth-card {
+        padding: 14px 16px;
+        gap: 9px;
+      }
+      .auth-input {
+        padding: 7px 10px;
+      }
     }
 
     .auth-field {
@@ -1405,6 +1420,34 @@
       font-size: 0.86rem;
       font-weight: 700;
       color: #cbd5e1;
+    }
+
+    .auth-pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-pass-wrap .auth-input {
+      padding-right: 40px;
+    }
+
+    .auth-pass-toggle {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 6px 8px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .auth-pass-toggle:hover {
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.14);
     }
 
     .auth-input {
@@ -2393,26 +2436,29 @@
 
       <div class="auth-field">
         <label id="lbl-auth-login" for="auth-login-input">Login (Username)</label>
-        <input type="text" id="auth-login-input" class="auth-input" maxlength="20" placeholder="player_login" autocomplete="username" />
+        <input type="text" id="auth-login-input" class="auth-input" maxlength="24" placeholder="player_login" autocomplete="username" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter'){ event.preventDefault(); document.getElementById('auth-pass-input').focus(); }" />
       </div>
 
       <div class="auth-field">
         <label id="lbl-auth-password" for="auth-pass-input">Password</label>
-        <input type="password" id="auth-pass-input" class="auth-input" maxlength="32" placeholder="••••••" autocomplete="current-password" />
+        <div class="auth-pass-wrap">
+          <input type="password" id="auth-pass-input" class="auth-input" maxlength="64" placeholder="••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleLoginSubmit(); }" />
+          <button type="button" class="auth-pass-toggle" id="btn-toggle-pass" onclick="toggleAuthPasswordVisibility()" title="Show / Hide Password" aria-label="Show or hide password">👁️</button>
+        </div>
       </div>
 
       <div class="auth-field">
         <label id="lbl-auth-player-name" for="auth-nick-input">Player Name (In-game Nickname)</label>
-        <input type="text" id="auth-nick-input" class="auth-input" maxlength="16" placeholder="ShadowNinja" />
+        <input type="text" id="auth-nick-input" class="auth-input" maxlength="24" placeholder="ShadowNinja" onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleLoginSubmit(); }" />
       </div>
 
       <div id="auth-error-msg" class="auth-error"></div>
 
       <div style="display:flex; gap:10px; margin-top:4px;">
-        <button class="btn-sm" id="btn-auth-login" style="flex:1; padding:10px; font-size:0.98rem;" onclick="handleLoginSubmit()">Login</button>
-        <button class="btn-sm" id="btn-auth-register" style="flex:1; padding:10px; font-size:0.98rem; background:linear-gradient(135deg,#16a34a,#15803d);" onclick="handleRegisterSubmit()">Register</button>
+        <button type="button" class="btn-sm" id="btn-auth-login" style="flex:1; padding:10px; font-size:0.98rem;" onclick="handleLoginSubmit()">Login</button>
+        <button type="button" class="btn-sm" id="btn-auth-register" style="flex:1; padding:10px; font-size:0.98rem; background:linear-gradient(135deg,#16a34a,#15803d);" onclick="handleRegisterSubmit()">Register</button>
       </div>
-      <button class="btn-sm" id="btn-auth-guest" style="width:100%; padding:9px; font-size:0.9rem; background:#334155;" onclick="continueAsGuest()">Play as Guest</button>
+      <button type="button" class="btn-sm" id="btn-auth-guest" style="width:100%; padding:9px; font-size:0.9rem; background:#334155;" onclick="continueAsGuest()">Play as Guest</button>
     </div>
   </div>
 
@@ -3792,6 +3838,90 @@ async function restoreServerSessionProfile() {
   } catch (e) {}
 }
 
+let isAuthSubmitting = false;
+let preloadedGoogleSdk = null;
+let googleSdkPreloadPromise = null;
+
+function isSameOriginParent() {
+  try {
+    return Boolean(window.parent && window.parent !== window && window.parent.location.origin === window.location.origin);
+  } catch (e) {
+    return false;
+  }
+}
+
+function toggleAuthPasswordVisibility() {
+  const passInput = document.getElementById("auth-pass-input");
+  const btn = document.getElementById("btn-toggle-pass");
+  if (!passInput) return;
+  const show = passInput.type === "password";
+  passInput.type = show ? "text" : "password";
+  if (btn) btn.textContent = show ? "🙈" : "👁️";
+}
+
+function setAuthSubmitting(busy) {
+  isAuthSubmitting = busy;
+  ["btn-auth-login", "btn-auth-register", "btn-auth-google", "btn-auth-guest"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = busy;
+  });
+}
+
+function normalizeAuthUsername(raw) {
+  const stripped = String(raw || "").trim().toLowerCase().replace(/^@/, "");
+  const clean = stripped.replace(/[^a-z0-9_-]/g, "");
+  const hasInvalidChars = stripped.length > 0 && clean !== stripped;
+  return { stripped, clean, hasInvalidChars };
+}
+
+function formatClientGoogleAuthError(err) {
+  const code = err && typeof err.code === "string" ? err.code : "";
+  switch (code) {
+    case "auth/popup-closed-by-user":
+      return "Google sign-in popup was closed before completing.";
+    case "auth/cancelled-popup-request":
+      return "Another Google sign-in popup was opened. Please try again.";
+    case "auth/popup-blocked":
+      return "Popup was blocked by your browser. Please allow popups for this site and try again.";
+    case "auth/unauthorized-domain":
+      return `Domain (${window.location.hostname}) is not authorized for Google Sign-In.`;
+    case "auth/operation-not-allowed":
+      return "Google Sign-In is not enabled in Firebase Authentication.";
+    case "auth/network-request-failed":
+      return "Network error while connecting to Google Sign-In.";
+    default:
+      return err && err.message ? err.message : t("googleSignInFailed");
+  }
+}
+
+function preloadGoogleAuthSdk() {
+  if (preloadedGoogleSdk) return Promise.resolve(preloadedGoogleSdk);
+  if (googleSdkPreloadPromise) return googleSdkPreloadPromise;
+  googleSdkPreloadPromise = (async () => {
+    try {
+      const cfgRes = await fetch("/api/auth/firebase-config");
+      if (!cfgRes.ok) return null;
+      const cfg = await cfgRes.json();
+      if (!cfg || !cfg.apiKey || !cfg.projectId) return null;
+      const [{ initializeApp, getApps, getApp }, { getAuth, GoogleAuthProvider, signInWithPopup }] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js")
+      ]);
+      const fbApp = getApps().length ? getApp() : initializeApp(cfg);
+      const fbAuth = getAuth(fbApp);
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      preloadedGoogleSdk = { auth: fbAuth, provider, signInWithPopup };
+      return preloadedGoogleSdk;
+    } catch (e) {
+      return null;
+    } finally {
+      googleSdkPreloadPromise = null;
+    }
+  })();
+  return googleSdkPreloadPromise;
+}
+
 function openAuthModal(prefillCurrent = false) {
   document.getElementById("auth-subtitle").textContent = t("authSubtitle");
   document.getElementById("lbl-auth-login").textContent = t("authLogin");
@@ -3803,8 +3933,8 @@ function openAuthModal(prefillCurrent = false) {
   if (googleTextEl) googleTextEl.textContent = t("btnGoogleLogin");
   const orEl = document.getElementById("auth-or-divider");
   if (orEl) orEl.textContent = t("authOrDivider");
-  const googleBtn = document.getElementById("btn-auth-google");
-  if (googleBtn) googleBtn.disabled = false;
+  setAuthSubmitting(false);
+  preloadGoogleAuthSdk();
 
   const errEl = document.getElementById("auth-error-msg");
   errEl.style.display = "none";
@@ -3813,6 +3943,7 @@ function openAuthModal(prefillCurrent = false) {
   const loginInput = document.getElementById("auth-login-input");
   const passInput = document.getElementById("auth-pass-input");
   const nickInput = document.getElementById("auth-nick-input");
+  const toggleBtn = document.getElementById("btn-toggle-pass");
 
   if (prefillCurrent && currentLogin) {
     loginInput.value = currentLogin;
@@ -3822,6 +3953,8 @@ function openAuthModal(prefillCurrent = false) {
     nickInput.value = currentLogin ? (saveData.playerName || "") : "";
   }
   passInput.value = "";
+  passInput.type = "password";
+  if (toggleBtn) toggleBtn.textContent = "👁️";
   document.getElementById("auth-modal").classList.add("open");
 }
 
@@ -3853,232 +3986,290 @@ async function postJsonWithRetry(url, payload) {
 }
 
 async function handleLoginSubmit() {
-  const login = document.getElementById("auth-login-input").value.trim().toLowerCase().replace(/^@/, "");
+  if (isAuthSubmitting) return;
+  const rawLogin = document.getElementById("auth-login-input").value;
+  const { clean: login, hasInvalidChars } = normalizeAuthUsername(rawLogin);
   const pass = document.getElementById("auth-pass-input").value;
   const nick = document.getElementById("auth-nick-input").value.trim();
 
-  if (login.length < 3 || pass.length < 3) {
+  if (hasInvalidChars) {
+    showAuthError("Username can only use letters, numbers, _ and - (no spaces).");
+    return;
+  }
+  if (login.length < 3 || login.length > 24 || pass.length < 3) {
     showAuthError(t("authFillFields"));
     return;
   }
 
-  const accounts = loadAccounts();
-  let acc = accounts[login];
-  let serverLoginSuccess = false;
-  let serverProfile = null;
-  let migratedLegacyAccount = false;
+  const errEl = document.getElementById("auth-error-msg");
+  if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
+  setAuthSubmitting(true);
 
   try {
-    let { res, data } = await postJsonWithRetry("/api/auth/login", { username: login, password: pass });
+    const accounts = loadAccounts();
+    const acc = accounts[login];
+    let serverLoginSuccess = false;
+    let serverProfile = null;
+    let migratedLegacyAccount = false;
+    let networkFailed = false;
 
-    // Migrate legacy localStorage-only accounts seamlessly to the server on first login
-    if (res.status === 404 && acc && acc.passHash === hashPassword(pass)) {
-      const reg = await postJsonWithRetry("/api/auth/register", {
-        username: login,
-        password: pass,
-        playerName: nick || acc.playerName || login
-      });
-      res = reg.res;
-      data = reg.data;
-      migratedLegacyAccount = Boolean(res.ok);
+    try {
+      let { res, data } = await postJsonWithRetry("/api/auth/login", { username: login, password: pass });
+
+      // Migrate legacy localStorage-only accounts seamlessly to the server on first login
+      if (res.status === 404 && acc && acc.passHash && acc.passHash === hashPassword(pass)) {
+        const reg = await postJsonWithRetry("/api/auth/register", {
+          username: login,
+          password: pass,
+          playerName: nick || acc.playerName || login
+        });
+        res = reg.res;
+        data = reg.data;
+        migratedLegacyAccount = Boolean(res.ok);
+      }
+
+      if (res.ok && data && data.token) {
+        authBearerToken = data.token;
+        adminBearerToken = data.isAdmin ? data.token : "";
+        localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+        serverProfile = data.profile || null;
+        serverLoginSuccess = true;
+      } else {
+        if (res.status === 404) {
+          showAuthError((data && data.error) ? `${data.error}. Click Register to create a new account.` : t("authInvalidCreds"));
+        } else {
+          showAuthError((data && data.error) || t("authInvalidCreds"));
+        }
+        return;
+      }
+    } catch (e) {
+      networkFailed = true;
     }
 
-    if (res.ok && data && data.token) {
-      authBearerToken = data.token;
-      adminBearerToken = data.isAdmin ? data.token : "";
-      localStorage.setItem(AUTH_TOKEN_KEY, data.token);
-      serverProfile = data.profile || null;
-      serverLoginSuccess = true;
-    } else if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404 || res.status === 409) {
-      showAuthError((data && data.error) || t("authInvalidCreds"));
-      return;
+    if (!serverLoginSuccess) {
+      if (!networkFailed || !acc || !acc.passHash || acc.passHash !== hashPassword(pass)) {
+        showAuthError(t("authInvalidCreds"));
+        return;
+      }
+      authBearerToken = "";
+      adminBearerToken = "";
+      localStorage.removeItem(AUTH_TOKEN_KEY);
     }
-  } catch (e) {
-    // Offline fallback handled below against local account store
-  }
 
-  if (!serverLoginSuccess) {
-    if (!acc || acc.passHash !== hashPassword(pass)) {
-      showAuthError(t("authInvalidCreds"));
-      return;
+    if (currentLogin && currentLogin !== login) {
+      persistSave();
     }
-    authBearerToken = "";
-    adminBearerToken = "";
-    localStorage.removeItem(AUTH_TOKEN_KEY);
+
+    const existingLocalProfile = acc && acc.profile ? acc.profile : null;
+    const merged = migratedLegacyAccount && existingLocalProfile
+      ? normalizeLoadedProfile({
+          ...JSON.parse(JSON.stringify(DEFAULT_SAVE)),
+          ...existingLocalProfile,
+          playerName: nick || existingLocalProfile.playerName || acc.playerName || login,
+          profileUpdatedAt: Date.now()
+        }, true, login)
+      : mergeServerProfile(serverProfile, existingLocalProfile, login);
+
+    if (!existingLocalProfile) {
+      merged.lang = saveData.lang;
+      merged.muted = saveData.muted;
+      merged.musicEnabled = saveData.musicEnabled;
+      merged.sfxEnabled = saveData.sfxEnabled;
+    }
+    if (nick && nick !== merged.playerName) {
+      merged.playerName = nick.slice(0, 24);
+      merged.profileUpdatedAt = Date.now();
+    }
+
+    accounts[login] = {
+      passHash: hashPassword(pass),
+      playerName: merged.playerName || login,
+      profile: JSON.parse(JSON.stringify(merged))
+    };
+    saveAccounts(accounts);
+
+    currentLogin = login;
+    localStorage.setItem(SESSION_KEY, login);
+    saveData = merged;
+    persistSave();
+    ensureFriendPresence();
+    if (typeof updateAdminVisibility === "function") updateAdminVisibility();
+    closeAuthModal();
+    renderMenu();
+    if (!matchActive) showHomeMenu();
+    showToast(login === ADMIN_LOGIN ? "👑 Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
+  } finally {
+    setAuthSubmitting(false);
   }
-
-  const existingLocalProfile = acc && acc.profile ? acc.profile : null;
-  const merged = migratedLegacyAccount && existingLocalProfile
-    ? normalizeLoadedProfile({
-        ...JSON.parse(JSON.stringify(DEFAULT_SAVE)),
-        ...existingLocalProfile,
-        playerName: nick || existingLocalProfile.playerName || acc.playerName || login,
-        profileUpdatedAt: Date.now()
-      }, true, login)
-    : mergeServerProfile(serverProfile, existingLocalProfile, login);
-
-  if (!existingLocalProfile) {
-    merged.lang = saveData.lang;
-    merged.muted = saveData.muted;
-    merged.musicEnabled = saveData.musicEnabled;
-    merged.sfxEnabled = saveData.sfxEnabled;
-  }
-  if (nick && nick !== merged.playerName) {
-    merged.playerName = nick.slice(0, 24);
-    merged.profileUpdatedAt = Date.now();
-  }
-
-  accounts[login] = {
-    passHash: hashPassword(pass),
-    playerName: merged.playerName || login,
-    profile: JSON.parse(JSON.stringify(merged))
-  };
-  saveAccounts(accounts);
-
-  currentLogin = login;
-  localStorage.setItem(SESSION_KEY, login);
-  saveData = merged;
-  persistSave();
-  ensureFriendPresence();
-  if (typeof updateAdminVisibility === "function") updateAdminVisibility();
-  closeAuthModal();
-  renderMenu();
-  if (!matchActive) showHomeMenu();
-  showToast(login === ADMIN_LOGIN ? "👑 Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
 }
 
 async function handleRegisterSubmit() {
-  const login = document.getElementById("auth-login-input").value.trim().toLowerCase().replace(/^@/, "");
+  if (isAuthSubmitting) return;
+  const rawLogin = document.getElementById("auth-login-input").value;
+  const { clean: login, hasInvalidChars } = normalizeAuthUsername(rawLogin);
   const pass = document.getElementById("auth-pass-input").value;
   const nick = document.getElementById("auth-nick-input").value.trim();
 
-  if (login.length < 3 || pass.length < 3) {
+  if (hasInvalidChars) {
+    showAuthError("Username can only use letters, numbers, _ and - (no spaces).");
+    return;
+  }
+  if (login.length < 3 || login.length > 24 || pass.length < 3) {
     showAuthError(t("authFillFields"));
     return;
   }
 
-  const accounts = loadAccounts();
-  if (accounts[login]) {
-    showAuthError(t("authExists"));
-    return;
-  }
+  const errEl = document.getElementById("auth-error-msg");
+  if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
+  setAuthSubmitting(true);
 
-  const displayPlayerName = (nick || login).slice(0, 24);
-  let serverProfile = null;
   try {
-    const { res, data } = await postJsonWithRetry("/api/auth/register", {
-      username: login,
-      password: pass,
-      playerName: displayPlayerName
-    });
-    if (res.ok && data && data.token) {
-      authBearerToken = data.token;
-      adminBearerToken = data.isAdmin ? data.token : "";
-      localStorage.setItem(AUTH_TOKEN_KEY, data.token);
-      serverProfile = data.profile || null;
-    } else if (res.status >= 400 && res.status < 500) {
-      showAuthError((data && data.error) || t("authExists"));
-      return;
+    const accounts = loadAccounts();
+    const displayPlayerName = (nick || login).slice(0, 24);
+    let serverProfile = null;
+    let networkFailed = false;
+
+    try {
+      const { res, data } = await postJsonWithRetry("/api/auth/register", {
+        username: login,
+        password: pass,
+        playerName: displayPlayerName
+      });
+      if (res.ok && data && data.token) {
+        authBearerToken = data.token;
+        adminBearerToken = data.isAdmin ? data.token : "";
+        localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+        serverProfile = data.profile || null;
+      } else {
+        showAuthError((data && data.error) || t("authExists"));
+        return;
+      }
+    } catch (e) {
+      networkFailed = true;
     }
-  } catch (e) {
-    authBearerToken = "";
-    adminBearerToken = "";
-    localStorage.removeItem(AUTH_TOKEN_KEY);
+
+    if (networkFailed) {
+      if (accounts[login] && accounts[login].passHash) {
+        showAuthError(t("authExists"));
+        return;
+      }
+      authBearerToken = "";
+      adminBearerToken = "";
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+    }
+
+    if (currentLogin && currentLogin !== login) {
+      persistSave();
+    }
+
+    const freshProfile = mergeServerProfile(serverProfile, null, login);
+    freshProfile.playerName = displayPlayerName;
+    freshProfile.createdAt = freshProfile.createdAt || Date.now();
+    freshProfile.profileUpdatedAt = Date.now();
+    freshProfile.lang = saveData.lang;
+    freshProfile.muted = saveData.muted;
+    freshProfile.musicEnabled = saveData.musicEnabled;
+    freshProfile.sfxEnabled = saveData.sfxEnabled;
+
+    accounts[login] = {
+      passHash: hashPassword(pass),
+      playerName: freshProfile.playerName,
+      profile: JSON.parse(JSON.stringify(freshProfile))
+    };
+    saveAccounts(accounts);
+
+    currentLogin = login;
+    localStorage.setItem(SESSION_KEY, login);
+    saveData = freshProfile;
+    persistSave();
+    ensureFriendPresence();
+    if (typeof updateAdminVisibility === "function") updateAdminVisibility();
+    closeAuthModal();
+    renderMenu();
+    if (!matchActive) showHomeMenu();
+    showToast(login === ADMIN_LOGIN ? "👑 Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
+  } finally {
+    setAuthSubmitting(false);
   }
-
-  const freshProfile = mergeServerProfile(serverProfile, null, login);
-  freshProfile.playerName = displayPlayerName;
-  freshProfile.createdAt = freshProfile.createdAt || Date.now();
-  freshProfile.profileUpdatedAt = Date.now();
-  freshProfile.lang = saveData.lang;
-  freshProfile.muted = saveData.muted;
-  freshProfile.musicEnabled = saveData.musicEnabled;
-  freshProfile.sfxEnabled = saveData.sfxEnabled;
-
-  accounts[login] = {
-    passHash: hashPassword(pass),
-    playerName: freshProfile.playerName,
-    profile: JSON.parse(JSON.stringify(freshProfile))
-  };
-  saveAccounts(accounts);
-
-  currentLogin = login;
-  localStorage.setItem(SESSION_KEY, login);
-  saveData = freshProfile;
-  persistSave();
-  ensureFriendPresence();
-  if (typeof updateAdminVisibility === "function") updateAdminVisibility();
-  closeAuthModal();
-  renderMenu();
-  if (!matchActive) showHomeMenu();
-  showToast(login === ADMIN_LOGIN ? "👑 Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
 }
 
-function requestGooglePopupToken() {
-  if (window.parent && window.parent !== window) {
-    return new Promise((resolve, reject) => {
-      const timeoutId = setTimeout(() => {
-        window.removeEventListener("message", onMsg);
-        reject(new Error(t("googleSignInFailed")));
-      }, 120000);
-      function onMsg(event) {
-        if (event.origin !== window.location.origin) return;
-        const payload = event.data;
-        if (!payload || typeof payload !== "object" || payload.type !== "STICKMAN_GOOGLE_LOGIN_RESULT") return;
-        clearTimeout(timeoutId);
-        window.removeEventListener("message", onMsg);
-        if (payload.ok && payload.idToken) {
-          resolve(payload);
-        } else {
-          reject(new Error(payload.error || t("googleSignInFailed")));
-        }
+function requestGoogleTokenViaParent() {
+  return new Promise((resolve, reject) => {
+    const timeoutId = setTimeout(() => {
+      window.removeEventListener("message", onMsg);
+      reject(new Error(t("googleSignInFailed")));
+    }, 120000);
+    function onMsg(event) {
+      if (event.origin !== window.location.origin) return;
+      const payload = event.data;
+      if (!payload || typeof payload !== "object" || payload.type !== "STICKMAN_GOOGLE_LOGIN_RESULT") return;
+      clearTimeout(timeoutId);
+      window.removeEventListener("message", onMsg);
+      if (payload.ok && payload.idToken) {
+        resolve(payload);
+      } else {
+        reject(new Error(payload.error || t("googleSignInFailed")));
       }
-      window.addEventListener("message", onMsg);
-      window.parent.postMessage({ type: "STICKMAN_GOOGLE_LOGIN" }, window.location.origin);
-    });
-  }
-  return (async () => {
-    const cfgRes = await fetch("/api/auth/firebase-config");
-    if (!cfgRes.ok) throw new Error(t("googleSignInFailed"));
-    const cfg = await cfgRes.json();
-    const [{ initializeApp, getApps, getApp }, { getAuth, GoogleAuthProvider, signInWithPopup }] = await Promise.all([
-      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
-      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js")
-    ]);
-    const fbApp = getApps().length ? getApp() : initializeApp(cfg);
-    const fbAuth = getAuth(fbApp);
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    const cred = await signInWithPopup(fbAuth, provider);
-    const idToken = await cred.user.getIdToken();
-    return {
-      ok: true,
-      idToken,
-      email: cred.user.email || "",
-      displayName: cred.user.displayName || ""
-    };
-  })();
+    }
+    window.addEventListener("message", onMsg);
+    window.parent.postMessage({ type: "STICKMAN_GOOGLE_LOGIN" }, window.location.origin);
+  });
 }
 
 async function handleGoogleLoginClick() {
-  const btn = document.getElementById("btn-auth-google");
+  if (isAuthSubmitting) return;
   const btnText = document.getElementById("btn-auth-google-text");
   const errEl = document.getElementById("auth-error-msg");
   if (errEl) {
     errEl.style.display = "none";
     errEl.textContent = "";
   }
-  if (btn) btn.disabled = true;
+  setAuthSubmitting(true);
   if (btnText) btnText.textContent = t("googleSigningIn");
 
   try {
-    const popupRes = await requestGooglePopupToken();
+    let popupRes = null;
+    if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.provider && preloadedGoogleSdk.signInWithPopup) {
+      try {
+        // Call synchronously on user click so browser preserves popup activation gesture
+        const cred = await preloadedGoogleSdk.signInWithPopup(preloadedGoogleSdk.auth, preloadedGoogleSdk.provider);
+        const idToken = await cred.user.getIdToken();
+        popupRes = {
+          ok: true,
+          idToken,
+          email: cred.user.email || "",
+          displayName: cred.user.displayName || ""
+        };
+      } catch (directErr) {
+        throw new Error(formatClientGoogleAuthError(directErr));
+      }
+    } else if (isSameOriginParent()) {
+      popupRes = await requestGoogleTokenViaParent();
+    } else {
+      const sdk = await preloadGoogleAuthSdk();
+      if (!sdk) throw new Error(t("googleSignInFailed"));
+      try {
+        const cred = await sdk.signInWithPopup(sdk.auth, sdk.provider);
+        const idToken = await cred.user.getIdToken();
+        popupRes = {
+          ok: true,
+          idToken,
+          email: cred.user.email || "",
+          displayName: cred.user.displayName || ""
+        };
+      } catch (directErr) {
+        throw new Error(formatClientGoogleAuthError(directErr));
+      }
+    }
+
     const nickInput = document.getElementById("auth-nick-input")?.value.trim() || "";
-    const loginInput = document.getElementById("auth-login-input")?.value.trim().toLowerCase().replace(/^@/, "") || "";
+    const rawLoginInput = document.getElementById("auth-login-input")?.value || "";
+    const preferredUsername = normalizeAuthUsername(rawLoginInput).clean;
     const { res, data } = await postJsonWithRetry("/api/auth/google", {
       idToken: popupRes.idToken,
-      preferredUsername: loginInput,
-      playerName: nickInput || popupRes.displayName || ""
+      preferredUsername,
+      playerName: nickInput,
+      googleName: popupRes.displayName || ""
     });
 
     if (!res.ok || !data || !data.token || !data.username) {
@@ -4087,6 +4278,10 @@ async function handleGoogleLoginClick() {
     }
 
     const login = data.username;
+    if (currentLogin && currentLogin !== login) {
+      persistSave();
+    }
+
     authBearerToken = data.token;
     adminBearerToken = data.isAdmin ? data.token : "";
     localStorage.setItem(AUTH_TOKEN_KEY, data.token);
@@ -4127,7 +4322,7 @@ async function handleGoogleLoginClick() {
     const msg = err && err.message ? err.message : t("googleSignInFailed");
     showAuthError(msg);
   } finally {
-    if (btn) btn.disabled = false;
+    setAuthSubmitting(false);
     if (btnText) btnText.textContent = t("btnGoogleLogin");
   }
 }
@@ -4149,7 +4344,14 @@ function logoutAccount() {
       });
     } catch (e) {}
   }
-  if (window.parent && window.parent !== window) {
+  if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.auth.currentUser) {
+    try {
+      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js")
+        .then(({ signOut }) => signOut(preloadedGoogleSdk.auth))
+        .catch(() => {});
+    } catch (e) {}
+  }
+  if (isSameOriginParent()) {
     try {
       window.parent.postMessage({ type: "STICKMAN_GOOGLE_LOGOUT" }, window.location.origin);
     } catch (e) {}
@@ -14192,6 +14394,7 @@ renderMenu();
 updateAdminVisibility();
 pollAnnouncement();
 restoreServerSessionProfile();
+preloadGoogleAuthSdk();
 document.getElementById("home-menu-screen").style.display = "none";
 document.getElementById("menu-screen").style.display = "none";
 document.getElementById("device-select-screen").style.display = "flex";
