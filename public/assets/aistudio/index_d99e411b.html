@@ -4189,21 +4189,43 @@ Object.values(ZONES).forEach(z => {
   img.src = z.img;
 });
 
+const BGM_SRC = "./YrN9ZKwOiSJGOKWKBR4q_Fvt9hEAP6oQ_e3303182.m4a";
+let bgmAudio = null;
 let audioCtx = null;
 let masterGain = null;
-let musicTimer = null;
-let musicStep = 0;
 
-// Cozy futuristic chord progression (FMaj7 -> Em7 -> Dm9 -> Cmaj7) in Hz
-const COZY_CHORDS = [
-  [174.61, 220.00, 261.63, 329.63], // Fmaj7
-  [164.81, 196.00, 246.94, 293.66], // Em7
-  [146.83, 220.00, 261.63, 329.63], // Dm9
-  [130.81, 196.00, 246.94, 329.63]  // Cmaj7
-];
-const COZY_ARP_NOTES = [523.25, 659.25, 783.99, 987.77, 880.00, 783.99, 659.25, 587.33];
+function ensureBgmAudio() {
+  if (!bgmAudio) {
+    bgmAudio = new Audio(BGM_SRC);
+    bgmAudio.loop = true;
+    bgmAudio.preload = "auto";
+    bgmAudio.volume = 0.42;
+    bgmAudio.setAttribute("playsinline", "");
+  }
+  return bgmAudio;
+}
+
+function syncBgmPlayback() {
+  try {
+    const audio = ensureBgmAudio();
+    const shouldPlay = !!saveData.musicEnabled && !saveData.muted && !document.hidden;
+    audio.muted = !!saveData.muted;
+    audio.volume = 0.42;
+    if (shouldPlay) {
+      if (audio.paused) {
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {});
+        }
+      }
+    } else if (!audio.paused) {
+      audio.pause();
+    }
+  } catch (e) {}
+}
 
 function applyMasterAudioState() {
+  syncBgmPlayback();
   if (!audioCtx) return;
   try {
     if (masterGain) {
@@ -4233,64 +4255,12 @@ function initAudio() {
 }
 
 function playCozySynthStep() {
-  if (!saveData.musicEnabled || saveData.muted || !audioCtx || audioCtx.state !== "running") return;
-  try {
-    const now = audioCtx.currentTime;
-    const out = masterGain || audioCtx.destination;
-    const chordIdx = Math.floor(musicStep / 8) % COZY_CHORDS.length;
-    const stepInBar = musicStep % 8;
-    const chord = COZY_CHORDS[chordIdx];
-
-    if (stepInBar === 0) {
-      chord.forEach(freq => {
-        const osc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now);
-
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(950, now);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.032, now + 0.45);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 3.4);
-
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(out);
-        osc.start(now);
-        osc.stop(now + 3.45);
-      });
-    }
-
-    const noteFreq = COZY_ARP_NOTES[(musicStep + chordIdx * 2) % COZY_ARP_NOTES.length];
-    const arpOsc = audioCtx.createOscillator();
-    const arpGain = audioCtx.createGain();
-    arpOsc.type = "triangle";
-    arpOsc.frequency.setValueAtTime(noteFreq, now);
-
-    arpGain.gain.setValueAtTime(0.0008, now);
-    arpGain.gain.linearRampToValueAtTime(0.022, now + 0.03);
-    arpGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.42);
-
-    arpOsc.connect(arpGain);
-    arpGain.connect(out);
-    arpOsc.start(now);
-    arpOsc.stop(now + 0.45);
-
-    musicStep = (musicStep + 1) % 64;
-  } catch (e) {}
+  syncBgmPlayback();
 }
 
 function startCozyMusicLoop() {
-  if (musicTimer) return;
-  musicTimer = setInterval(() => {
-    if (saveData.musicEnabled && !saveData.muted && audioCtx && audioCtx.state === "running") {
-      playCozySynthStep();
-    }
-  }, 440);
+  ensureBgmAudio();
+  syncBgmPlayback();
 }
 
 function toggleMusic() {
@@ -4299,8 +4269,8 @@ function toggleMusic() {
   updateAudioButtonsUI();
   if (saveData.musicEnabled && !saveData.muted) {
     initAudio();
-    playCozySynthStep();
   }
+  syncBgmPlayback();
 }
 
 function toggleSfx() {
@@ -5051,7 +5021,7 @@ function toggleMute(silent = false) {
     applyMasterAudioState();
   } else {
     initAudio();
-    if (saveData.musicEnabled) playCozySynthStep();
+    syncBgmPlayback();
     if (saveData.sfxEnabled !== false) playSfx("heal");
   }
   updateAudioButtonsUI();
@@ -5060,10 +5030,14 @@ function toggleMute(silent = false) {
   }
 }
 
-["pointerdown", "keydown"].forEach(evtName => {
+["pointerdown", "touchstart", "keydown"].forEach(evtName => {
   window.addEventListener(evtName, () => {
     if (!saveData.muted) initAudio();
   }, { passive: true });
+});
+
+document.addEventListener("visibilitychange", () => {
+  syncBgmPlayback();
 });
 
 updateAudioButtonsUI();
