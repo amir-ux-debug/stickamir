@@ -39,6 +39,7 @@ interface PlayerRecord {
   fatmanFreeGranted: boolean;
   clownFreeGranted: boolean;
   proBags50Granted: boolean;
+  proCoins1000Granted: boolean;
   roomCode: string;
   createdAt: number;
   updatedAt: number;
@@ -252,9 +253,15 @@ function applySpecialAccountGrants(rec: PlayerRecord): PlayerRecord {
       rec.clownFreeGranted = true;
     }
   }
-  if (rec.username === 'pro' && !rec.proBags50Granted) {
-    rec.bags = Math.max(0, Math.min(999_999, Math.floor(rec.bags) + 50));
-    rec.proBags50Granted = true;
+  if (rec.username === 'pro') {
+    if (!rec.proBags50Granted) {
+      rec.bags = Math.max(0, Math.min(999_999, Math.floor(rec.bags) + 50));
+      rec.proBags50Granted = true;
+    }
+    if (!rec.proCoins1000Granted) {
+      rec.coins = Math.max(0, Math.min(99_999_999, Math.floor(rec.coins) + 1000));
+      rec.proCoins1000Granted = true;
+    }
   }
   return rec;
 }
@@ -280,6 +287,7 @@ function createDefaultPlayerRecord(username: string, playerName: string, created
     fatmanFreeGranted: false,
     clownFreeGranted: false,
     proBags50Granted: false,
+    proCoins1000Granted: false,
     roomCode: '',
     createdAt,
     updatedAt: createdAt,
@@ -310,6 +318,7 @@ function buildClientProfilePayload(rec: PlayerRecord) {
     fatmanFreeGranted: rec.fatmanFreeGranted,
     clownFreeGranted: rec.clownFreeGranted,
     proBags50Granted: rec.proBags50Granted,
+    proCoins1000Granted: rec.proCoins1000Granted,
     createdAt: rec.createdAt,
     profileUpdatedAt: rec.updatedAt,
   };
@@ -509,6 +518,7 @@ function loadPlayersFromDisk(): void {
             fatmanFreeGranted: Boolean(item.fatmanFreeGranted),
             clownFreeGranted: Boolean(item.clownFreeGranted),
             proBags50Granted: Boolean(item.proBags50Granted),
+            proCoins1000Granted: Boolean(item.proCoins1000Granted),
             roomCode: typeof item.roomCode === 'string' ? item.roomCode.slice(0, 10) : '',
             createdAt,
             updatedAt: Number(item.updatedAt) || createdAt,
@@ -909,9 +919,11 @@ async function startServer() {
 
     const canAcceptClientInventory = remainingAdjustments.length === 0;
     const rawCoins = profileObj?.coins ?? req.body?.coins;
+    const ungrantedClientCoinsOffset =
+      username === 'pro' && base.proCoins1000Granted && profileObj && !profileObj.proCoins1000Granted ? 1000 : 0;
     const nextCoins =
       canAcceptClientInventory && typeof rawCoins === 'number' && Number.isFinite(rawCoins)
-        ? Math.max(0, Math.min(99_999_999, Math.floor(rawCoins)))
+        ? Math.max(0, Math.min(99_999_999, Math.floor(rawCoins) + ungrantedClientCoinsOffset))
         : base.coins;
 
     const rawBags = profileObj?.bags ?? req.body?.bags;
@@ -981,6 +993,7 @@ async function startServer() {
       fatmanFreeGranted: Boolean(base.fatmanFreeGranted || profileObj?.fatmanFreeGranted),
       clownFreeGranted: Boolean(base.clownFreeGranted || profileObj?.clownFreeGranted),
       proBags50Granted: Boolean(base.proBags50Granted || profileObj?.proBags50Granted),
+      proCoins1000Granted: Boolean(base.proCoins1000Granted || profileObj?.proCoins1000Granted),
       roomCode,
       updatedAt: now,
       lastSeen: touchLastSeen ? now : base.lastSeen,

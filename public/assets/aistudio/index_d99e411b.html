@@ -3269,6 +3269,7 @@ const DEFAULT_SAVE = {
   fatmanFreeGranted: false,
   clownFreeGranted: false,
   proBags50Granted: false,
+  proCoins1000Granted: false,
   appliedAdjIds: [],
   wins: 0,
   losses: 0,
@@ -3350,9 +3351,15 @@ function normalizeLoadedProfile(loaded, hadSavedData, loginKey = null) {
   loaded.profileUpdatedAt = Number(loaded.profileUpdatedAt) || 0;
   loaded.upgrades = { ...DEFAULT_SAVE.upgrades, ...(loaded.upgrades || {}) };
 
-  if (isProBagsUser(loginKey) && !loaded.proBags50Granted) {
-    loaded.bags = Math.max(0, Number(loaded.bags) || 0) + 50;
-    loaded.proBags50Granted = true;
+  if (isProBagsUser(loginKey)) {
+    if (!loaded.proBags50Granted) {
+      loaded.bags = Math.max(0, Number(loaded.bags) || 0) + 50;
+      loaded.proBags50Granted = true;
+    }
+    if (!loaded.proCoins1000Granted) {
+      loaded.coins = Math.max(0, Number(loaded.coins) || 0) + 1000;
+      loaded.proCoins1000Granted = true;
+    }
   }
   if (isFreeFatmanUser(loginKey)) {
     if (!loaded.fatmanFreeGranted) {
@@ -3422,6 +3429,7 @@ function loadSave() {
           fatmanFreeGranted: Boolean(acc.profile && acc.profile.fatmanFreeGranted),
           clownFreeGranted: Boolean(acc.profile && acc.profile.clownFreeGranted),
           proBags50Granted: Boolean(acc.profile && acc.profile.proBags50Granted),
+          proCoins1000Granted: Boolean(acc.profile && acc.profile.proCoins1000Granted),
           playerName: acc.playerName || acc.profile?.playerName || cleanActive,
           upgrades: { ...DEFAULT_SAVE.upgrades, ...((acc.profile && acc.profile.upgrades) || {}) }
         };
@@ -3477,6 +3485,7 @@ function mergeServerProfile(serverProfile, localProfile, loginKey) {
     chosen.fatmanFreeGranted = Boolean(serverProfile.fatmanFreeGranted || localProfile.fatmanFreeGranted);
     chosen.clownFreeGranted = Boolean(serverProfile.clownFreeGranted || localProfile.clownFreeGranted);
     chosen.proBags50Granted = Boolean(serverProfile.proBags50Granted || localProfile.proBags50Granted);
+    chosen.proCoins1000Granted = Boolean(serverProfile.proCoins1000Granted || localProfile.proCoins1000Granted);
   }
   chosen.createdAt = Number(serverProfile.createdAt) || Number(localProfile?.createdAt) || Date.now();
   chosen.profileUpdatedAt = Math.max(Number(serverProfile.profileUpdatedAt) || 0, Number(localProfile?.profileUpdatedAt) || 0);
@@ -4473,13 +4482,27 @@ function renderMenu() {
   document.getElementById("lbl-bag-info-desc").textContent = t("bagInfoDesc");
   document.getElementById("start-fight-btn").textContent = t("fight");
 
-  if (isProBagsUser() && !saveData.proBags50Granted) {
-    saveData.bags = Math.max(0, Number(saveData.bags) || 0) + 50;
-    saveData.proBags50Granted = true;
-    persistSave();
-    document.getElementById("bags-val").textContent = saveData.bags;
-    const bagBtnEl = document.getElementById("btn-open-bags");
-    if (bagBtnEl) bagBtnEl.classList.toggle("has-bags", saveData.bags > 0);
+  if (isProBagsUser()) {
+    let proGranted = false;
+    if (!saveData.proBags50Granted) {
+      saveData.bags = Math.max(0, Number(saveData.bags) || 0) + 50;
+      saveData.proBags50Granted = true;
+      proGranted = true;
+    }
+    if (!saveData.proCoins1000Granted) {
+      saveData.coins = Math.max(0, Number(saveData.coins) || 0) + 1000;
+      saveData.proCoins1000Granted = true;
+      proGranted = true;
+    }
+    if (proGranted) {
+      persistSave();
+      document.getElementById("coins-val").textContent = saveData.coins;
+      document.getElementById("bags-val").textContent = saveData.bags;
+      const topBagBtnEl = document.getElementById("open-bag-top-btn");
+      if (topBagBtnEl) topBagBtnEl.classList.toggle("has-bags", saveData.bags > 0);
+      const bagBtnEl = document.getElementById("btn-open-bags");
+      if (bagBtnEl) bagBtnEl.classList.toggle("has-bags", saveData.bags > 0);
+    }
   }
   if (isFreeFatmanUser()) {
     let grantedFree = false;
@@ -4830,7 +4853,8 @@ async function syncPlayerRecord(username, playerName, wins, roomCode = "", touch
         appliedAdjIds: Array.isArray(saveData.appliedAdjIds) ? saveData.appliedAdjIds : [],
         fatmanFreeGranted: Boolean(saveData.fatmanFreeGranted),
         clownFreeGranted: Boolean(saveData.clownFreeGranted),
-        proBags50Granted: Boolean(saveData.proBags50Granted)
+        proBags50Granted: Boolean(saveData.proBags50Granted),
+        proCoins1000Granted: Boolean(saveData.proCoins1000Granted)
       };
     } else {
       if (coinsOverride !== null) payload.coins = Number(coinsOverride) || 0;
