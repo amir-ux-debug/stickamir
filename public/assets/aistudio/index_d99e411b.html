@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Stickman Arena — Gravitron & Boss Fight</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap');
@@ -48,6 +48,7 @@
       position: relative;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -992,6 +993,27 @@
       }
     }
 
+    .touch-left-pad {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    .touch-move-row {
+      display: flex;
+      gap: 8px;
+      touch-action: none;
+    }
+
+    .touch-jump-row {
+      display: flex;
+      gap: 8px;
+      padding-left: 16px;
+      touch-action: none;
+    }
+
     .touch-cluster {
       display: flex;
       gap: 8px;
@@ -1000,22 +1022,22 @@
 
     .touch-grid-actions {
       display: grid;
-      grid-template-columns: repeat(3, 56px);
-      gap: 6px;
+      grid-template-columns: repeat(3, 60px);
+      gap: 7px;
       pointer-events: auto;
     }
 
     .t-btn {
       position: relative;
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 2px solid rgba(148, 163, 184, 0.45);
+      width: 60px;
+      height: 56px;
+      border-radius: 16px;
+      background: rgba(12, 18, 36, 0.72);
+      border: 2px solid rgba(148, 163, 184, 0.42);
       color: #fff;
       font-family: 'Orbitron', sans-serif;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.98rem;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1023,18 +1045,85 @@
       overflow: hidden;
       backdrop-filter: blur(6px);
       touch-action: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
     }
 
-    @media (max-width: 480px) {
+    .t-btn.t-move-btn {
+      width: 68px;
+      height: 58px;
+      font-size: 1.35rem;
+      background: rgba(15, 23, 42, 0.68);
+    }
+
+    .t-btn.t-jump-btn {
+      width: 68px;
+      height: 52px;
+      border-color: rgba(74, 222, 128, 0.55);
+      background: rgba(15, 34, 28, 0.68);
+    }
+
+    .t-btn.t-down-btn {
+      width: 54px;
+      height: 52px;
+    }
+
+    .t-btn.t-atk-btn {
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .t-btn.t-ult-btn.ready {
+      border-color: #facc15;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+    }
+
+    .t-btn.t-dash-btn {
+      border-color: rgba(34, 211, 238, 0.55);
+    }
+
+    .t-btn.ready {
+      border-color: rgba(56, 189, 248, 0.72);
+    }
+
+    .t-btn.locked {
+      opacity: 0.58;
+    }
+
+    .t-cd {
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      z-index: 3;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 1px 3px #000;
+      pointer-events: none;
+    }
+
+    @media (max-width: 480px), (max-height: 430px) {
       .touch-grid-actions {
-        grid-template-columns: repeat(3, 48px);
+        grid-template-columns: repeat(3, 52px);
         gap: 5px;
       }
       .t-btn {
-        width: 48px;
+        width: 52px;
         height: 48px;
-        border-radius: 12px;
-        font-size: 0.82rem;
+        border-radius: 13px;
+        font-size: 0.86rem;
+      }
+      .t-btn.t-move-btn {
+        width: 58px;
+        height: 50px;
+        font-size: 1.15rem;
+      }
+      .t-btn.t-jump-btn {
+        width: 58px;
+        height: 46px;
+      }
+      .t-btn.t-down-btn {
+        width: 48px;
+        height: 46px;
       }
     }
 
@@ -1045,10 +1134,19 @@
     }
 
     .t-btn .t-sub {
+      position: relative;
+      z-index: 2;
       font-family: 'Rajdhani', sans-serif;
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       font-weight: 700;
-      opacity: 0.9;
+      opacity: 0.92;
+      line-height: 1;
+    }
+
+    .t-btn .t-lbl {
+      position: relative;
+      z-index: 2;
+      line-height: 1.05;
     }
 
 
@@ -1115,6 +1213,7 @@
     .device-choice small { color: #aab8d0; font-weight: 600; }
     body.device-pc .touch-controls { display: none !important; }
     body.device-phone .touch-controls { display: flex !important; }
+    body.device-phone .ability-bar { display: none !important; }
     body.device-phone .home-hub-card { padding: 18px 12px; }
     body.device-phone .home-menu-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
     body.device-phone .home-nav-btn { min-width: 0; padding: 13px 8px; }
@@ -1122,9 +1221,67 @@
     body.device-phone .stats-strip .pill,
     body.device-phone .stats-strip .icon-btn,
     body.device-phone .stats-strip .lang-select { font-size: .72rem; }
-    body.device-phone .touch-cluster { gap: 5px; }
-    body.device-phone .touch-grid-actions { grid-template-columns: repeat(3, minmax(42px, 50px)); gap: 4px; }
-    body.device-phone .t-btn { width: 48px; height: 48px; border-radius: 12px; }
+
+    /* Full-screen 16:9 Phone Arena & Auto-Landscape fallback when held upright */
+    body.device-phone #arena-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 40;
+      background: #040712;
+    }
+    body.device-phone #arena-screen.phone-auto-landscape {
+      top: 50%;
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      width: 100vh;
+      width: 100dvh;
+      height: 100vw;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+    }
+    body.device-phone.phone-portrait-arena #result-modal.open .modal-card {
+      transform: rotate(90deg);
+      max-width: 82dvh;
+      max-height: 86vw;
+      overflow-y: auto;
+    }
+    body.device-phone .combat-hud {
+      top: max(5px, env(safe-area-inset-top));
+      left: max(8px, env(safe-area-inset-left));
+      right: max(8px, env(safe-area-inset-right));
+      gap: 6px;
+    }
+    body.device-phone .hud-player {
+      padding: 5px 8px;
+      border-radius: 10px;
+    }
+    body.device-phone .hud-avatar {
+      width: 26px;
+      height: 26px;
+    }
+    body.device-phone .jon-bar-outer {
+      height: 14px;
+    }
+    body.device-phone .jon-text {
+      font-size: 0.62rem;
+    }
+    body.device-phone .stamina-bar-outer {
+      height: 6px;
+      margin-top: 3px;
+    }
+    body.device-phone .sand-bar-outer {
+      height: 10px;
+      margin-top: 3px;
+    }
+    body.device-phone .touch-controls {
+      bottom: max(8px, env(safe-area-inset-bottom));
+      left: max(10px, env(safe-area-inset-left));
+      right: max(10px, env(safe-area-inset-right));
+    }
     @media (max-width: 390px) {
       .device-choice-grid { grid-template-columns: 1fr; }
       .device-choice { min-height: 112px; }
@@ -1869,6 +2026,7 @@
       </select>
       <button id="music-btn" class="icon-btn audio-on" onclick="toggleMusic()" title="Cozy Synth Music">🎵 Music</button>
       <button id="mute-btn" class="icon-btn audio-on" onclick="toggleMute()" title="Toggle Sound Off/On (M)">🔊 Sound ON</button>
+      <button id="fs-top-btn" class="icon-btn" onclick="togglePhoneFullscreen()" title="Fullscreen">⛶</button>
       <button id="logout-btn" class="icon-btn" onclick="logoutAccount()" title="Logout">🚪</button>
     </div>
   </header>
@@ -2082,6 +2240,7 @@
         <div id="hud-team-count" style="display:none; background:rgba(15,23,42,0.88); border:1px solid rgba(250,204,21,0.4); padding:2px 10px; border-radius:999px; font-family:'Orbitron',sans-serif; font-size:0.72rem; color:#fde047;">2 vs 2</div>
         <div class="hud-center-actions">
           <button class="hud-sound-btn" id="hud-sound-btn" onclick="toggleMute()" title="Toggle Sound Off/On (M)">🔊 ON</button>
+          <button class="hud-sound-btn" id="hud-fs-btn" onclick="togglePhoneFullscreen()" title="Toggle Fullscreen" style="border-color:rgba(56,189,248,0.55); color:#7dd3fc;">⛶</button>
           <button class="forfeit-btn" id="btn-exit-match" onclick="exitMatchEarly()">✖ EXIT</button>
         </div>
       </div>
@@ -2162,19 +2321,23 @@
     </div>
 
     <div class="touch-controls">
-      <div class="touch-cluster">
-        <button class="t-btn" id="t-left">◀</button>
-        <button class="t-btn" id="t-right">▶</button>
-        <button class="t-btn" id="t-jump">▲<span class="t-sub">JUMP</span></button>
-        <button class="t-btn" id="t-down">▼<span class="t-sub">DOWN</span></button>
+      <div class="touch-left-pad">
+        <div class="touch-jump-row">
+          <button class="t-btn t-jump-btn" id="t-jump"><span class="t-lbl">▲</span><span class="t-sub">JUMP</span></button>
+          <button class="t-btn t-down-btn" id="t-down"><span class="t-lbl">▼</span><span class="t-sub">DOWN</span></button>
+        </div>
+        <div class="touch-move-row" id="touch-move-pad">
+          <button class="t-btn t-move-btn" id="t-left"><span class="t-lbl">◀</span></button>
+          <button class="t-btn t-move-btn" id="t-right"><span class="t-lbl">▶</span></button>
+        </div>
       </div>
       <div class="touch-grid-actions">
-        <button class="t-btn" id="t-z"><div class="ab-cd-mask" id="t-mask-z"></div>Z<span class="t-sub" id="t-sub-z">ATK</span></button>
-        <button class="t-btn" id="t-x"><div class="ab-cd-mask" id="t-mask-x"></div>X<span class="t-sub" id="t-sub-x">SP1</span></button>
-        <button class="t-btn" id="t-c"><div class="ab-cd-mask" id="t-mask-c"></div>C<span class="t-sub" id="t-sub-c">SP2</span></button>
-        <button class="t-btn" id="t-f"><div class="ab-cd-mask" id="t-mask-f"></div>F<span class="t-sub" id="t-sub-f">SP3</span></button>
-        <button class="t-btn" id="t-q"><div class="ab-cd-mask" id="t-mask-q"></div>Q<span class="t-sub" id="t-sub-q">SEC</span></button>
-        <button class="t-btn" id="t-dash"><div class="ab-cd-mask" id="t-mask-dash"></div>⚡<span class="t-sub" id="t-sub-dash">DASH</span></button>
+        <button class="t-btn t-atk-btn" id="t-z"><div class="ab-cd-mask" id="t-mask-z"></div><span class="t-cd" id="t-cd-z"></span><span class="t-lbl">Z</span><span class="t-sub" id="t-sub-z">ATK</span></button>
+        <button class="t-btn" id="t-x"><div class="ab-cd-mask" id="t-mask-x"></div><span class="t-cd" id="t-cd-x"></span><span class="t-lbl">X</span><span class="t-sub" id="t-sub-x">SP1</span></button>
+        <button class="t-btn" id="t-c"><div class="ab-cd-mask" id="t-mask-c"></div><span class="t-cd" id="t-cd-c"></span><span class="t-lbl">C</span><span class="t-sub" id="t-sub-c">SP2</span></button>
+        <button class="t-btn" id="t-f"><div class="ab-cd-mask" id="t-mask-f"></div><span class="t-cd" id="t-cd-f"></span><span class="t-lbl">F</span><span class="t-sub" id="t-sub-f">SP3</span></button>
+        <button class="t-btn t-ult-btn" id="t-q"><div class="ab-cd-mask" id="t-mask-q"></div><span class="t-cd" id="t-cd-q"></span><span class="t-lbl">Q</span><span class="t-sub" id="t-sub-q">SEC</span></button>
+        <button class="t-btn t-dash-btn" id="t-dash"><div class="ab-cd-mask" id="t-mask-dash"></div><span class="t-cd" id="t-cd-dash"></span><span class="t-lbl">⚡</span><span class="t-sub" id="t-sub-dash">DASH</span></button>
       </div>
     </div>
   </section>
@@ -5609,10 +5772,66 @@ ensureFriendPresence();
 
 let selectedDeviceMode = null;
 
+function notifyParentDeviceAndFullscreen(type, extra = {}) {
+  if (window.parent && window.parent !== window) {
+    try {
+      window.parent.postMessage({ type, ...extra }, window.location.origin);
+    } catch (e) {}
+  }
+}
+
+function requestPhoneFullscreen() {
+  notifyParentDeviceAndFullscreen("STICKMAN_ENTER_FULLSCREEN");
+  if (window.parent === window) {
+    try {
+      const docEl = document.documentElement;
+      if (!document.fullscreenElement) {
+        if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+        else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+      }
+      if (screen.orientation && typeof screen.orientation.lock === "function") {
+        screen.orientation.lock("landscape").catch(() => {});
+      }
+    } catch (e) {}
+  }
+}
+
+function togglePhoneFullscreen() {
+  notifyParentDeviceAndFullscreen("STICKMAN_TOGGLE_FULLSCREEN");
+  if (window.parent === window) {
+    try {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else {
+        requestPhoneFullscreen();
+      }
+    } catch (e) {}
+  }
+}
+
+function syncPhoneStageLayout() {
+  const arena = document.getElementById("arena-screen");
+  const isPhone = selectedDeviceMode === "phone" || document.body.classList.contains("device-phone");
+  const arenaVisible = arena && arena.style.display !== "none" && arena.style.display !== "";
+  const isPortrait = window.innerHeight > window.innerWidth;
+  if (arena) {
+    arena.classList.toggle("phone-auto-landscape", Boolean(isPhone && arenaVisible && isPortrait));
+  }
+  document.body.classList.toggle("phone-portrait-arena", Boolean(isPhone && arenaVisible && isPortrait));
+  if (arenaVisible) {
+    requestAnimationFrame(() => resizeCanvas());
+  }
+}
+
 function chooseDevice(device) {
   selectedDeviceMode = device;
   document.body.classList.remove("device-phone", "device-pc");
   document.body.classList.add(device === "phone" ? "device-phone" : "device-pc");
+  notifyParentDeviceAndFullscreen("STICKMAN_DEVICE_MODE", { device });
+  if (device === "phone") {
+    requestPhoneFullscreen();
+  }
+  syncPhoneStageLayout();
   const chooser = document.getElementById("device-select-screen");
   if (chooser) chooser.style.display = "none";
 
@@ -5951,6 +6170,14 @@ function openSettingsModal() {
       <strong>🌍 ${t("langLabel")}</strong>
       <span style="font-weight:800; color:#7dd3fc;">${saveData.lang.toUpperCase()}</span>
     </div>
+    <div class="setting-row">
+      <strong>📱 Controls / Device</strong>
+      <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#2563eb);" onclick="chooseDevice('${selectedDeviceMode === "phone" ? "pc" : "phone"}'); openSettingsModal();">${selectedDeviceMode === "phone" ? "📱 PHONE" : "🖥️ PC"}</button>
+    </div>
+    <div class="setting-row">
+      <strong>⛶ Fullscreen (16:9)</strong>
+      <button class="btn-sm" style="background:linear-gradient(135deg,#0f766e,#0d9488);" onclick="togglePhoneFullscreen()">TOGGLE</button>
+    </div>
     <div class="setting-row" style="border-color:rgba(250,204,21,0.45);">
       <strong>👑 Admin (@amir_2013)</strong>
       <button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeHubModal(); openAdminModal();">${isAdminUser() ? "OPEN" : "SIGN IN"}</button>
@@ -6177,8 +6404,61 @@ function bindTouchTap(btnId, actionName) {
   el.addEventListener("mousedown", onTap);
 }
 
-bindTouchHold("t-left", "left");
-bindTouchHold("t-right", "right");
+function bindSlideMovePad() {
+  const pad = document.getElementById("touch-move-pad");
+  const leftBtn = document.getElementById("t-left");
+  const rightBtn = document.getElementById("t-right");
+  if (!pad || !leftBtn || !rightBtn) {
+    bindTouchHold("t-left", "left");
+    bindTouchHold("t-right", "right");
+    return;
+  }
+
+  const updateFromTouches = touchList => {
+    let wantLeft = false;
+    let wantRight = false;
+    for (let i = 0; i < touchList.length; i++) {
+      const tch = touchList[i];
+      const hit = document.elementFromPoint(tch.clientX, tch.clientY);
+      if (hit && (hit === leftBtn || leftBtn.contains(hit))) wantLeft = true;
+      else if (hit && (hit === rightBtn || rightBtn.contains(hit))) wantRight = true;
+    }
+    keys.left = wantLeft;
+    keys.right = wantRight;
+    leftBtn.classList.toggle("pressed", wantLeft);
+    rightBtn.classList.toggle("pressed", wantRight);
+  };
+
+  pad.addEventListener("touchstart", e => {
+    e.preventDefault();
+    updateFromTouches(e.touches);
+  }, { passive: false });
+  pad.addEventListener("touchmove", e => {
+    e.preventDefault();
+    updateFromTouches(e.touches);
+  }, { passive: false });
+  pad.addEventListener("touchend", e => {
+    e.preventDefault();
+    updateFromTouches(e.touches);
+  }, { passive: false });
+  pad.addEventListener("touchcancel", () => {
+    keys.left = false;
+    keys.right = false;
+    leftBtn.classList.remove("pressed");
+    rightBtn.classList.remove("pressed");
+  });
+
+  // Mouse fallback for testing phone mode on PC
+  const bindMouseDir = (btn, keyName) => {
+    btn.addEventListener("mousedown", e => { e.preventDefault(); keys[keyName] = true; btn.classList.add("pressed"); });
+    btn.addEventListener("mouseup", e => { e.preventDefault(); keys[keyName] = false; btn.classList.remove("pressed"); });
+    btn.addEventListener("mouseleave", () => { keys[keyName] = false; btn.classList.remove("pressed"); });
+  };
+  bindMouseDir(leftBtn, "left");
+  bindMouseDir(rightBtn, "right");
+}
+
+bindSlideMovePad();
 bindTouchHold("t-down", "down");
 bindTouchTap("t-jump", "jump");
 bindTouchTap("t-z", "z");
@@ -6188,21 +6468,30 @@ bindTouchTap("t-f", "f");
 bindTouchTap("t-q", "q");
 bindTouchTap("t-dash", "dash");
 
+let canvasTouchStartX = null;
+
 canvas.addEventListener("touchstart", e => {
   if (!matchActive || !e.touches || e.touches.length === 0) return;
+  canvasTouchStartX = e.touches[0].clientX;
   canvasTouchStartY = e.touches[0].clientY;
 }, { passive: true });
 
 canvas.addEventListener("touchmove", e => {
   if (!matchActive || canvasTouchStartY === null || !e.touches || e.touches.length === 0) return;
-  const dy = e.touches[0].clientY - canvasTouchStartY;
-  if (dy < -42) {
+  const arenaEl = document.getElementById("arena-screen");
+  const isRotated = arenaEl && arenaEl.classList.contains("phone-auto-landscape");
+  const swipeUpDelta = isRotated
+    ? (e.touches[0].clientX - (canvasTouchStartX ?? e.touches[0].clientX))
+    : ((canvasTouchStartY ?? e.touches[0].clientY) - e.touches[0].clientY);
+  if (swipeUpDelta > 42) {
     triggerPlayerAction("jump");
+    canvasTouchStartX = e.touches[0].clientX;
     canvasTouchStartY = e.touches[0].clientY;
   }
 }, { passive: true });
 
 canvas.addEventListener("touchend", () => {
+  canvasTouchStartX = null;
   canvasTouchStartY = null;
 }, { passive: true });
 
@@ -6211,11 +6500,18 @@ canvas.addEventListener("pointerdown", e => {
   if (activeCutscene.clownPhase !== "choose" || !activeCutscene.clownHumanChooser) return;
   const rect = canvas.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
-  const scale = Math.min(rect.width / WORLD_WIDTH, rect.height / WORLD_HEIGHT);
-  const offsetX = (rect.width - WORLD_WIDTH * scale) * 0.5;
-  const offsetY = (rect.height - WORLD_HEIGHT * scale) * 0.5;
-  const wx = (e.clientX - rect.left - offsetX) / scale;
-  const wy = (e.clientY - rect.top - offsetY) / scale;
+  const arenaEl = document.getElementById("arena-screen");
+  const isRotated = arenaEl && arenaEl.classList.contains("phone-auto-landscape");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const viewW = canvas.width / dpr;
+  const viewH = canvas.height / dpr;
+  const localX = isRotated ? ((e.clientY - rect.top) / rect.height) * viewW : (e.clientX - rect.left);
+  const localY = isRotated ? ((rect.right - e.clientX) / rect.width) * viewH : (e.clientY - rect.top);
+  const scale = Math.min(viewW / WORLD_WIDTH, viewH / WORLD_HEIGHT);
+  const offsetX = (viewW - WORLD_WIDTH * scale) * 0.5;
+  const offsetY = (viewH - WORLD_HEIGHT * scale) * 0.5;
+  const wx = (localX - offsetX) / scale;
+  const wy = (localY - offsetY) / scale;
   const choices = [
     { key: "king", x: 340 },
     { key: "joker", x: 640 },
@@ -6240,7 +6536,16 @@ function resizeCanvas() {
   canvas.style.width = w + "px";
   canvas.style.height = h + "px";
 }
-window.addEventListener("resize", resizeCanvas);
+window.addEventListener("resize", () => {
+  syncPhoneStageLayout();
+  resizeCanvas();
+});
+window.addEventListener("orientationchange", () => {
+  setTimeout(() => {
+    syncPhoneStageLayout();
+    resizeCanvas();
+  }, 80);
+});
 
 function createFighterEntity(slot, fighterId, upgradeLv, isBot, team = 0, spawnX = null) {
   const cfg = FIGHTERS[fighterId] || FIGHTERS.red;
@@ -6509,6 +6814,9 @@ function startMatch() {
     return;
   }
   initAudio();
+  if (selectedDeviceMode === "phone") {
+    requestPhoneFullscreen();
+  }
   if (selectedMode === "online" && isOnlineConnected) {
     sendPeerPacket({
       type: "startMatch",
@@ -6628,6 +6936,8 @@ function launchCombatEngine(isOnline, modeOverride = null) {
   document.getElementById("home-menu-screen").style.display = "none";
   document.getElementById("menu-screen").style.display = "none";
   document.getElementById("arena-screen").style.display = "block";
+  notifyParentDeviceAndFullscreen("STICKMAN_ARENA_STATE", { active: true });
+  syncPhoneStageLayout();
   requestAnimationFrame(() => resizeCanvas());
 
   setupCombatHud(p1, getActiveMainEnemy());
@@ -6688,6 +6998,8 @@ function exitMatchEarly() {
   matchActive = false;
   activeCutscene = null;
   document.getElementById("arena-screen").style.display = "none";
+  notifyParentDeviceAndFullscreen("STICKMAN_ARENA_STATE", { active: false });
+  syncPhoneStageLayout();
   document.getElementById("menu-screen").style.display = "flex";
   renderMenu();
 }
@@ -9454,8 +9766,17 @@ function updateCombatHud() {
       timerEl.textContent = lockedByLv ? `Lv.${p1.cfg.secretReqLv}` : (rem > 0.1 ? rem.toFixed(1) : "");
     }
 
+    const tBtn = document.getElementById(`t-${k}`);
     const tMask = document.getElementById(`t-mask-${k}`);
+    const tCd = document.getElementById(`t-cd-${k}`);
     if (tMask) tMask.style.height = `${pct}%`;
+    if (tBtn) {
+      tBtn.classList.toggle("ready", rem <= 0 && !lockedByLv);
+      tBtn.classList.toggle("locked", lockedByLv);
+    }
+    if (tCd) {
+      tCd.textContent = lockedByLv ? `Lv.${p1.cfg.secretReqLv}` : (rem > 0.1 ? rem.toFixed(1) : "");
+    }
   });
 }
 
@@ -12204,12 +12525,26 @@ function renderArena() {
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.scale(dpr, dpr);
-  ctx.fillStyle = "#050711";
-  ctx.fillRect(0, 0, viewW, viewH);
-
+  const zone = ZONES[selectedZone] || ZONES.zone1;
   const scale = Math.min(viewW / WORLD_WIDTH, viewH / WORLD_HEIGHT);
   const offsetX = (viewW - WORLD_WIDTH * scale) * 0.5;
   const offsetY = (viewH - WORLD_HEIGHT * scale) * 0.5;
+
+  // Fill entire viewport smoothly with zone sky & floor horizon so 16:9 covers full screen with zero black bars
+  const floorScreenY = offsetY + FLOOR_Y * scale;
+  const edgeSkyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(1, floorScreenY));
+  edgeSkyGrad.addColorStop(0, zone.skyTop || "#050711");
+  edgeSkyGrad.addColorStop(1, zone.skyBottom || "#0f172a");
+  ctx.fillStyle = edgeSkyGrad;
+  ctx.fillRect(0, 0, viewW, Math.max(0, floorScreenY));
+  ctx.fillStyle = zone.theme === "desert"
+    ? "#381a08"
+    : (zone.theme === "graveyard"
+      ? "#0f171c"
+      : (zone.theme === "castle"
+        ? "#291814"
+        : (zone.theme === "crystal_cave" ? "#07142a" : "#060a16")));
+  ctx.fillRect(0, Math.max(0, floorScreenY), viewW, Math.max(0, viewH - floorScreenY));
 
   let sx = 0, sy = 0;
   if (shakeTimer > 0) {
@@ -12220,7 +12555,6 @@ function renderArena() {
   ctx.translate(offsetX + sx, offsetY + sy);
   ctx.scale(scale, scale);
 
-  const zone = ZONES[selectedZone] || ZONES.zone1;
   drawZoneFanArt(zone);
 
   // Forgotten Graveyard ambient drifting greenish mist (thickens during ultimate animations!) & floating glowing motes

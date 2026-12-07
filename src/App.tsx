@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import {signInWithGooglePopup, signOutGoogle} from './firebase';
 
-const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=27';
+const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=28';
 
 const README_CONTENT = `# Stickman Arena — Gravitron & Boss Fight
 
@@ -115,12 +115,47 @@ jobs:
 export default function App() {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [activeTab, setActiveTab] = useState<'play' | 'github'>('play');
+  const [phoneMode, setPhoneMode] = useState(false);
+  const [inMatch, setInMatch] = useState(false);
   const [githubUser, setGithubUser] = useState('your-username');
   const [repoName, setRepoName] = useState('stickman-arena');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [downloadingHtml, setDownloadingHtml] = useState(false);
 
   useEffect(() => {
+    const enterFullscreenLandscape = async () => {
+      try {
+        const docEl = document.documentElement as HTMLElement & {
+          webkitRequestFullscreen?: () => Promise<void> | void;
+        };
+        if (!document.fullscreenElement) {
+          if (docEl.requestFullscreen) {
+            await docEl.requestFullscreen().catch(() => {});
+          } else if (docEl.webkitRequestFullscreen) {
+            docEl.webkitRequestFullscreen();
+          }
+        }
+        const ori = (screen as Screen & { orientation?: { lock?: (mode: string) => Promise<void> } }).orientation;
+        if (ori && typeof ori.lock === 'function') {
+          await ori.lock('landscape').catch(() => {});
+        }
+      } catch {
+        // Ignore fullscreen / orientation lock restrictions
+      }
+    };
+
+    const toggleFullscreenLandscape = async () => {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen().catch(() => {});
+        } else {
+          await enterFullscreenLandscape();
+        }
+      } catch {
+        // Ignore fullscreen toggle errors
+      }
+    };
+
     const handleMessage = async (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       const payload = event.data;
@@ -153,6 +188,18 @@ export default function App() {
         }
       } else if (payload.type === 'STICKMAN_GOOGLE_LOGOUT') {
         signOutGoogle().catch(() => {});
+      } else if (payload.type === 'STICKMAN_DEVICE_MODE') {
+        const isPhone = payload.device === 'phone';
+        setPhoneMode(isPhone);
+        if (isPhone) {
+          setActiveTab('play');
+        }
+      } else if (payload.type === 'STICKMAN_ARENA_STATE') {
+        setInMatch(Boolean(payload.active));
+      } else if (payload.type === 'STICKMAN_ENTER_FULLSCREEN') {
+        void enterFullscreenLandscape();
+      } else if (payload.type === 'STICKMAN_TOGGLE_FULLSCREEN') {
+        void toggleFullscreenLandscape();
       }
     };
 
@@ -210,47 +257,51 @@ export default function App() {
     }
   };
 
+  const hideHeaderForPhone = activeTab === 'play' && (phoneMode || inMatch);
+
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
-      {/* Compact Header Switcher */}
-      <header className="flex h-11 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900/95 px-3 sm:px-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
-            <Gamepad2 className="h-4 w-4" />
+    <div className="flex h-[100dvh] w-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
+      {/* Compact Header Switcher (hidden in full-screen Phone gameplay) */}
+      {!hideHeaderForPhone && (
+        <header className="flex h-11 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900/95 px-3 sm:px-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
+              <Gamepad2 className="h-4 w-4" />
+            </div>
+            <span className="truncate text-sm font-bold tracking-wide text-slate-100">
+              Stickman Arena
+            </span>
           </div>
-          <span className="truncate text-sm font-bold tracking-wide text-slate-100">
-            Stickman Arena
-          </span>
-        </div>
 
-        <nav className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setActiveTab('play')}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition ${
-              activeTab === 'play'
-                ? 'bg-sky-500 text-slate-950 shadow-sm'
-                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
-            }`}
-          >
-            <Gamepad2 className="h-3.5 w-3.5" />
-            <span>Play Game</span>
-          </button>
+          <nav className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab('play')}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                activeTab === 'play'
+                  ? 'bg-sky-500 text-slate-950 shadow-sm'
+                  : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+              }`}
+            >
+              <Gamepad2 className="h-3.5 w-3.5" />
+              <span>Play Game</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('github')}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition ${
-              activeTab === 'github'
-                ? 'bg-emerald-400 text-slate-950 shadow-sm'
-                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
-            }`}
-          >
-            <Github className="h-3.5 w-3.5" />
-            <span>GitHub Repo</span>
-          </button>
-        </nav>
-      </header>
+            <button
+              type="button"
+              onClick={() => setActiveTab('github')}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                activeTab === 'github'
+                  ? 'bg-emerald-400 text-slate-950 shadow-sm'
+                  : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+              }`}
+            >
+              <Github className="h-3.5 w-3.5" />
+              <span>GitHub Repo</span>
+            </button>
+          </nav>
+        </header>
+      )}
 
       {/* Main Content */}
       <main className="relative flex-1 overflow-hidden">
