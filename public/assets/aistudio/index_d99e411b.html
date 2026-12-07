@@ -1587,6 +1587,167 @@
       background: linear-gradient(135deg, #eab308, #ca8a04);
       color: #090d16;
     }
+
+    .profile-modal-card {
+      max-width: 560px;
+      width: 96%;
+      max-height: 88vh;
+      overflow-y: auto;
+      align-items: stretch;
+      text-align: left;
+    }
+
+    .profile-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.85));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .profile-avatar-lg {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      border: 2px solid #38bdf8;
+      background: #0b1224;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-avatar-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .profile-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .profile-stat-box {
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .profile-stat-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .profile-stat-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .profile-progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .profile-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #facc15);
+      transition: width 0.25s ease;
+    }
+
+    .profile-section-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .profile-section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .profile-avatar-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .profile-avatar-opt {
+      width: 46px;
+      height: 46px;
+      border-radius: 11px;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: #0b1224;
+      padding: 0;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .profile-avatar-opt img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-avatar-opt.selected {
+      transform: scale(1.08);
+      border-color: #facc15;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.5);
+    }
+
+    .profile-badges-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .profile-badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+    }
   </style>
 </head>
 <body>
@@ -1617,8 +1778,8 @@
     </div>
 
     <div class="stats-strip">
-      <div class="pill pill-player" id="player-name-pill" onclick="openAuthModal(true)" style="cursor:pointer;" title="Account">
-        <span>👤</span>
+      <div class="pill pill-player" id="player-name-pill" onclick="currentLogin ? openProfileModal() : openAuthModal(true)" style="cursor:pointer;" title="Profile & Account">
+        <span id="player-pill-icon">👤</span>
         <span id="player-name-val">Player1</span>
       </div>
       <div class="pill pill-rank" id="rank-pill">
@@ -2031,7 +2192,7 @@
 
   <!-- PROFILE & SETTINGS MODAL -->
   <div class="modal-backdrop" id="hub-info-modal">
-    <div class="modal-card" style="max-width:460px; border-color:rgba(56,189,248,0.6);">
+    <div class="modal-card profile-modal-card" style="border-color:rgba(56,189,248,0.6);">
       <h2 id="hub-modal-title" style="color:#7dd3fc;">PROFILE</h2>
       <div id="hub-modal-body" style="width:100%; display:flex; flex-direction:column; gap:10px;"></div>
       <button class="btn-sm" id="btn-close-hub-modal" style="width:100%; padding:10px; font-size:1rem; background:#334155;" onclick="closeHubModal()">CLOSE</button>
@@ -2287,7 +2448,29 @@ const I18N = {
     friendsAddedMsg: "@{user} added to friends!",
     friendsInviteSent: "Duel invite sent to @{user}! Room: {code}",
     friendsInviteRecv: "@{user} invited you to 1v1! Room: {code}",
-    friendsAddDirect: "+ Add @{user} directly"
+    friendsAddDirect: "+ Add @{user} directly",
+    profileBioLabel: "Bio / Motto",
+    profileBioPh: "Write your fighter motto...",
+    profileAvatarLabel: "Profile Avatar",
+    profileSaveBtn: "Save Profile",
+    profileSavedMsg: "Profile saved!",
+    profileStatsTitle: "Combat Stats",
+    profileLosses: "Losses",
+    profileMatches: "Matches",
+    profileWinRate: "Win Rate",
+    profileFightersOwned: "Fighters",
+    profileZonesOwned: "Arenas",
+    profileMemberSince: "Joined",
+    profileGuestTitle: "Guest Profile",
+    profileGuestHint: "Sign in or register so your profile saves across devices and friends can inspect it.",
+    profileViewBtn: "Profile",
+    profilePublicTitle: "Player Profile",
+    profileLoading: "Loading player profile...",
+    profileNotFound: "Player profile not found.",
+    profileBioEmpty: "No bio yet.",
+    profileOnlineNow: "Online",
+    profileOfflineNow: "Offline",
+    profileRankProgress: "Next rank"
   },
   ru: {
     wins: "Победы", bags: "Сумки", step1: "Выберите режим", step2: "Выберите зону", step3: "Боец и улучшения",
@@ -2385,7 +2568,30 @@ const I18N = {
     friendsListTitle: "Мои друзья ({count})",
     friendsAddedMsg: "@{user} добавлен в друзья!",
     friendsInviteSent: "Приглашение отправлено @{user}! Код: {code}",
-    friendsInviteRecv: "@{user} зовёт на дуэль! Код: {code}"
+    friendsInviteRecv: "@{user} зовёт на дуэль! Код: {code}",
+    friendsAddDirect: "+ Добавить @{user}",
+    profileBioLabel: "О себе / Девиз",
+    profileBioPh: "Напишите ваш боевой девиз...",
+    profileAvatarLabel: "Аватар профиля",
+    profileSaveBtn: "Сохранить профиль",
+    profileSavedMsg: "Профиль сохранён!",
+    profileStatsTitle: "Статистика боёв",
+    profileLosses: "Поражения",
+    profileMatches: "Бои",
+    profileWinRate: "Винрейт",
+    profileFightersOwned: "Бойцы",
+    profileZonesOwned: "Арены",
+    profileMemberSince: "С нами с",
+    profileGuestTitle: "Гостевой профиль",
+    profileGuestHint: "Войдите или зарегистрируйтесь, чтобы ваш профиль сохранялся и был виден друзьям.",
+    profileViewBtn: "Профиль",
+    profilePublicTitle: "Профиль игрока",
+    profileLoading: "Загрузка профиля...",
+    profileNotFound: "Профиль игрока не найден.",
+    profileBioEmpty: "Пока без описания.",
+    profileOnlineNow: "В сети",
+    profileOfflineNow: "Не в сети",
+    profileRankProgress: "До след. ранга"
   },
   uz: {
     wins: "G'alabalar", bags: "Qoplar", step1: "Rejimni tanlang", step2: "Zonani tanlang", step3: "Jangchi va kuchaytirish",
@@ -2483,7 +2689,30 @@ const I18N = {
     friendsListTitle: "Do'stlarim ({count})",
     friendsAddedMsg: "@{user} do'stlarga qo'shildi!",
     friendsInviteSent: "@{user} ga duel taklifi yuborildi! Xona: {code}",
-    friendsInviteRecv: "@{user} sizni 1v1 jangga chaqirdi! Xona: {code}"
+    friendsInviteRecv: "@{user} sizni 1v1 jangga chaqirdi! Xona: {code}",
+    friendsAddDirect: "+ @{user} ni qo'shish",
+    profileBioLabel: "Bio / Shior",
+    profileBioPh: "Jangchi shioringizni yozing...",
+    profileAvatarLabel: "Profil Avatari",
+    profileSaveBtn: "Profilni saqlash",
+    profileSavedMsg: "Profil saqlandi!",
+    profileStatsTitle: "Jang statistikasi",
+    profileLosses: "Mag'lubiyat",
+    profileMatches: "Janglar",
+    profileWinRate: "G'alaba %",
+    profileFightersOwned: "Jangchilar",
+    profileZonesOwned: "Arenalar",
+    profileMemberSince: "Qo'shilgan",
+    profileGuestTitle: "Mehmon profili",
+    profileGuestHint: "Profilingiz barcha qurilmalarda saqlanishi va do'stlar ko'rishi uchun hisobga kiring.",
+    profileViewBtn: "Profil",
+    profilePublicTitle: "O'yinchi profili",
+    profileLoading: "Profil yuklanmoqda...",
+    profileNotFound: "O'yinchi profili topilmadi.",
+    profileBioEmpty: "Hali bio yo'q.",
+    profileOnlineNow: "Onlayn",
+    profileOfflineNow: "Oflayn",
+    profileRankProgress: "Keyingi rang"
   },
   fr: {
     wins: "Victoires", bags: "Sacs", step1: "Choisir le Mode", step2: "Choisir la Zone", step3: "Combattant & Amélioration",
@@ -2581,7 +2810,30 @@ const I18N = {
     friendsListTitle: "Mes Amis ({count})",
     friendsAddedMsg: "@{user} ajouté aux amis !",
     friendsInviteSent: "Invitation envoyée à @{user} ! Salon : {code}",
-    friendsInviteRecv: "@{user} vous invite en 1v1 ! Salon : {code}"
+    friendsInviteRecv: "@{user} vous invite en 1v1 ! Salon : {code}",
+    friendsAddDirect: "+ Ajouter @{user}",
+    profileBioLabel: "Bio / Devise",
+    profileBioPh: "Écrivez votre devise de combattant...",
+    profileAvatarLabel: "Avatar du profil",
+    profileSaveBtn: "Enregistrer le profil",
+    profileSavedMsg: "Profil enregistré !",
+    profileStatsTitle: "Statistiques",
+    profileLosses: "Défaites",
+    profileMatches: "Matchs",
+    profileWinRate: "Taux vict.",
+    profileFightersOwned: "Combattants",
+    profileZonesOwned: "Arènes",
+    profileMemberSince: "Membre depuis",
+    profileGuestTitle: "Profil Invité",
+    profileGuestHint: "Connectez-vous ou inscrivez-vous pour sauvegarder votre profil et le partager.",
+    profileViewBtn: "Profil",
+    profilePublicTitle: "Profil du joueur",
+    profileLoading: "Chargement du profil...",
+    profileNotFound: "Profil introuvable.",
+    profileBioEmpty: "Aucune bio.",
+    profileOnlineNow: "En ligne",
+    profileOfflineNow: "Hors ligne",
+    profileRankProgress: "Prochain rang"
   },
   es: {
     wins: "Victorias", bags: "Bolsas", step1: "Elegir Modo", step2: "Elegir Zona", step3: "Luchador y Mejoras",
@@ -2679,7 +2931,30 @@ const I18N = {
     friendsListTitle: "Mis Amigos ({count})",
     friendsAddedMsg: "¡@{user} añadido a amigos!",
     friendsInviteSent: "¡Invitación enviada a @{user}! Sala: {code}",
-    friendsInviteRecv: "¡@{user} te invitó a 1v1! Sala: {code}"
+    friendsInviteRecv: "¡@{user} te invitó a 1v1! Sala: {code}",
+    friendsAddDirect: "+ Añadir @{user}",
+    profileBioLabel: "Bio / Lema",
+    profileBioPh: "Escribe tu lema de luchador...",
+    profileAvatarLabel: "Avatar de perfil",
+    profileSaveBtn: "Guardar perfil",
+    profileSavedMsg: "¡Perfil guardado!",
+    profileStatsTitle: "Estadísticas",
+    profileLosses: "Derrotas",
+    profileMatches: "Combates",
+    profileWinRate: "Victoria %",
+    profileFightersOwned: "Luchadores",
+    profileZonesOwned: "Arenas",
+    profileMemberSince: "Miembro desde",
+    profileGuestTitle: "Perfil Invitado",
+    profileGuestHint: "Inicia sesión o regístrate para guardar tu perfil entre dispositivos.",
+    profileViewBtn: "Perfil",
+    profilePublicTitle: "Perfil del jugador",
+    profileLoading: "Cargando perfil...",
+    profileNotFound: "Perfil no encontrado.",
+    profileBioEmpty: "Sin biografía.",
+    profileOnlineNow: "En línea",
+    profileOfflineNow: "Desconectado",
+    profileRankProgress: "Siguiente rango"
   },
   pt: {
     wins: "Vitórias", bags: "Bolsas", step1: "Escolher Modo", step2: "Escolher Zona", step3: "Lutador e Melhorias",
@@ -2777,7 +3052,30 @@ const I18N = {
     friendsListTitle: "Meus Amigos ({count})",
     friendsAddedMsg: "@{user} adicionado aos amigos!",
     friendsInviteSent: "Convite enviado para @{user}! Sala: {code}",
-    friendsInviteRecv: "@{user} convidou você para 1v1! Sala: {code}"
+    friendsInviteRecv: "@{user} convidou você para 1v1! Sala: {code}",
+    friendsAddDirect: "+ Adicionar @{user}",
+    profileBioLabel: "Bio / Lema",
+    profileBioPh: "Escreva seu lema de lutador...",
+    profileAvatarLabel: "Avatar do perfil",
+    profileSaveBtn: "Salvar perfil",
+    profileSavedMsg: "Perfil salvo!",
+    profileStatsTitle: "Estatísticas",
+    profileLosses: "Derrotas",
+    profileMatches: "Partidas",
+    profileWinRate: "Vitórias %",
+    profileFightersOwned: "Lutadores",
+    profileZonesOwned: "Arenas",
+    profileMemberSince: "Membro desde",
+    profileGuestTitle: "Perfil Convidado",
+    profileGuestHint: "Entre ou cadastre-se para salvar seu perfil entre dispositivos.",
+    profileViewBtn: "Perfil",
+    profilePublicTitle: "Perfil do jogador",
+    profileLoading: "Carregando perfil...",
+    profileNotFound: "Perfil não encontrado.",
+    profileBioEmpty: "Sem bio ainda.",
+    profileOnlineNow: "Online",
+    profileOfflineNow: "Offline",
+    profileRankProgress: "Próximo rank"
   }
 };
 
@@ -2953,11 +3251,15 @@ const BAG_LOOT_TABLE = [
 ];
 
 const SAVE_KEY = "stickman_arena_save_v1";
+const GUEST_SAVE_KEY = "stickman_arena_guest_v1";
 const ACCOUNTS_KEY = "stickman_arena_accounts_v1";
 const SESSION_KEY = "stickman_arena_session_v1";
+const AUTH_TOKEN_KEY = "stickman_arena_token_v1";
 
 const DEFAULT_SAVE = {
   playerName: "Player1",
+  avatarFighter: "red",
+  bio: "",
   coins: 30,
   bags: 1,
   unlockedFighters: ["red"],
@@ -2969,8 +3271,12 @@ const DEFAULT_SAVE = {
   proBags50Granted: false,
   appliedAdjIds: [],
   wins: 0,
+  losses: 0,
+  matchesPlayed: 0,
   highestRankClaimed: 0,
   friends: [],
+  createdAt: 0,
+  profileUpdatedAt: 0,
   lang: "uz",
   muted: false,
   musicEnabled: true,
@@ -3035,6 +3341,15 @@ function normalizeLoadedProfile(loaded, hadSavedData, loginKey = null) {
   if (!loaded.unlockedZones.includes("graveyard")) loaded.unlockedZones.push("graveyard");
   if (!loaded.unlockedZones.includes("castle")) loaded.unlockedZones.push("castle");
   if (!Array.isArray(loaded.appliedAdjIds)) loaded.appliedAdjIds = [];
+  if (!Array.isArray(loaded.friends)) loaded.friends = [];
+  loaded.wins = Math.max(0, Math.floor(Number(loaded.wins) || 0));
+  loaded.losses = Math.max(0, Math.floor(Number(loaded.losses) || 0));
+  loaded.matchesPlayed = Math.max(loaded.wins + loaded.losses, Math.floor(Number(loaded.matchesPlayed) || 0));
+  loaded.bio = typeof loaded.bio === "string" ? loaded.bio.replace(/[\r\n\t]+/g, " ").trim().slice(0, 140) : "";
+  loaded.createdAt = Number(loaded.createdAt) || 0;
+  loaded.profileUpdatedAt = Number(loaded.profileUpdatedAt) || 0;
+  loaded.upgrades = { ...DEFAULT_SAVE.upgrades, ...(loaded.upgrades || {}) };
+
   if (isProBagsUser(loginKey) && !loaded.proBags50Granted) {
     loaded.bags = Math.max(0, Number(loaded.bags) || 0) + 50;
     loaded.proBags50Granted = true;
@@ -3049,9 +3364,7 @@ function normalizeLoadedProfile(loaded, hadSavedData, loginKey = null) {
       loaded.clownFreeGranted = true;
     }
     loaded.fatmanPriceInit = true;
-    return loaded;
-  }
-  if (hadSavedData && !loaded.fatmanPriceInit) {
+  } else if (hadSavedData && !loaded.fatmanPriceInit) {
     const keepFromAdmin = (loaded.upgrades && loaded.upgrades.fatman > 0) || (loaded.coins >= 999999 && loaded.unlockedFighters.includes("surgeon"));
     if (!keepFromAdmin) {
       loaded.unlockedFighters = loaded.unlockedFighters.filter(id => id !== "fatman");
@@ -3060,32 +3373,23 @@ function normalizeLoadedProfile(loaded, hadSavedData, loginKey = null) {
   } else {
     loaded.fatmanPriceInit = true;
   }
+
+  const avatar = typeof loaded.avatarFighter === "string" ? loaded.avatarFighter.trim().toLowerCase() : "";
+  loaded.avatarFighter = (FIGHTERS[avatar] && loaded.unlockedFighters.includes(avatar))
+    ? avatar
+    : (loaded.unlockedFighters.find(id => FIGHTERS[id]) || "red");
+
   return loaded;
 }
 
-function loadSave() {
+function loadGuestSaveOnly() {
   try {
-    const activeUser = localStorage.getItem(SESSION_KEY);
-    if (activeUser) {
-      const accounts = loadAccounts();
-      if (accounts[activeUser]) {
-        currentLogin = activeUser;
-        const acc = accounts[activeUser];
-        const loaded = {
-          ...JSON.parse(JSON.stringify(DEFAULT_SAVE)),
-          ...(acc.profile || {}),
-          fatmanPriceInit: Boolean(acc.profile && acc.profile.fatmanPriceInit),
-          fatmanFreeGranted: Boolean(acc.profile && acc.profile.fatmanFreeGranted),
-          clownFreeGranted: Boolean(acc.profile && acc.profile.clownFreeGranted),
-          proBags50Granted: Boolean(acc.profile && acc.profile.proBags50Granted),
-          playerName: acc.playerName || acc.profile?.playerName || activeUser,
-          upgrades: { ...DEFAULT_SAVE.upgrades, ...((acc.profile && acc.profile.upgrades) || {}) }
-        };
-        return normalizeLoadedProfile(loaded, Boolean(acc.profile), activeUser);
-      }
+    let raw = localStorage.getItem(GUEST_SAVE_KEY);
+    if (!raw && !localStorage.getItem(SESSION_KEY)) {
+      raw = localStorage.getItem(SAVE_KEY);
+      if (raw) localStorage.setItem(GUEST_SAVE_KEY, raw);
     }
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    if (!raw) return normalizeLoadedProfile(JSON.parse(JSON.stringify(DEFAULT_SAVE)), false, null);
     const parsed = JSON.parse(raw);
     const loaded = {
       ...JSON.parse(JSON.stringify(DEFAULT_SAVE)),
@@ -3095,20 +3399,117 @@ function loadSave() {
     };
     return normalizeLoadedProfile(loaded, true, null);
   } catch (e) {
-    return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    return normalizeLoadedProfile(JSON.parse(JSON.stringify(DEFAULT_SAVE)), false, null);
+  }
+}
+
+function loadSave() {
+  try {
+    const activeUser = localStorage.getItem(SESSION_KEY);
+    const savedToken = localStorage.getItem(AUTH_TOKEN_KEY) || "";
+    if (activeUser) {
+      const cleanActive = String(activeUser).trim().toLowerCase().replace(/^@/, "").replace(/[^a-z0-9_-]/g, "");
+      currentLogin = cleanActive;
+      authBearerToken = savedToken;
+      adminBearerToken = cleanActive === ADMIN_LOGIN ? savedToken : "";
+      const accounts = loadAccounts();
+      const acc = accounts[cleanActive];
+      if (acc) {
+        const loaded = {
+          ...JSON.parse(JSON.stringify(DEFAULT_SAVE)),
+          ...(acc.profile || {}),
+          fatmanPriceInit: Boolean(acc.profile && acc.profile.fatmanPriceInit),
+          fatmanFreeGranted: Boolean(acc.profile && acc.profile.fatmanFreeGranted),
+          clownFreeGranted: Boolean(acc.profile && acc.profile.clownFreeGranted),
+          proBags50Granted: Boolean(acc.profile && acc.profile.proBags50Granted),
+          playerName: acc.playerName || acc.profile?.playerName || cleanActive,
+          upgrades: { ...DEFAULT_SAVE.upgrades, ...((acc.profile && acc.profile.upgrades) || {}) }
+        };
+        return normalizeLoadedProfile(loaded, Boolean(acc.profile), cleanActive);
+      }
+      const isolated = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+      isolated.playerName = cleanActive;
+      return normalizeLoadedProfile(isolated, false, cleanActive);
+    }
+    currentLogin = null;
+    authBearerToken = "";
+    adminBearerToken = "";
+    return loadGuestSaveOnly();
+  } catch (e) {
+    return normalizeLoadedProfile(JSON.parse(JSON.stringify(DEFAULT_SAVE)), false, null);
   }
 }
 
 function persistSave() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
     if (currentLogin) {
       const accounts = loadAccounts();
-      if (accounts[currentLogin]) {
-        accounts[currentLogin].playerName = saveData.playerName || currentLogin;
-        accounts[currentLogin].profile = JSON.parse(JSON.stringify(saveData));
-        saveAccounts(accounts);
+      const existing = accounts[currentLogin] || { passHash: "", playerName: saveData.playerName || currentLogin, profile: {} };
+      existing.playerName = saveData.playerName || currentLogin;
+      existing.profile = JSON.parse(JSON.stringify(saveData));
+      accounts[currentLogin] = existing;
+      saveAccounts(accounts);
+    } else {
+      localStorage.setItem(GUEST_SAVE_KEY, JSON.stringify(saveData));
+    }
+  } catch (e) {}
+}
+
+function mergeServerProfile(serverProfile, localProfile, loginKey) {
+  const base = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+  if (!serverProfile) {
+    return normalizeLoadedProfile({ ...base, ...(localProfile || {}) }, Boolean(localProfile), loginKey);
+  }
+  const hasLocal = Boolean(localProfile && (localProfile.profileUpdatedAt || localProfile.wins || localProfile.coins !== 30));
+  const localNewer = hasLocal && (Number(localProfile.profileUpdatedAt) || 0) > (Number(serverProfile.profileUpdatedAt) || 0);
+  const chosen = localNewer ? { ...base, ...serverProfile, ...localProfile } : { ...base, ...(localProfile || {}), ...serverProfile };
+  if (localProfile) {
+    chosen.lang = localProfile.lang || base.lang;
+    chosen.muted = Boolean(localProfile.muted);
+    chosen.musicEnabled = localProfile.musicEnabled !== undefined ? localProfile.musicEnabled : true;
+    chosen.sfxEnabled = localProfile.sfxEnabled !== undefined ? localProfile.sfxEnabled : true;
+    chosen.wins = Math.max(Number(serverProfile.wins) || 0, Number(localProfile.wins) || 0);
+    chosen.losses = Math.max(Number(serverProfile.losses) || 0, Number(localProfile.losses) || 0);
+    chosen.matchesPlayed = Math.max(Number(serverProfile.matchesPlayed) || 0, Number(localProfile.matchesPlayed) || 0, chosen.wins + chosen.losses);
+    chosen.highestRankClaimed = Math.max(Number(serverProfile.highestRankClaimed) || 0, Number(localProfile.highestRankClaimed) || 0);
+    const mergedAdj = new Set([...(serverProfile.appliedAdjIds || []), ...(localProfile.appliedAdjIds || [])]);
+    chosen.appliedAdjIds = Array.from(mergedAdj).slice(-100);
+    chosen.fatmanFreeGranted = Boolean(serverProfile.fatmanFreeGranted || localProfile.fatmanFreeGranted);
+    chosen.clownFreeGranted = Boolean(serverProfile.clownFreeGranted || localProfile.clownFreeGranted);
+    chosen.proBags50Granted = Boolean(serverProfile.proBags50Granted || localProfile.proBags50Granted);
+  }
+  chosen.createdAt = Number(serverProfile.createdAt) || Number(localProfile?.createdAt) || Date.now();
+  chosen.profileUpdatedAt = Math.max(Number(serverProfile.profileUpdatedAt) || 0, Number(localProfile?.profileUpdatedAt) || 0);
+  return normalizeLoadedProfile(chosen, true, loginKey);
+}
+
+async function restoreServerSessionProfile() {
+  if (!currentLogin || !authBearerToken) return;
+  try {
+    const res = await fetch("/api/auth/status", {
+      headers: { Authorization: "Bearer " + authBearerToken }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || !data.authenticated || data.username !== currentLogin) {
+      if (data && data.authenticated === false) {
+        authBearerToken = "";
+        adminBearerToken = "";
+        localStorage.removeItem(AUTH_TOKEN_KEY);
       }
+      return;
+    }
+    if (data.isAdmin) adminBearerToken = authBearerToken;
+    if (data.profile) {
+      const accounts = loadAccounts();
+      const acc = accounts[currentLogin];
+      saveData = mergeServerProfile(data.profile, acc && acc.profile ? acc.profile : saveData, currentLogin);
+      persistSave();
+      renderMenu();
+      updateAdminVisibility();
+    }
+    if (Array.isArray(data.adjustments) && data.adjustments.length > 0) {
+      applyServerAdjustments(data.adjustments);
     }
   } catch (e) {}
 }
@@ -3134,7 +3535,7 @@ function openAuthModal(prefillCurrent = false) {
     nickInput.value = saveData.playerName || currentLogin;
   } else {
     loginInput.value = currentLogin || "";
-    nickInput.value = saveData.playerName || "";
+    nickInput.value = currentLogin ? (saveData.playerName || "") : "";
   }
   passInput.value = "";
   document.getElementById("auth-modal").classList.add("open");
@@ -3180,6 +3581,8 @@ async function handleLoginSubmit() {
   const accounts = loadAccounts();
   let acc = accounts[login];
   let serverLoginSuccess = false;
+  let serverProfile = null;
+  let migratedLegacyAccount = false;
 
   try {
     let { res, data } = await postJsonWithRetry("/api/auth/login", { username: login, password: pass });
@@ -3193,11 +3596,14 @@ async function handleLoginSubmit() {
       });
       res = reg.res;
       data = reg.data;
+      migratedLegacyAccount = Boolean(res.ok);
     }
 
     if (res.ok && data && data.token) {
       authBearerToken = data.token;
       adminBearerToken = data.isAdmin ? data.token : "";
+      localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+      serverProfile = data.profile || null;
       serverLoginSuccess = true;
     } else if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404 || res.status === 409) {
       showAuthError((data && data.error) || t("authInvalidCreds"));
@@ -3214,39 +3620,40 @@ async function handleLoginSubmit() {
     }
     authBearerToken = "";
     adminBearerToken = "";
+    localStorage.removeItem(AUTH_TOKEN_KEY);
   }
 
-  if (!acc) {
-    const freshProfile = JSON.parse(JSON.stringify(DEFAULT_SAVE));
-    freshProfile.playerName = nick || login;
-    freshProfile.lang = saveData.lang;
-    freshProfile.muted = saveData.muted;
-    freshProfile.musicEnabled = saveData.musicEnabled;
-    freshProfile.sfxEnabled = saveData.sfxEnabled;
-    acc = {
-      passHash: hashPassword(pass),
-      playerName: freshProfile.playerName,
-      profile: freshProfile
-    };
-    accounts[login] = acc;
-    saveAccounts(accounts);
-  } else {
-    acc.passHash = hashPassword(pass);
-    saveAccounts(accounts);
+  const existingLocalProfile = acc && acc.profile ? acc.profile : null;
+  const merged = migratedLegacyAccount && existingLocalProfile
+    ? normalizeLoadedProfile({
+        ...JSON.parse(JSON.stringify(DEFAULT_SAVE)),
+        ...existingLocalProfile,
+        playerName: nick || existingLocalProfile.playerName || acc.playerName || login,
+        profileUpdatedAt: Date.now()
+      }, true, login)
+    : mergeServerProfile(serverProfile, existingLocalProfile, login);
+
+  if (!existingLocalProfile) {
+    merged.lang = saveData.lang;
+    merged.muted = saveData.muted;
+    merged.musicEnabled = saveData.musicEnabled;
+    merged.sfxEnabled = saveData.sfxEnabled;
   }
+  if (nick && nick !== merged.playerName) {
+    merged.playerName = nick.slice(0, 24);
+    merged.profileUpdatedAt = Date.now();
+  }
+
+  accounts[login] = {
+    passHash: hashPassword(pass),
+    playerName: merged.playerName || login,
+    profile: JSON.parse(JSON.stringify(merged))
+  };
+  saveAccounts(accounts);
 
   currentLogin = login;
   localStorage.setItem(SESSION_KEY, login);
-  saveData = normalizeLoadedProfile({
-    ...JSON.parse(JSON.stringify(DEFAULT_SAVE)),
-    ...(acc.profile || {}),
-    fatmanPriceInit: Boolean(acc.profile && acc.profile.fatmanPriceInit),
-    fatmanFreeGranted: Boolean(acc.profile && acc.profile.fatmanFreeGranted),
-    clownFreeGranted: Boolean(acc.profile && acc.profile.clownFreeGranted),
-    proBags50Granted: Boolean(acc.profile && acc.profile.proBags50Granted),
-    playerName: nick || acc.playerName || login,
-    upgrades: { ...DEFAULT_SAVE.upgrades, ...((acc.profile && acc.profile.upgrades) || {}) }
-  }, Boolean(acc.profile), login);
+  saveData = merged;
   persistSave();
   ensureFriendPresence();
   if (typeof updateAdminVisibility === "function") updateAdminVisibility();
@@ -3272,7 +3679,8 @@ async function handleRegisterSubmit() {
     return;
   }
 
-  const displayPlayerName = nick || login;
+  const displayPlayerName = (nick || login).slice(0, 24);
+  let serverProfile = null;
   try {
     const { res, data } = await postJsonWithRetry("/api/auth/register", {
       username: login,
@@ -3282,6 +3690,8 @@ async function handleRegisterSubmit() {
     if (res.ok && data && data.token) {
       authBearerToken = data.token;
       adminBearerToken = data.isAdmin ? data.token : "";
+      localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+      serverProfile = data.profile || null;
     } else if (res.status >= 400 && res.status < 500) {
       showAuthError((data && data.error) || t("authExists"));
       return;
@@ -3289,29 +3699,22 @@ async function handleRegisterSubmit() {
   } catch (e) {
     authBearerToken = "";
     adminBearerToken = "";
+    localStorage.removeItem(AUTH_TOKEN_KEY);
   }
 
-  const freshProfile = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+  const freshProfile = mergeServerProfile(serverProfile, null, login);
   freshProfile.playerName = displayPlayerName;
+  freshProfile.createdAt = freshProfile.createdAt || Date.now();
+  freshProfile.profileUpdatedAt = Date.now();
   freshProfile.lang = saveData.lang;
   freshProfile.muted = saveData.muted;
   freshProfile.musicEnabled = saveData.musicEnabled;
   freshProfile.sfxEnabled = saveData.sfxEnabled;
-  if (isFreeFatmanUser(login)) {
-    if (!freshProfile.unlockedFighters.includes("fatman")) freshProfile.unlockedFighters.push("fatman");
-    if (!freshProfile.unlockedFighters.includes("clown")) freshProfile.unlockedFighters.push("clown");
-    freshProfile.fatmanFreeGranted = true;
-    freshProfile.clownFreeGranted = true;
-  }
-  if (isProBagsUser(login)) {
-    freshProfile.bags = Math.max(0, Number(freshProfile.bags) || 0) + 50;
-    freshProfile.proBags50Granted = true;
-  }
 
   accounts[login] = {
     passHash: hashPassword(pass),
     playerName: freshProfile.playerName,
-    profile: freshProfile
+    profile: JSON.parse(JSON.stringify(freshProfile))
   };
   saveAccounts(accounts);
 
@@ -3346,6 +3749,7 @@ function logoutAccount() {
   }
   authBearerToken = "";
   adminBearerToken = "";
+  localStorage.removeItem(AUTH_TOKEN_KEY);
   Object.keys(adminPowers).forEach(k => {
     adminPowers[k] = k === "bossMorph" ? "none" : false;
   });
@@ -3355,7 +3759,7 @@ function logoutAccount() {
   const keepSfx = saveData.sfxEnabled;
   localStorage.removeItem(SESSION_KEY);
   currentLogin = null;
-  saveData = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+  saveData = loadGuestSaveOnly();
   saveData.lang = keepLang;
   saveData.muted = keepMuted;
   saveData.musicEnabled = keepMusic;
@@ -4019,7 +4423,18 @@ function buyFighter(id) {
 }
 
 function renderMenu() {
-  document.getElementById("player-name-val").textContent = saveData.playerName || "Player1";
+  const pillNameEl = document.getElementById("player-name-val");
+  if (pillNameEl) {
+    pillNameEl.textContent = saveData.playerName || "Player1";
+  }
+  const pillWrap = document.getElementById("player-name-pill");
+  if (pillWrap) {
+    pillWrap.title = currentLogin ? `@${currentLogin} — ${t("homeProfile")}` : t("authSubtitle");
+  }
+  const pillIcon = document.getElementById("player-pill-icon");
+  if (pillIcon) {
+    pillIcon.textContent = currentLogin === ADMIN_LOGIN ? "👑" : "👤";
+  }
   const rank = getRankInfo();
   document.getElementById("rank-icon").textContent = rank.icon;
   document.getElementById("rank-text").textContent = rank.name;
@@ -4283,13 +4698,24 @@ function sanitizeUserKey(username) {
 
 function getRankForWins(wins) {
   const rankList = I18N[saveData.lang]?.ranks || I18N.en.ranks;
-  const thresholds = [0,2,4,7,10,14,18,23,28,34,40,47,54,62,70,79,88,98,110,125,145];
-  const icons = ["🛡️","🛡️","🛡️","🥇","🥇","🥇","🔷","🔷","🔷","💎","💎","💎","✳️","✳️","✳️","♦️","♦️","♦️","🔮","🔮","👑"];
+  const icons = [
+    "🛡️", "🛡️", "🛡️",
+    "🥇", "🥇", "🥇",
+    "🔷", "🔷", "🔷",
+    "💎", "💎", "💎",
+    "❇️", "❇️", "❇️",
+    "❤️‍🔥", "❤️‍🔥", "❤️‍🔥",
+    "🔮", "🔮", "👑"
+  ];
+  const w = Math.max(0, Number(wins) || 0);
   let idx = 0;
-  for (let i = 0; i < thresholds.length; i++) {
-    if ((Number(wins) || 0) >= thresholds[i]) idx = i;
+  for (let i = 0; i < RANK_THRESHOLDS.length; i++) {
+    if (w >= RANK_THRESHOLDS[i]) idx = i;
   }
-  return { name: rankList[idx] || rankList[0], icon: icons[idx] || "🛡️" };
+  idx = Math.min(rankList.length - 1, idx);
+  const prevWins = RANK_THRESHOLDS[idx] || 0;
+  const nextWins = idx + 1 < RANK_THRESHOLDS.length ? RANK_THRESHOLDS[idx + 1] : null;
+  return { name: rankList[idx] || rankList[0], icon: icons[idx] || "🛡️", index: idx, prevWins, nextWins };
 }
 
 let friendsDirectoryChannel = null;
@@ -4338,6 +4764,7 @@ function applyServerAdjustments(adjustments) {
         saveData.unlockedFighters = saveData.unlockedFighters.filter(id => id !== fid);
         if (fid === "fatman") saveData.fatmanFreeGranted = true;
         if (fid === "clown") saveData.clownFreeGranted = true;
+        if (saveData.avatarFighter === fid) saveData.avatarFighter = saveData.unlockedFighters[0] || "red";
         if (selectedFighter === fid) selectedFighter = saveData.unlockedFighters[0] || "";
         changed = true;
         lastToast = `👑 Admin picked ${t(FIGHTERS[fid].nameKey)}`;
@@ -4384,7 +4811,27 @@ async function syncPlayerRecord(username, playerName, wins, roomCode = "", touch
     };
     if (isSelf) {
       payload.coins = Number(saveData.coins) || 0;
+      payload.bags = Number(saveData.bags) || 0;
       payload.unlockedFighters = Array.isArray(saveData.unlockedFighters) ? saveData.unlockedFighters : ["red"];
+      payload.profile = {
+        playerName: saveData.playerName || clean,
+        avatarFighter: saveData.avatarFighter || "red",
+        bio: saveData.bio || "",
+        wins: Number(saveData.wins) || 0,
+        losses: Number(saveData.losses) || 0,
+        matchesPlayed: Number(saveData.matchesPlayed) || 0,
+        coins: Number(saveData.coins) || 0,
+        bags: Number(saveData.bags) || 0,
+        unlockedFighters: Array.isArray(saveData.unlockedFighters) ? saveData.unlockedFighters : ["red"],
+        unlockedZones: Array.isArray(saveData.unlockedZones) ? saveData.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle"],
+        upgrades: saveData.upgrades || {},
+        highestRankClaimed: Number(saveData.highestRankClaimed) || 0,
+        friends: Array.isArray(saveData.friends) ? saveData.friends : [],
+        appliedAdjIds: Array.isArray(saveData.appliedAdjIds) ? saveData.appliedAdjIds : [],
+        fatmanFreeGranted: Boolean(saveData.fatmanFreeGranted),
+        clownFreeGranted: Boolean(saveData.clownFreeGranted),
+        proBags50Granted: Boolean(saveData.proBags50Granted)
+      };
     } else {
       if (coinsOverride !== null) payload.coins = Number(coinsOverride) || 0;
       if (Array.isArray(fightersOverride)) payload.unlockedFighters = fightersOverride;
@@ -4409,19 +4856,9 @@ async function syncPlayerRecord(username, playerName, wins, roomCode = "", touch
 function syncAllLocalAccountsOnce() {
   if (syncedLocalAccountsDone) return;
   syncedLocalAccountsDone = true;
-  const accounts = loadAccounts();
-  Object.entries(accounts).forEach(([loginKey, acc]) => {
-    syncPlayerRecord(
-      loginKey,
-      (acc && acc.playerName) || loginKey,
-      (acc && acc.profile && acc.profile.wins) || 0,
-      "",
-      loginKey === currentLogin,
-      null,
-      acc && acc.profile && typeof acc.profile.coins === "number" ? acc.profile.coins : 30,
-      acc && acc.profile && Array.isArray(acc.profile.unlockedFighters) ? acc.profile.unlockedFighters : ["red"]
-    );
-  });
+  if (currentLogin) {
+    syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins || 0, activeRoomCode || "", true);
+  }
 }
 
 function applyAnnouncementBanner(ann) {
@@ -4646,6 +5083,7 @@ function renderFriendSearchResults() {
           <div style="font-size:0.8rem; color:#94a3b8;">${rank.icon} ${escapeHtml(rank.name)} • 🏆 ${Number(u.wins) || 0}${u.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
         </div>
         <div class="friend-actions">
+          <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);" data-prof-user="${safeUser}" onclick="openPlayerProfileModal(this.dataset.profUser)">👤 ${escapeHtml(t("profileViewBtn"))}</button>
           <button class="btn-sm" ${isAdded ? "disabled style='opacity:0.6; background:#1e293b;'" : "style='background:linear-gradient(135deg,#16a34a,#15803d);'"} data-add-user="${safeUser}" onclick="addFriendFromSearch(this.dataset.addUser)">
             ${isAdded ? escapeHtml(t("friendsAdded")) : escapeHtml(t("friendsAdd"))}
           </button>
@@ -4683,6 +5121,7 @@ function renderFriendsList() {
         </div>
         <div class="friend-actions">
           ${roomBtn}
+          <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);" data-prof-user="${safeUser}" onclick="openPlayerProfileModal(this.dataset.profUser)" title="${escapeHtml(t("profileViewBtn"))}">👤</button>
           <button class="btn-sm" data-duel-user="${safeUser}" onclick="challengeFriend(this.dataset.duelUser)">${escapeHtml(t("friendsChallenge"))}</button>
           <button class="btn-sm" style="background:#334155;" data-rem-user="${safeUser}" onclick="removeFriend(this.dataset.remUser)" title="${escapeHtml(t("friendsRemove"))}">✖</button>
         </div>
@@ -4828,7 +5267,7 @@ function addFriendFromSearch(username) {
   if (!Array.isArray(saveData.friends)) saveData.friends = [];
   if (saveData.friends.some(f => f.username === username)) return;
 
-  const match = lastFriendSearchResults.find(u => u.username === username);
+  const match = lastFriendSearchResults.find(u => u.username === username) || liveOnlineUsers[username];
   const accounts = loadAccounts();
   const acc = accounts[username];
   const friendObj = {
@@ -4948,19 +5387,290 @@ function goToMatchSetup(mode) {
   renderMenu();
 }
 
+let editingProfileAvatar = null;
+
+function buildProfileRankProgress(wins) {
+  const rank = getRankForWins(wins);
+  const w = Math.max(0, Number(wins) || 0);
+  if (rank.nextWins === null) {
+    return { rank, text: `${w} (MAX)`, pct: 100 };
+  }
+  const span = Math.max(1, rank.nextWins - rank.prevWins);
+  const pct = Math.max(4, Math.min(100, Math.round(((w - rank.prevWins) / span) * 100)));
+  return { rank, text: `${w} / ${rank.nextWins}`, pct };
+}
+
+function buildFighterChipsHtml(unlockedFighters, upgrades) {
+  const list = Array.isArray(unlockedFighters) && unlockedFighters.length > 0 ? unlockedFighters : ["red"];
+  const ups = upgrades || {};
+  return list.map(fid => {
+    const f = FIGHTERS[fid];
+    if (!f) return "";
+    const lv = Math.max(0, Math.min(10, Math.floor(Number(ups[fid]) || 0)));
+    return `<span class="profile-badge-chip" style="border-color:${escapeHtml(f.color)}66;"><span style="width:9px;height:9px;border-radius:50%;background:${escapeHtml(f.color)};display:inline-block;"></span>${escapeHtml(t(f.nameKey))} <span style="color:#fde047;">Lv.${lv}</span></span>`;
+  }).join("");
+}
+
+function buildZoneChipsHtml(unlockedZones) {
+  const list = Array.isArray(unlockedZones) && unlockedZones.length > 0 ? unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle"];
+  return list.map(zid => {
+    const z = ZONES[zid];
+    if (!z) return "";
+    return `<span class="profile-badge-chip" style="border-color:${escapeHtml(z.accent)}66;">🏟️ ${escapeHtml(t(z.nameKey))}</span>`;
+  }).join("");
+}
+
+function selectProfileAvatar(fighterId) {
+  if (!FIGHTERS[fighterId] || !saveData.unlockedFighters.includes(fighterId)) return;
+  editingProfileAvatar = fighterId;
+  const preview = document.getElementById("profile-hero-avatar-img");
+  const previewBox = document.getElementById("profile-hero-avatar-box");
+  if (preview) preview.src = FIGHTERS[fighterId].img;
+  if (previewBox) {
+    previewBox.style.borderColor = FIGHTERS[fighterId].color;
+    previewBox.style.boxShadow = `0 0 14px ${FIGHTERS[fighterId].color}66`;
+  }
+  document.querySelectorAll(".profile-avatar-opt").forEach(btn => {
+    btn.classList.toggle("selected", btn.dataset.fid === fighterId);
+  });
+}
+
+function savePersonalProfile() {
+  const nameInput = document.getElementById("profile-edit-name");
+  const bioInput = document.getElementById("profile-edit-bio");
+  const cleanName = (nameInput ? nameInput.value : saveData.playerName).trim().slice(0, 24);
+  const cleanBio = (bioInput ? bioInput.value : saveData.bio || "").replace(/[\r\n\t]+/g, " ").trim().slice(0, 140);
+
+  if (cleanName) saveData.playerName = cleanName;
+  saveData.bio = cleanBio;
+  if (editingProfileAvatar && FIGHTERS[editingProfileAvatar] && saveData.unlockedFighters.includes(editingProfileAvatar)) {
+    saveData.avatarFighter = editingProfileAvatar;
+  }
+  saveData.profileUpdatedAt = Date.now();
+  persistSave();
+  renderMenu();
+  if (currentLogin) {
+    syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins || 0, activeRoomCode || "", true);
+  }
+  showToast(`✅ ${t("profileSavedMsg")}`);
+  openProfileModal();
+}
+
 function openProfileModal() {
-  const rank = getRankInfo();
-  const nextStr = rank.nextWins !== null ? `${saveData.wins} / ${rank.nextWins}` : `${saveData.wins} (MAX)`;
+  const wins = Math.max(0, Number(saveData.wins) || 0);
+  const losses = Math.max(0, Number(saveData.losses) || 0);
+  const matches = Math.max(wins + losses, Number(saveData.matchesPlayed) || 0);
+  const winRate = matches > 0 ? Math.round((wins / matches) * 100) : 0;
+  const { rank, text: rankProgText, pct: rankPct } = buildProfileRankProgress(wins);
+  const unlockedFighters = Array.isArray(saveData.unlockedFighters) && saveData.unlockedFighters.length > 0 ? saveData.unlockedFighters : ["red"];
+  const unlockedZones = Array.isArray(saveData.unlockedZones) && saveData.unlockedZones.length > 0 ? saveData.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle"];
+  const avatarId = (FIGHTERS[saveData.avatarFighter] && unlockedFighters.includes(saveData.avatarFighter)) ? saveData.avatarFighter : unlockedFighters[0];
+  editingProfileAvatar = avatarId;
+  const avatarCfg = FIGHTERS[avatarId] || FIGHTERS.red;
+  const totalFighters = Object.keys(FIGHTERS).length;
+  const totalZones = Object.keys(ZONES).length;
+  const safeDisplayName = escapeHtml(saveData.playerName || (currentLogin || "Player1"));
+  const safeHandle = currentLogin ? `@${escapeHtml(currentLogin)}` : escapeHtml(t("profileGuestTitle"));
+  const joinedStr = saveData.createdAt ? new Date(saveData.createdAt).toLocaleDateString() : "Today";
+
   document.getElementById("hub-modal-title").textContent = `👤 ${t("homeProfile")}`;
   document.getElementById("hub-modal-body").innerHTML = `
-    <div class="setting-row"><strong>${t("authPlayerName")}</strong><span>${saveData.playerName || "Player1"}</span></div>
-    <div class="setting-row"><strong>Rank</strong><span>${rank.icon} ${rank.name} (${nextStr})</span></div>
-    <div class="setting-row"><strong>${t("wins")}</strong><span>🏆 ${saveData.wins}</span></div>
-    <div class="setting-row"><strong>Coins</strong><span>🪙 ${saveData.coins}</span></div>
-    <div class="setting-row"><strong>${t("bags")}</strong><span>🎒 ${saveData.bags}</span></div>
-    <button class="btn-sm" style="width:100%; padding:10px; font-size:0.96rem;" onclick="closeHubModal(); openAuthModal(true);">${t("editAccount")}</button>
+    <div class="profile-hero">
+      <div class="profile-avatar-lg" id="profile-hero-avatar-box" style="border-color:${escapeHtml(avatarCfg.color)}; box-shadow:0 0 14px ${escapeHtml(avatarCfg.color)}66;">
+        <img id="profile-hero-avatar-img" src="${escapeHtml(avatarCfg.img)}" alt="${escapeHtml(t(avatarCfg.nameKey))}" />
+      </div>
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <strong style="font-family:'Orbitron',sans-serif; font-size:1.08rem; color:#f8fafc;">${currentLogin === ADMIN_LOGIN ? "👑 " : ""}${safeDisplayName}</strong>
+          <span style="font-size:0.8rem; font-weight:700; color:#7dd3fc; background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.4); padding:2px 8px; border-radius:999px;">${safeHandle}</span>
+        </div>
+        <div style="font-size:0.84rem; color:#fde047; font-weight:700; margin-top:4px;">${rank.icon} ${escapeHtml(rank.name)} <span style="color:#94a3b8;">(${rankProgText})</span></div>
+        <div class="profile-progress-track"><div class="profile-progress-fill" style="width:${rankPct}%;"></div></div>
+        <div style="font-size:0.8rem; color:${saveData.bio ? "#e2e8f0" : "#64748b"}; margin-top:6px; word-break:break-word;">${escapeHtml(saveData.bio || t("profileBioEmpty"))}</div>
+      </div>
+    </div>
+
+    ${!currentLogin ? `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:9px 12px; border-radius:10px; background:rgba(250,204,21,0.1); border:1px solid rgba(250,204,21,0.38); color:#fde047; font-size:0.82rem; font-weight:700;">
+        <span>${escapeHtml(t("profileGuestHint"))}</span>
+        <button class="btn-sm" onclick="closeHubModal(); openAuthModal(false);">${escapeHtml(t("btnLogin"))} / ${escapeHtml(t("btnRegister"))}</button>
+      </div>
+    ` : ""}
+
+    <div class="profile-stats-grid">
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("wins"))}</span><span class="profile-stat-val">🏆 ${wins}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileLosses"))}</span><span class="profile-stat-val">💀 ${losses}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileMatches"))}</span><span class="profile-stat-val">⚔️ ${matches}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileWinRate"))}</span><span class="profile-stat-val" style="color:#4ade80;">${winRate}%</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">Coins</span><span class="profile-stat-val" style="color:#fde047;">🪙 ${Number(saveData.coins) || 0}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("bags"))}</span><span class="profile-stat-val" style="color:#d8b4fe;">🎒 ${Number(saveData.bags) || 0}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileFightersOwned"))}</span><span class="profile-stat-val">${unlockedFighters.length}/${totalFighters}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileZonesOwned"))}</span><span class="profile-stat-val">${unlockedZones.length}/${totalZones}</span></div>
+    </div>
+
+    <div class="profile-section-card">
+      <div class="profile-section-title">${escapeHtml(t("profileAvatarLabel"))}</div>
+      <div class="profile-avatar-picker">
+        ${unlockedFighters.map(fid => {
+          const fc = FIGHTERS[fid];
+          if (!fc) return "";
+          return `<button type="button" class="profile-avatar-opt ${fid === avatarId ? "selected" : ""}" data-fid="${escapeHtml(fid)}" onclick="selectProfileAvatar(this.dataset.fid)" title="${escapeHtml(t(fc.nameKey))}"><img src="${escapeHtml(fc.img)}" alt="${escapeHtml(t(fc.nameKey))}" /></button>`;
+        }).join("")}
+      </div>
+      <div style="display:grid; grid-template-columns:1fr; gap:6px; margin-top:4px;">
+        <label style="font-size:0.75rem; color:#94a3b8; font-weight:700;">${escapeHtml(t("authPlayerName"))}</label>
+        <input type="text" id="profile-edit-name" class="auth-input" maxlength="24" value="${escapeHtml(saveData.playerName || "")}" />
+        <label style="font-size:0.75rem; color:#94a3b8; font-weight:700;">${escapeHtml(t("profileBioLabel"))}</label>
+        <input type="text" id="profile-edit-bio" class="auth-input" maxlength="140" placeholder="${escapeHtml(t("profileBioPh"))}" value="${escapeHtml(saveData.bio || "")}" />
+      </div>
+      <button class="btn-sm" style="width:100%; padding:9px; background:linear-gradient(135deg,#16a34a,#15803d); font-size:0.9rem;" onclick="savePersonalProfile()">💾 ${escapeHtml(t("profileSaveBtn"))}</button>
+    </div>
+
+    <div class="profile-section-card">
+      <div class="profile-section-title">${escapeHtml(t("profileFightersOwned"))} (${unlockedFighters.length}/${totalFighters})</div>
+      <div class="profile-badges-wrap">${buildFighterChipsHtml(unlockedFighters, saveData.upgrades)}</div>
+      <div class="profile-section-title" style="margin-top:4px;">${escapeHtml(t("profileZonesOwned"))} (${unlockedZones.length}/${totalZones}) • ${escapeHtml(t("profileMemberSince"))}: ${escapeHtml(joinedStr)}</div>
+      <div class="profile-badges-wrap">${buildZoneChipsHtml(unlockedZones)}</div>
+    </div>
+
+    <button class="btn-sm" style="width:100%; padding:10px; font-size:0.94rem;" onclick="closeHubModal(); openAuthModal(true);">${escapeHtml(t("editAccount"))}</button>
   `;
   document.getElementById("hub-info-modal").classList.add("open");
+}
+
+function renderPublicProfileCard(profile) {
+  const clean = sanitizeUserKey(profile.username);
+  const isSelf = clean === sanitizeUserKey(currentLogin);
+  const wins = Math.max(0, Number(profile.wins) || 0);
+  const losses = Math.max(0, Number(profile.losses) || 0);
+  const matches = Math.max(wins + losses, Number(profile.matchesPlayed) || 0);
+  const winRate = matches > 0 ? Math.round((wins / matches) * 100) : 0;
+  const { rank, text: rankProgText, pct: rankPct } = buildProfileRankProgress(wins);
+  const unlockedFighters = Array.isArray(profile.unlockedFighters) && profile.unlockedFighters.length > 0 ? profile.unlockedFighters : ["red"];
+  const unlockedZones = Array.isArray(profile.unlockedZones) && profile.unlockedZones.length > 0 ? profile.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle"];
+  const avatarId = (FIGHTERS[profile.avatarFighter] && unlockedFighters.includes(profile.avatarFighter)) ? profile.avatarFighter : (unlockedFighters[0] || "red");
+  const avatarCfg = FIGHTERS[avatarId] || FIGHTERS.red;
+  const totalFighters = Object.keys(FIGHTERS).length;
+  const totalZones = Object.keys(ZONES).length;
+  const safeUser = escapeHtml(clean);
+  const safeName = escapeHtml(profile.playerName || clean);
+  const isFriend = Array.isArray(saveData.friends) && saveData.friends.some(f => f.username === clean);
+  const joinedStr = profile.createdAt ? new Date(profile.createdAt).toLocaleDateString() : "—";
+
+  document.getElementById("hub-modal-title").textContent = `👤 ${t("profilePublicTitle")}`;
+  document.getElementById("hub-modal-body").innerHTML = `
+    <div class="profile-hero">
+      <div class="profile-avatar-lg" style="border-color:${escapeHtml(avatarCfg.color)}; box-shadow:0 0 14px ${escapeHtml(avatarCfg.color)}66;">
+        <img src="${escapeHtml(avatarCfg.img)}" alt="${escapeHtml(t(avatarCfg.nameKey))}" />
+      </div>
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <strong style="font-family:'Orbitron',sans-serif; font-size:1.08rem; color:#f8fafc;">${profile.isAdmin ? "👑 " : ""}${safeName}</strong>
+          <span style="font-size:0.8rem; font-weight:700; color:#7dd3fc; background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.4); padding:2px 8px; border-radius:999px;">@${safeUser}</span>
+          <span style="font-size:0.74rem; font-weight:800; padding:2px 7px; border-radius:999px; background:${profile.online ? "rgba(22,163,74,0.25)" : "rgba(51,65,85,0.6)"}; color:${profile.online ? "#4ade80" : "#94a3b8"};">${escapeHtml(profile.online ? t("profileOnlineNow") : t("profileOfflineNow"))}</span>
+        </div>
+        <div style="font-size:0.84rem; color:#fde047; font-weight:700; margin-top:4px;">${rank.icon} ${escapeHtml(rank.name)} <span style="color:#94a3b8;">(${rankProgText})</span></div>
+        <div class="profile-progress-track"><div class="profile-progress-fill" style="width:${rankPct}%;"></div></div>
+        <div style="font-size:0.8rem; color:${profile.bio ? "#e2e8f0" : "#64748b"}; margin-top:6px; word-break:break-word;">${escapeHtml(profile.bio || t("profileBioEmpty"))}</div>
+      </div>
+    </div>
+
+    <div class="profile-stats-grid">
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("wins"))}</span><span class="profile-stat-val">🏆 ${wins}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileLosses"))}</span><span class="profile-stat-val">💀 ${losses}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileMatches"))}</span><span class="profile-stat-val">⚔️ ${matches}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileWinRate"))}</span><span class="profile-stat-val" style="color:#4ade80;">${winRate}%</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileFightersOwned"))}</span><span class="profile-stat-val">${unlockedFighters.length}/${totalFighters}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileZonesOwned"))}</span><span class="profile-stat-val">${unlockedZones.length}/${totalZones}</span></div>
+      <div class="profile-stat-box" style="grid-column:span 2;"><span class="profile-stat-label">${escapeHtml(t("profileMemberSince"))}</span><span class="profile-stat-val" style="font-size:0.86rem;">${escapeHtml(joinedStr)}</span></div>
+    </div>
+
+    <div class="profile-section-card">
+      <div class="profile-section-title">${escapeHtml(t("profileFightersOwned"))} (${unlockedFighters.length}/${totalFighters})</div>
+      <div class="profile-badges-wrap">${buildFighterChipsHtml(unlockedFighters, profile.upgrades)}</div>
+      <div class="profile-section-title" style="margin-top:4px;">${escapeHtml(t("profileZonesOwned"))} (${unlockedZones.length}/${totalZones})</div>
+      <div class="profile-badges-wrap">${buildZoneChipsHtml(unlockedZones)}</div>
+    </div>
+
+    ${!isSelf ? `
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        ${profile.roomCode ? `<button class="btn-sm" style="flex:1; padding:9px; background:linear-gradient(135deg,#16a34a,#15803d);" data-join-code="${escapeHtml(profile.roomCode)}" onclick="closeHubModal(); joinFriendRoomCode(this.dataset.joinCode);">Join ${escapeHtml(profile.roomCode)}</button>` : ""}
+        <button class="btn-sm" style="flex:1; padding:9px;" data-duel-user="${safeUser}" onclick="closeHubModal(); challengeFriend(this.dataset.duelUser);">${escapeHtml(t("friendsChallenge"))}</button>
+        ${!isFriend
+          ? `<button class="btn-sm" style="flex:1; padding:9px; background:linear-gradient(135deg,#16a34a,#15803d);" data-add-user="${safeUser}" onclick="addFriendFromPublicProfile(this.dataset.addUser);">${escapeHtml(t("friendsAdd"))}</button>`
+          : `<button class="btn-sm" disabled style="flex:1; padding:9px; opacity:0.7; background:#1e293b;">${escapeHtml(t("friendsAdded"))}</button>`
+        }
+      </div>
+    ` : ""}
+  `;
+}
+
+let lastViewedPublicProfile = null;
+
+function addFriendFromPublicProfile(username) {
+  const clean = sanitizeUserKey(username);
+  if (!clean) return;
+  addFriendFromSearch(clean);
+  if (lastViewedPublicProfile && sanitizeUserKey(lastViewedPublicProfile.username) === clean) {
+    renderPublicProfileCard(lastViewedPublicProfile);
+  }
+}
+
+async function openPlayerProfileModal(username) {
+  const clean = sanitizeUserKey(username);
+  if (!clean) return;
+  if (clean === sanitizeUserKey(currentLogin)) {
+    openProfileModal();
+    return;
+  }
+
+  document.getElementById("hub-modal-title").textContent = `👤 @${clean}`;
+  document.getElementById("hub-modal-body").innerHTML = `<div class="friend-row" style="justify-content:center; color:#7dd3fc; font-weight:700;">${escapeHtml(t("profileLoading"))}</div>`;
+  document.getElementById("hub-info-modal").classList.add("open");
+
+  let profile = null;
+  try {
+    const res = await fetch(`/api/players/profile/${encodeURIComponent(clean)}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.profile) {
+        profile = data.profile;
+        liveOnlineUsers[clean] = { ...(liveOnlineUsers[clean] || {}), ...profile };
+      }
+    }
+  } catch (e) {}
+
+  if (!profile) {
+    const accounts = loadAccounts();
+    const localAcc = accounts[clean];
+    const live = liveOnlineUsers[clean];
+    if (live || localAcc) {
+      profile = {
+        username: clean,
+        playerName: (live && live.playerName) || (localAcc && localAcc.playerName) || clean,
+        avatarFighter: (live && live.avatarFighter) || (localAcc && localAcc.profile && localAcc.profile.avatarFighter) || "red",
+        bio: (live && live.bio) || (localAcc && localAcc.profile && localAcc.profile.bio) || "",
+        wins: (live && live.wins) ?? (localAcc && localAcc.profile && localAcc.profile.wins) ?? 0,
+        losses: (live && live.losses) ?? (localAcc && localAcc.profile && localAcc.profile.losses) ?? 0,
+        matchesPlayed: (live && live.matchesPlayed) ?? (localAcc && localAcc.profile && localAcc.profile.matchesPlayed) ?? 0,
+        unlockedFighters: (live && live.unlockedFighters) || (localAcc && localAcc.profile && localAcc.profile.unlockedFighters) || ["red"],
+        unlockedZones: (live && live.unlockedZones) || (localAcc && localAcc.profile && localAcc.profile.unlockedZones) || ["zone1", "zone4", "desert", "graveyard", "castle"],
+        upgrades: (live && live.upgrades) || (localAcc && localAcc.profile && localAcc.profile.upgrades) || {},
+        createdAt: (live && live.createdAt) || (localAcc && localAcc.profile && localAcc.profile.createdAt) || 0,
+        online: Boolean(live && live.online),
+        roomCode: (live && live.roomCode) || "",
+        isAdmin: clean === ADMIN_LOGIN
+      };
+    }
+  }
+
+  if (!profile) {
+    document.getElementById("hub-modal-body").innerHTML = `<div class="friend-row" style="justify-content:center; color:#fca5a5; font-weight:700;">${escapeHtml(t("profileNotFound"))}</div>`;
+    return;
+  }
+
+  lastViewedPublicProfile = profile;
+  renderPublicProfileCard(profile);
 }
 
 function openSettingsModal() {
@@ -7072,6 +7782,7 @@ function endMatch(outcome, isTimeout = false) {
   const rewEl = document.getElementById("result-rewards");
   document.getElementById("btn-result-continue").textContent = t("continueBtn");
 
+  saveData.matchesPlayed = (Number(saveData.matchesPlayed) || 0) + 1;
   if (outcome === "win") {
     const isBossWin = matchMode === "boss" || fighters.some(f => f.isBoss && f.team === 1);
     const bagsEarned = isBossWin ? 3 : 1;
@@ -7104,6 +7815,7 @@ function endMatch(outcome, isTimeout = false) {
     descEl.textContent = t("timeUp");
     rewEl.textContent = t("drawRewards");
   } else {
+    saveData.losses = (Number(saveData.losses) || 0) + 1;
     saveData.coins = (Number(saveData.coins) || 0) + 5;
     titleEl.textContent = t("defeat");
     titleEl.style.color = "#f87171";
@@ -7113,7 +7825,11 @@ function endMatch(outcome, isTimeout = false) {
     rewEl.textContent = t("lostRewards");
   }
 
+  saveData.profileUpdatedAt = Date.now();
   persistSave();
+  if (currentLogin) {
+    syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins || 0, activeRoomCode || "", true);
+  }
   renderMenu();
   document.getElementById("result-modal").classList.add("open");
 }
@@ -11607,6 +12323,7 @@ function renderAdminPlayersList() {
             <div style="font-size:0.73rem; color:#cbd5e1; margin-top:2px;">⚔️ Fighters (${owned.length}): <span style="color:#e2e8f0;">${ownedNames || "None"}</span></div>
           </div>
           <div class="friend-actions">
+            <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);" data-adm-u="${safeUser}" onclick="openPlayerProfileModal(this.dataset.admU)" title="View Profile">👤</button>
             <button class="btn-sm" data-adm-u="${safeUser}" data-adm-w="${Number(p.wins) || 0}" onclick="adminEditPlayerWins(this.dataset.admU, Number(this.dataset.admW) + 50)">+50 🏆</button>
             ${!p.isAdmin ? `
               <button class="btn-sm" style="background:${p.banned ? '#16a34a' : '#b45309'};" data-adm-u="${safeUser}" data-adm-ban="${p.banned ? '0' : '1'}" onclick="adminToggleBan(this.dataset.admU, this.dataset.admBan === '1')">${p.banned ? 'Unban' : 'Ban'}</button>
@@ -11822,6 +12539,7 @@ async function adminDeletePlayer(username) {
 renderMenu();
 updateAdminVisibility();
 pollAnnouncement();
+restoreServerSessionProfile();
 document.getElementById("home-menu-screen").style.display = "none";
 document.getElementById("menu-screen").style.display = "none";
 document.getElementById("device-select-screen").style.display = "flex";
