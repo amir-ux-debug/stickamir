@@ -96,11 +96,12 @@ const VALID_FIGHTER_IDS = [
   'titanium',
   'clown',
   'necromancer',
+  'prism',
 ] as const;
 const VALID_FIGHTER_SET = new Set<string>(VALID_FIGHTER_IDS);
-const VALID_ZONE_IDS = ['zone1', 'zone2', 'zone3', 'zone4', 'desert', 'graveyard', 'castle'] as const;
+const VALID_ZONE_IDS = ['zone1', 'zone2', 'zone3', 'zone4', 'desert', 'graveyard', 'castle', 'crystal_cave'] as const;
 const VALID_ZONE_SET = new Set<string>(VALID_ZONE_IDS);
-const DEFAULT_ZONES = ['zone1', 'zone4', 'desert', 'graveyard', 'castle'];
+const DEFAULT_ZONES = ['zone1', 'zone4', 'desert', 'graveyard', 'castle', 'crystal_cave'];
 const VALID_ADJUSTMENT_TYPES = new Set<string>([
   'give_coins',
   'take_coins',

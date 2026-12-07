@@ -800,6 +800,11 @@
       box-shadow: inset 0 0 8px rgba(125, 211, 252, 0.45);
     }
 
+    .sand-bar-fill.crystal-mode {
+      background: linear-gradient(90deg, #1d4ed8, #06b6d4, #67e8f9);
+      box-shadow: inset 0 0 8px rgba(103, 232, 249, 0.5);
+    }
+
     .jon-bar-fill {
       height: 100%;
       width: 100%;
@@ -2343,7 +2348,7 @@ const I18N = {
     notEnoughCoins: "Not enough coins!", noStamina: "Low Stamina!", reqLv: "Req Lv.{lv}",
     chargingSecret: "AWAKENING...", upgrade: "Upgrade", maxLv: "MAX LV.10",
     jon: "Jon", stamina: "Stamina", exit: "✖ EXIT", you: "YOU", bot: "BOT", p2: "RIVAL", ally: "ALLY",
-    zone1: "Zone 1: Iron Foundry", zone2: "Zone 2: Cyber Neon", zone3: "Zone 3: Astral Void", zone4: "Zone 4: Cozy Synth", zoneDesert: "DESERT", zoneGraveyard: "THE FORGOTTEN GRAVEYARD", zoneCastle: "THE FALLEN CASTLE",
+    zone1: "Zone 1: Iron Foundry", zone2: "Zone 2: Cyber Neon", zone3: "Zone 3: Astral Void", zone4: "Zone 4: Cozy Synth", zoneDesert: "DESERT", zoneGraveyard: "THE FORGOTTEN GRAVEYARD", zoneCastle: "THE FALLEN CASTLE", zoneCrystalCave: "CRYSTAL CAVE",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     surgeonName: "Surgeon",
     surgeonDesc: "White-clad combat medic. [Z] CleanFist (30 damage). [X] SelfHeal (+20 HP). [C] ScalpelCut (random limb debuff). [F] Syringe Rain (damage + poison). [Q Lv.3] HeartRemoval (cinematic strike, leaves target at half health + bleeding).",
@@ -2383,6 +2388,10 @@ const I18N = {
     necromancerDesc: "Calm ancient bone & soul strategist! Starts at 0 Soul Energy (max 100) and harvests souls on hits. [Z] Bone Strike (25 dmg, +18 Soul). [X] Skeleton Summon (50 HP skeleton, 10 dmg/s for 8s, -25 Soul). [C] Grave Hands (30 dmg + locks legs, -20 Soul). [F] Soul Drain (20 dmg + 15 heal, -30 Soul). [Q Lv.5] ARMY OF THE FORGOTTEN (130 dmg).",
     abBoneStrike: "Bone Strike", abSkeletonSummon: "Summon", abGraveHands: "Grave Hands", abSoulDrain: "Soul Drain", abArmyForgotten: "FORGOTTEN ARMY",
     soulEnergyMeter: "Soul Energy",
+    prismName: "Prism",
+    prismDesc: "Crystalline sapphire warrior with a floating segmented crystal tail! Switches between close & ranged forms. [Z] Crystal Fist (30 dmg) or Crystal Shard (22 dmg). [X] Mode Switch (morphs arms). [C] Crystal Clusters (3 turrets, 40 HP, 8 dmg/shot, 10s; +15 heal when destroyed, max 45). [F] Crystal Shower (40 dmg waves). [Q Lv.5] CRYSTAL EXECUTION (3 giant spikes x 45 = 135 dmg).",
+    abCrystalAttack: "Crystal Atk", abModeSwitch: "Mode Switch", abCrystalClusters: "Clusters", abCrystalShower: "Crystal Shower", abCrystalExecution: "CRYSTAL EXEC",
+    crystalModeMeter: "Crystal Mode",
     abDashAct: "Dash",
     homeSub: "Cozy Futuristic Stickman Combat Hub",
     homeBot: "1vBot", homeBotSub: "Battle smart AI anytime",
@@ -2487,7 +2496,7 @@ const I18N = {
     notEnoughCoins: "Недостаточно монет!", noStamina: "Мало выносливости!", reqLv: "Нужен Ур.{lv}",
     chargingSecret: "ПРОБУЖДЕНИЕ...", upgrade: "Улучшить", maxLv: "МАКС УР.10",
     jon: "Jon", stamina: "Стамина", exit: "✖ ВЫХОД", you: "ВЫ", bot: "БОТ", p2: "СОПЕРНИК", ally: "СОЮЗНИК",
-    zone1: "Зона 1: Железный завод", zone2: "Зона 2: Кибер Неон", zone3: "Зона 3: Астрал", zone4: "Зона 4: Уютный Синт", zoneDesert: "DESERT", zoneGraveyard: "ЗАБЫТОЕ КЛАДБИЩЕ", zoneCastle: "ПАДШИЙ ЗАМОК",
+    zone1: "Зона 1: Железный завод", zone2: "Зона 2: Кибер Неон", zone3: "Зона 3: Астрал", zone4: "Зона 4: Уютный Синт", zoneDesert: "DESERT", zoneGraveyard: "ЗАБЫТОЕ КЛАДБИЩЕ", zoneCastle: "ПАДШИЙ ЗАМОК", zoneCrystalCave: "КРИСТАЛЬНАЯ ПЕЩЕРА",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "Пиромант! [Z] Клинок Blaze (50 Jon + Ожог). [X] Огненный рывок. [C] Удар земли. [F] Инферно. [Q Ур.3] Адский взрыв.",
     hydroDesc: "Страж прилива! [Z] Водный разрез. [X] Волна прилива. [C] Мерцающий дождь (5с). [F] Морская черепаха. [Q Ур.5] Великий потоп.",
@@ -2506,6 +2515,8 @@ const I18N = {
     clownDesc: "Сине-красный королевский шут и стратег! Всегда улыбается, с золотым колокольчиком и колодой удачи. [Z] Royal Cards (3 карты = 25 ур.). [X] Trickster's Gamble (Туз 35 ур. / Джокер путает / Король щит). [C] Royal Decree (2 стража: 20 ур.). [F] Bell Ring (сбивает атаки, 15 ур. + замедление). [Q Ур.5] THE FINAL GAMBLE (100–140 ур.).",
     necromancerName: "The Necromancer",
     necromancerDesc: "Спокойный древний некромант в костяной броне с парящим посохом! Старт 0 Энергии Душ (макс 100): [Z] Bone Strike (25 ур., +18 душ). [X] Skeleton Summon (скелет 50 HP, 10 ур./с 8с, -25 душ). [C] Grave Hands (30 ур. + захват ног, -20 душ). [F] Soul Drain (20 ур. +15 лечения, -30 душ). [Q Ур.5] ARMY OF THE FORGOTTEN (130 ур.).",
+    prismName: "Prism",
+    prismDesc: "Сапфировый кристальный воин с парящим сегментированным кристальным хвостом! [Z] Кристальный кулак (30 ур.) или Осколок (22 ур.). [X] Смена режима. [C] Кристальные турели (3 x 40 HP, 8 ур./выстр., 10с; +15 лечения при разрушении, макс 45). [F] Кристальный ливень (40 ур.). [Q Ур.5] CRYSTAL EXECUTION (3 гигантских шипа x 45 = 135 ур.).",
     flame: "Ожог", rain: "Дождь", turtle: "Черепаха", gravLock: "Грав-блок", zeroGrav: "Невесомость",
     abAtk: "Водн. разрез", abBlade: "Клинок Blaze", abKatana: "Катана", abPunch: "Кулак", abGravBlade: "Грав-клинок",
     abTidal: "Прилив", abDash: "Рывок", abLight: "Молния", abTele: "Телепорт", abGravShift: "Невесомость",
@@ -2608,7 +2619,7 @@ const I18N = {
     notEnoughCoins: "Tangalar yetarli emas!", noStamina: "Stamina yetarli emas!", reqLv: "{lv}-daraja kerak",
     chargingSecret: "KUCH TO'PLANMOQDA...", upgrade: "Kuchaytirish", maxLv: "MAKS 10-DAR.",
     jon: "Jon", stamina: "Stamina", exit: "✖ CHIQISH", you: "SIZ", bot: "BOT", p2: "RAQIB", ally: "ITTIFOQCHI",
-    zone1: "1-Zona: Temir Zavod", zone2: "2-Zona: Kiber Neon", zone3: "3-Zona: Astral Bo'shliq", zone4: "4-Zona: Shinam Sint", zoneDesert: "DESERT", zoneGraveyard: "UNUTILGAN QABRISTON", zoneCastle: "QULAGAN QASR",
+    zone1: "1-Zona: Temir Zavod", zone2: "2-Zona: Kiber Neon", zone3: "3-Zona: Astral Bo'shliq", zone4: "4-Zona: Shinam Sint", zoneDesert: "DESERT", zoneGraveyard: "UNUTILGAN QABRISTON", zoneCastle: "QULAGAN QASR", zoneCrystalCave: "KRISTALL G'ORI",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "Olov ustasi! [Z] Blaze qilichi (50 Jon + Olov). [X] Olovli otilish. [C] Yer zarbasi. [F] Inferno. [Q 3-dar] Do'zax portlashi.",
     hydroDesc: "To'lqin qo'riqchisi! [Z] Suv kesimi. [X] To'lqin itarishi. [C] Yomg'ir (5s). [F] Dengiz toshbaqasi. [Q 5-dar] Buyuk Toshqin.",
@@ -2627,6 +2638,8 @@ const I18N = {
     clownDesc: "Ko'k va qizil qirollik masxarabozi hamda daho strateg! Har doim tabassumda, oltin qo'ng'iroq va Sehrli Karta Kolodasi bilan. [Z] Royal Cards (3 karta = 25 dmg). [X] Trickster's Gamble (Tuz 35 / Joker boshqaruvni teskari / Qirol qalqon). [C] Royal Decree (2 qo'riqchi: 20 dmg). [F] Bell Ring (qobiliyatni to'xtatadi, 15 dmg + sekinlatish). [Q 5-dar] THE FINAL GAMBLE (100–140 dmg).",
     necromancerName: "The Necromancer",
     necromancerDesc: "Sokin qadimiy nekromant — suyak zirhi, och ko'k ko'zlari va suzuvchi hassasi bilan! 0 Ruh Energiyasidan boshlaydi (maks 100): [Z] Bone Strike (25 dmg, +18 Ruh). [X] Skeleton Summon (50 HP skelet, 8s 10 dmg/s, -25 Ruh). [C] Grave Hands (30 dmg + oyoqlarni qamash, -20 Ruh). [F] Soul Drain (20 dmg + 15 jon, -30 Ruh). [Q 5-dar] ARMY OF THE FORGOTTEN (130 dmg).",
+    prismName: "Prism",
+    prismDesc: "Moviy sapfir kristall jangchisi — suzuvchi segmentli kristall dum bilan! [Z] Kristall musht (30 dmg) yoki O'q (22 dmg). [X] Rejim almashtirish. [C] Kristall klasterlar (3 minora, 40 HP, 8 dmg, 10s; buzilsa +15 jon, maks 45). [F] Kristall yomg'iri (40 dmg). [Q 5-dar] CRYSTAL EXECUTION (3 ulkan nayza x 45 = 135 dmg).",
     flame: "Olov", rain: "Yomg'ir", turtle: "Toshbaqa", gravLock: "Grav Qulf", zeroGrav: "Gravitatsiya 0",
     abAtk: "Suv Kesimi", abBlade: "Blaze Qilich", abKatana: "Katana", abPunch: "Musht", abGravBlade: "Grav Qilich",
     abTidal: "To'lqin", abDash: "Otilish", abLight: "Chaqmoq", abTele: "Teleport", abGravShift: "Grav Yo'q",
@@ -2729,7 +2742,7 @@ const I18N = {
     notEnoughCoins: "Pas assez de pièces !", noStamina: "Endurance faible !", reqLv: "Niv.{lv} requis",
     chargingSecret: "ÉVEIL...", upgrade: "Améliorer", maxLv: "NIV.10 MAX",
     jon: "Jon", stamina: "Endurance", exit: "✖ QUITTER", you: "VOUS", bot: "BOT", p2: "RIVAL", ally: "ALLIÉ",
-    zone1: "Zone 1 : Fonderie de Fer", zone2: "Zone 2 : Cyber Néon", zone3: "Zone 3 : Vide Astral", zone4: "Zone 4 : Synthé Cosy", zoneDesert: "DESERT", zoneGraveyard: "CIMETIÈRE OUBLIÉ", zoneCastle: "CHÂTEAU DÉCHU",
+    zone1: "Zone 1 : Fonderie de Fer", zone2: "Zone 2 : Cyber Néon", zone3: "Zone 3 : Vide Astral", zone4: "Zone 4 : Synthé Cosy", zoneDesert: "DESERT", zoneGraveyard: "CIMETIÈRE OUBLIÉ", zoneCastle: "CHÂTEAU DÉCHU", zoneCrystalCave: "GROTTE DE CRISTAL",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "Pyromancien ! [Z] Lame Blaze (50 Jon + Brûlure). [X] Ruée de Feu. [C] Frappe au Sol. [F] Inferno. [Q Niv.3] Nova.",
     hydroDesc: "Gardien des Marées ! [Z] Lame d'Eau. [X] Vague. [C] Pluie (5s). [F] Tortue Marine. [Q Niv.5] Grand Déluge.",
@@ -2748,6 +2761,8 @@ const I18N = {
     clownDesc: "Bouffon royal bleu & rouge et fin stratège ! Toujours souriant, avec clochette d'or et Jeu de Chance. [Z] Royal Cards (3 cartes = 25 dég.). [X] Trickster's Gamble (As 35 / Joker inverse / Roi bouclier). [C] Royal Decree (2 gardes : 20 dég.). [F] Bell Ring (interrompt, 15 dég. + ralentit). [Q Niv.5] THE FINAL GAMBLE (100–140 dég.).",
     necromancerName: "The Necromancer",
     necromancerDesc: "Ancien stratège d'os et d'âmes avec bâton flottant ! Commence à 0 Âme (max 100) : [Z] Bone Strike (25 dég., +18 Âme). [X] Skeleton Summon (squelette 50 PV, 10/s 8s, -25 Âme). [C] Grave Hands (30 dég. + immobilise, -20 Âme). [F] Soul Drain (20 dég. +15 soin, -30 Âme). [Q Niv.5] ARMY OF THE FORGOTTEN (130 dég.).",
+    prismName: "Prism",
+    prismDesc: "Guerrier saphir cristallin à queue de cristaux flottants ! [Z] Poing Cristal (30 dég.) ou Éclat (22 dég.). [X] Changement de mode. [C] Cristaux Tourelles (3 x 40 PV, 8 dég., 10s ; +15 soin si détruit, max 45). [F] Pluie de Cristaux (40 dég.). [Q Niv.5] CRYSTAL EXECUTION (3 pics x 45 = 135 dég.).",
     flame: "Brûlure", rain: "Pluie", turtle: "Tortue", gravLock: "Verrou Grav", zeroGrav: "Zéro-G",
     abAtk: "Lame d'Eau", abBlade: "Lame Blaze", abKatana: "Katana", abPunch: "Poing", abGravBlade: "Lame Grav",
     abTidal: "Marée", abDash: "Ruée", abLight: "Éclair", abTele: "Téléport", abGravShift: "Zéro Grav",
@@ -2850,7 +2865,7 @@ const I18N = {
     notEnoughCoins: "¡Monedas insuficientes!", noStamina: "¡Poca resistencia!", reqLv: "Req Nv.{lv}",
     chargingSecret: "DESPERTAR...", upgrade: "Mejorar", maxLv: "NV.10 MÁX",
     jon: "Jon", stamina: "Aguante", exit: "✖ SALIR", you: "TÚ", bot: "BOT", p2: "RIVAL", ally: "ALIADO",
-    zone1: "Zona 1: Fundición", zone2: "Zona 2: Ciber Neón", zone3: "Zona 3: Vacío Astral", zone4: "Zona 4: Synth Acogedor", zoneDesert: "DESERT", zoneGraveyard: "CEMENTERIO OLVIDADO", zoneCastle: "CASTILLO CAÍDO",
+    zone1: "Zona 1: Fundición", zone2: "Zona 2: Ciber Neón", zone3: "Zona 3: Vacío Astral", zone4: "Zona 4: Synth Acogedor", zoneDesert: "DESERT", zoneGraveyard: "CEMENTERIO OLVIDADO", zoneCastle: "CASTILLO CAÍDO", zoneCrystalCave: "CUEVA DE CRISTAL",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "¡Piromante! [Z] Hoja Blaze (50 Jon + Quemadura). [X] Carrera Ígnea. [C] Impacto. [F] Infierno. [Q Nv.3] Nova.",
     hydroDesc: "¡Guardián de Mareas! [Z] Corte Agua. [X] Ola. [C] Lluvia (5s). [F] Tortuga Marina. [Q Nv.5] Gran Diluvio.",
@@ -2869,6 +2884,8 @@ const I18N = {
     clownDesc: "¡Bufón real azul y rojo y brillante estratega! Siempre sonriendo, con cascabel dorado y Baraja de Suerte. [Z] Royal Cards (3 cartas = 25 dmg). [X] Trickster's Gamble (As 35 / Joker invierte / Rey escudo). [C] Royal Decree (2 guardias: 20 dmg). [F] Bell Ring (interrumpe, 15 dmg + ralentiza). [Q Nv.5] THE FINAL GAMBLE (100–140 dmg).",
     necromancerName: "The Necromancer",
     necromancerDesc: "¡Antiguo estratega de huesos y almas con báculo flotante! Empieza con 0 Almas (máx 100): [Z] Bone Strike (25 dmg, +18 Almas). [X] Skeleton Summon (esqueleto 50 HP, 10/s 8s, -25 Almas). [C] Grave Hands (30 dmg + atrapa, -20 Almas). [F] Soul Drain (20 dmg + 15 cura, -30 Almas). [Q Nv.5] ARMY OF THE FORGOTTEN (130 dmg).",
+    prismName: "Prism",
+    prismDesc: "¡Guerrero zafiro cristalino con cola flotante de cristales! [Z] Puño Cristal (30 dmg) o Fragmento (22 dmg). [X] Cambiar modo. [C] Clústeres (3 torretas, 40 HP, 8 dmg, 10s; +15 cura al destruirse, máx 45). [F] Lluvia de Cristales (40 dmg). [Q Nv.5] CRYSTAL EXECUTION (3 picos x 45 = 135 dmg).",
     flame: "Fuego", rain: "Lluvia", turtle: "Tortuga", gravLock: "Bloqueo", zeroGrav: "Gravedad 0",
     abAtk: "Corte Agua", abBlade: "Hoja Blaze", abKatana: "Katana", abPunch: "Puño", abGravBlade: "Hoja Grav",
     abTidal: "Marea", abDash: "Carrera", abLight: "Rayo", abTele: "Teletrans.", abGravShift: "Gravedad 0",
@@ -2971,7 +2988,7 @@ const I18N = {
     notEnoughCoins: "Moedas insuficientes!", noStamina: "Pouco fôlego!", reqLv: "Req Nv.{lv}",
     chargingSecret: "DESPERTAR...", upgrade: "Melhorar", maxLv: "NV.10 MÁX",
     jon: "Jon", stamina: "Fôlego", exit: "✖ SAIR", you: "VOCÊ", bot: "BOT", p2: "RIVAL", ally: "ALIADO",
-    zone1: "Zona 1: Fundição", zone2: "Zona 2: Cyber Neon", zone3: "Zona 3: Vazio Astral", zone4: "Zona 4: Synth Cosy", zoneDesert: "DESERT", zoneGraveyard: "CEMITÉRIO ESQUECIDO", zoneCastle: "CASTELO CAÍDO",
+    zone1: "Zona 1: Fundição", zone2: "Zona 2: Cyber Neon", zone3: "Zona 3: Vazio Astral", zone4: "Zona 4: Synth Cosy", zoneDesert: "DESERT", zoneGraveyard: "CEMITÉRIO ESQUECIDO", zoneCastle: "CASTELO CAÍDO", zoneCrystalCave: "CAVERNA DE CRISTAL",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "Piromante! [Z] Lâmina Blaze (50 Jon + Queimadura). [X] Avanço Ígneo. [C] Terremoto. [F] Inferno. [Q Nv.3] Nova.",
     hydroDesc: "Guardião das Marés! [Z] Corte d'Água. [X] Onda. [C] Chuva (5s). [F] Tartaruga Marinha. [Q Nv.5] Grande Dilúvio.",
@@ -2990,6 +3007,8 @@ const I18N = {
     clownDesc: "Bobo da corte real azul e vermelho e mestre estrategista! Sempre sorrindo, com sino dourado e Baralho da Sorte. [Z] Royal Cards (3 cartas = 25 dmg). [X] Trickster's Gamble (Ás 35 / Coringa inverte / Rei escudo). [C] Royal Decree (2 guardas: 20 dmg). [F] Bell Ring (interrompe, 15 dmg + lentidão). [Q Nv.5] THE FINAL GAMBLE (100–140 dmg).",
     necromancerName: "The Necromancer",
     necromancerDesc: "Antigo mestre de ossos e almas com cajado flutuante! Começa com 0 Almas (máx 100): [Z] Bone Strike (25 dmg, +18 Almas). [X] Skeleton Summon (esqueleto 50 HP, 10/s 8s, -25 Almas). [C] Grave Hands (30 dmg + prende, -20 Almas). [F] Soul Drain (20 dmg + 15 cura, -30 Almas). [Q Nv.5] ARMY OF THE FORGOTTEN (130 dmg).",
+    prismName: "Prism",
+    prismDesc: "Guerreiro safira cristalino com cauda flutuante de cristais! [Z] Punho Cristal (30 dmg) ou Estilhaço (22 dmg). [X] Trocar modo. [C] Cristais Torres (3 x 40 HP, 8 dmg, 10s; +15 cura ao destruir, máx 45). [F] Chuva de Cristais (40 dmg). [Q Nv.5] CRYSTAL EXECUTION (3 espinhos x 45 = 135 dmg).",
     flame: "Chama", rain: "Chuva", turtle: "Tartaruga", gravLock: "Trava Grav", zeroGrav: "Gravidade 0",
     abAtk: "Corte d'Água", abBlade: "Lâmina Blaze", abKatana: "Katana", abPunch: "Soco", abGravBlade: "Lâmina Grav",
     abTidal: "Maré", abDash: "Avanço", abLight: "Relâmpago", abTele: "Teleporte", abGravShift: "Gravidade 0",
@@ -3080,7 +3099,7 @@ const I18N = {
 };
 
 const UPGRADE_COSTS = [20, 40, 70, 150, 400, 650, 950, 1300, 1750, 2300];
-const FIGHTER_PRICES = { red: 100, hydro: 150, yellow: 500, purple: 750, dune: 850, phantom: 950, green: 1000, fatman: 1000, titanium: 1100, surgeon: 1200, necromancer: 1500, clown: 2000 };
+const FIGHTER_PRICES = { red: 100, hydro: 150, yellow: 500, purple: 750, dune: 850, phantom: 950, green: 1000, fatman: 1000, titanium: 1100, surgeon: 1200, necromancer: 1500, prism: 1650, clown: 2000 };
 
 const FIGHTERS = {
   red: {
@@ -3173,6 +3192,14 @@ const FIGHTERS = {
     speed: 345, jumpForce: -680,
     basicDmg: 25, basicCd: 0.52, sp1Cd: 9.0, sp2Cd: 11.5, sp3Cd: 13.5, secretCd: 28, secretReqLv: 5, secretKey: "abArmyForgotten",
     abilities: { z: "abBoneStrike", x: "abSkeletonSummon", c: "abGraveHands", f: "abSoulDrain", q: "abArmyForgotten" }
+  },
+  prism: {
+    id: "prism", nameKey: "prismName", descKey: "prismDesc",
+    img: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2218%22 fill=%22%23040d21%22/%3E%3Cpolygon points=%2218,96 28,74 36,88 22,108%22 fill=%22%2322d3ee%22 opacity=%220.85%22/%3E%3Cpolygon points=%2228,84 40,66 46,80 34,94%22 fill=%22%2338bdf8%22 opacity=%220.9%22/%3E%3Cpolygon points=%2254,28 50,12 60,24%22 fill=%22%2367e8f9%22/%3E%3Cpolygon points=%2264,24 66,8 73,24%22 fill=%22%2322d3ee%22/%3E%3Cpolygon points=%2274,28 83,14 80,32%22 fill=%22%2367e8f9%22/%3E%3Ccircle cx=%2264%22 cy=%2244%22 r=%2218%22 fill=%22rgba(37,99,235,0.82)%22 stroke=%22%2367e8f9%22 stroke-width=%222.5%22/%3E%3Cellipse cx=%2257%22 cy=%2243%22 rx=%224%22 ry=%222.2%22 fill=%22%23a5f3fc%22/%3E%3Cellipse cx=%2271%22 cy=%2243%22 rx=%224%22 ry=%222.2%22 fill=%22%23a5f3fc%22/%3E%3Cpolygon points=%2244,68 64,62 84,68 78,108 50,108%22 fill=%22rgba(29,78,216,0.78)%22 stroke=%22%2338bdf8%22 stroke-width=%222.5%22/%3E%3Cpolygon points=%2264,70 72,82 64,94 56,82%22 fill=%22%2367e8f9%22/%3E%3Cpolygon points=%2238,66 26,56 42,78%22 fill=%22%2338bdf8%22/%3E%3Cpolygon points=%2290,66 104,56 86,78%22 fill=%22%2322d3ee%22/%3E%3C/svg%3E",
+    color: "#38bdf8", glow: "#22d3ee", baseJon: 325, maxStamina: 115, staminaRegen: 25,
+    speed: 385, jumpForce: -700,
+    basicDmg: 30, basicCd: 0.45, sp1Cd: 0.45, sp2Cd: 15.0, sp3Cd: 14.0, secretCd: 27, secretReqLv: 5, secretKey: "abCrystalExecution",
+    abilities: { z: "abCrystalAttack", x: "abModeSwitch", c: "abCrystalClusters", f: "abCrystalShower", q: "abCrystalExecution" }
   }
 };
 
@@ -3229,6 +3256,11 @@ const ZONES = {
     id: "castle", nameKey: "zoneCastle",
     img: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 140%22%3E%3Crect width=%22320%22 height=%22140%22 fill=%22%231c0f0a%22/%3E%3Crect x=%2234%22 y=%2218%22 width=%2226%22 height=%2288%22 fill=%22%23334155%22/%3E%3Crect x=%22260%22 y=%2218%22 width=%2226%22 height=%2288%22 fill=%22%23334155%22/%3E%3Cpolygon points=%2284,18 110,18 110,72 97,62 84,72%22 fill=%22%23991b1b%22 stroke=%22%23facc15%22 stroke-width=%221.5%22/%3E%3Cpolygon points=%22210,18 236,18 236,72 223,62 210,72%22 fill=%22%23991b1b%22 stroke=%22%23facc15%22 stroke-width=%221.5%22/%3E%3Crect x=%22136%22 y=%2248%22 width=%2248%22 height=%2258%22 rx=%226%22 fill=%22%237f1d1d%22 stroke=%22%23facc15%22 stroke-width=%222.5%22/%3E%3Cpolygon points=%22126,106 194,106 230,140 90,140%22 fill=%22%23b91c1c%22/%3E%3C/svg%3E",
     accent: "#facc15", floorColor: "#7f1d1d", skyTop: "#1c0f0a", skyBottom: "#451a03", theme: "castle"
+  },
+  crystal_cave: {
+    id: "crystal_cave", nameKey: "zoneCrystalCave",
+    img: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 140%22%3E%3Cdefs%3E%3ClinearGradient id=%22cc%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23030712%22/%3E%3Cstop offset=%2270%25%22 stop-color=%22%230c1f3d%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%23082f49%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22140%22 fill=%22url(%23cc)%22/%3E%3Cpolygon points=%22140,108 160,26 180,108%22 fill=%22%2322d3ee%22 opacity=%220.65%22/%3E%3Cpolygon points=%2224,112 42,46 60,112%22 fill=%22%232563eb%22 opacity=%220.8%22/%3E%3Cpolygon points=%22260,112 278,42 296,112%22 fill=%22%2306b6d4%22 opacity=%220.8%22/%3E%3Cpolygon points=%2278,0 92,38 106,0%22 fill=%22%2338bdf8%22 opacity=%220.6%22/%3E%3Cpolygon points=%22214,0 228,34 242,0%22 fill=%22%2322d3ee%22 opacity=%220.6%22/%3E%3Crect x=%220%22 y=%22108%22 width=%22320%22 height=%2232%22 fill=%22%23071d36%22/%3E%3Cellipse cx=%22160%22 cy=%22118%22 rx=%2295%22 ry=%228%22 fill=%22rgba(34,211,238,0.28)%22/%3E%3C/svg%3E",
+    accent: "#22d3ee", floorColor: "#0f294a", skyTop: "#030712", skyBottom: "#0c1f3d", theme: "crystal_cave"
   }
 };
 
@@ -3246,6 +3278,7 @@ const BAG_LOOT_TABLE = [
   { type: "fighter", id: "phantom", weight: 1.0 },
   { type: "fighter", id: "titanium", weight: 0.9 },
   { type: "fighter", id: "necromancer", weight: 0.7 },
+  { type: "fighter", id: "prism", weight: 0.7 },
   { type: "zone", id: "zone2", weight: 3.0 },
   { type: "zone", id: "zone3", weight: 0.5 }
 ];
@@ -3263,8 +3296,8 @@ const DEFAULT_SAVE = {
   coins: 30,
   bags: 1,
   unlockedFighters: ["red"],
-  unlockedZones: ["zone1", "zone4", "desert", "graveyard", "castle"],
-  upgrades: { red: 0, hydro: 0, green: 0, yellow: 0, purple: 0, surgeon: 0, fatman: 0, dune: 0, phantom: 0, titanium: 0, clown: 0, necromancer: 0 },
+  unlockedZones: ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"],
+  upgrades: { red: 0, hydro: 0, green: 0, yellow: 0, purple: 0, surgeon: 0, fatman: 0, dune: 0, phantom: 0, titanium: 0, clown: 0, necromancer: 0, prism: 0 },
   fatmanPriceInit: true,
   fatmanFreeGranted: false,
   clownFreeGranted: false,
@@ -3337,10 +3370,11 @@ function isProBagsUser(loginKey = currentLogin) {
 
 function normalizeLoadedProfile(loaded, hadSavedData, loginKey = null) {
   loaded.unlockedFighters = (Array.isArray(loaded.unlockedFighters) ? loaded.unlockedFighters : ["red"]).map(id => id === "black" ? "hydro" : id);
-  if (!Array.isArray(loaded.unlockedZones)) loaded.unlockedZones = ["zone1", "zone4", "desert", "graveyard", "castle"];
+  if (!Array.isArray(loaded.unlockedZones)) loaded.unlockedZones = ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"];
   if (!loaded.unlockedZones.includes("desert")) loaded.unlockedZones.push("desert");
   if (!loaded.unlockedZones.includes("graveyard")) loaded.unlockedZones.push("graveyard");
   if (!loaded.unlockedZones.includes("castle")) loaded.unlockedZones.push("castle");
+  if (!loaded.unlockedZones.includes("crystal_cave")) loaded.unlockedZones.push("crystal_cave");
   if (!Array.isArray(loaded.appliedAdjIds)) loaded.appliedAdjIds = [];
   if (!Array.isArray(loaded.friends)) loaded.friends = [];
   loaded.wins = Math.max(0, Math.floor(Number(loaded.wins) || 0));
@@ -4846,7 +4880,7 @@ async function syncPlayerRecord(username, playerName, wins, roomCode = "", touch
         coins: Number(saveData.coins) || 0,
         bags: Number(saveData.bags) || 0,
         unlockedFighters: Array.isArray(saveData.unlockedFighters) ? saveData.unlockedFighters : ["red"],
-        unlockedZones: Array.isArray(saveData.unlockedZones) ? saveData.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle"],
+        unlockedZones: Array.isArray(saveData.unlockedZones) ? saveData.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"],
         upgrades: saveData.upgrades || {},
         highestRankClaimed: Number(saveData.highestRankClaimed) || 0,
         friends: Array.isArray(saveData.friends) ? saveData.friends : [],
@@ -5436,7 +5470,7 @@ function buildFighterChipsHtml(unlockedFighters, upgrades) {
 }
 
 function buildZoneChipsHtml(unlockedZones) {
-  const list = Array.isArray(unlockedZones) && unlockedZones.length > 0 ? unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle"];
+  const list = Array.isArray(unlockedZones) && unlockedZones.length > 0 ? unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"];
   return list.map(zid => {
     const z = ZONES[zid];
     if (!z) return "";
@@ -5487,7 +5521,7 @@ function openProfileModal() {
   const winRate = matches > 0 ? Math.round((wins / matches) * 100) : 0;
   const { rank, text: rankProgText, pct: rankPct } = buildProfileRankProgress(wins);
   const unlockedFighters = Array.isArray(saveData.unlockedFighters) && saveData.unlockedFighters.length > 0 ? saveData.unlockedFighters : ["red"];
-  const unlockedZones = Array.isArray(saveData.unlockedZones) && saveData.unlockedZones.length > 0 ? saveData.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle"];
+  const unlockedZones = Array.isArray(saveData.unlockedZones) && saveData.unlockedZones.length > 0 ? saveData.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"];
   const avatarId = (FIGHTERS[saveData.avatarFighter] && unlockedFighters.includes(saveData.avatarFighter)) ? saveData.avatarFighter : unlockedFighters[0];
   editingProfileAvatar = avatarId;
   const avatarCfg = FIGHTERS[avatarId] || FIGHTERS.red;
@@ -5571,7 +5605,7 @@ function renderPublicProfileCard(profile) {
   const winRate = matches > 0 ? Math.round((wins / matches) * 100) : 0;
   const { rank, text: rankProgText, pct: rankPct } = buildProfileRankProgress(wins);
   const unlockedFighters = Array.isArray(profile.unlockedFighters) && profile.unlockedFighters.length > 0 ? profile.unlockedFighters : ["red"];
-  const unlockedZones = Array.isArray(profile.unlockedZones) && profile.unlockedZones.length > 0 ? profile.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle"];
+  const unlockedZones = Array.isArray(profile.unlockedZones) && profile.unlockedZones.length > 0 ? profile.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"];
   const avatarId = (FIGHTERS[profile.avatarFighter] && unlockedFighters.includes(profile.avatarFighter)) ? profile.avatarFighter : (unlockedFighters[0] || "red");
   const avatarCfg = FIGHTERS[avatarId] || FIGHTERS.red;
   const totalFighters = Object.keys(FIGHTERS).length;
@@ -5678,7 +5712,7 @@ async function openPlayerProfileModal(username) {
         losses: (live && live.losses) ?? (localAcc && localAcc.profile && localAcc.profile.losses) ?? 0,
         matchesPlayed: (live && live.matchesPlayed) ?? (localAcc && localAcc.profile && localAcc.profile.matchesPlayed) ?? 0,
         unlockedFighters: (live && live.unlockedFighters) || (localAcc && localAcc.profile && localAcc.profile.unlockedFighters) || ["red"],
-        unlockedZones: (live && live.unlockedZones) || (localAcc && localAcc.profile && localAcc.profile.unlockedZones) || ["zone1", "zone4", "desert", "graveyard", "castle"],
+        unlockedZones: (live && live.unlockedZones) || (localAcc && localAcc.profile && localAcc.profile.unlockedZones) || ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"],
         upgrades: (live && live.upgrades) || (localAcc && localAcc.profile && localAcc.profile.upgrades) || {},
         createdAt: (live && live.createdAt) || (localAcc && localAcc.profile && localAcc.profile.createdAt) || 0,
         online: Boolean(live && live.online),
@@ -5846,6 +5880,12 @@ let skeletonMinions = [];
 let graveHandsEffects = [];
 let soulBeams = [];
 let castleFallingStones = [];
+let crystalClusters = [];
+let crystalSpikeSeqs = [];
+let crystalSpikes = [];
+let crystalExecutionAuraTimer = 0;
+let crystalCaveCracks = [];
+let crystalCaveVibrateTimer = 0;
 let activeCutscene = null;
 let dayNightTime = 0;
 let canvasTouchStartY = null;
@@ -6086,6 +6126,11 @@ function createFighterEntity(slot, fighterId, upgradeLv, isBot, team = 0, spawnX
     graveLockTimer: 0,
     necroStaffRaiseAnim: 0,
     necroDrainAnim: 0,
+    prismMode: "fist",
+    prismTailBoostTimer: 0,
+    prismTailSplitTimer: 0,
+    prismTailExpandTimer: 0,
+    prismLockTimer: 0,
     poisonTimer: 0, poisonTickAccum: 0,
     bleedTimer: 0, bleedTickAccum: 0,
     legCutTimer: 0, armCutTimer: 0, highlightedPart: null, partGlowTimer: 0,
@@ -6210,6 +6255,11 @@ function createBossEntity(slot, bossTemplate, difficultyLv) {
     graveLockTimer: 0,
     necroStaffRaiseAnim: 0,
     necroDrainAnim: 0,
+    prismMode: "fist",
+    prismTailBoostTimer: 0,
+    prismTailSplitTimer: 0,
+    prismTailExpandTimer: 0,
+    prismLockTimer: 0,
     poisonTimer: 0, poisonTickAccum: 0,
     bleedTimer: 0, bleedTickAccum: 0,
     legCutTimer: 0, armCutTimer: 0, highlightedPart: null, partGlowTimer: 0,
@@ -6288,6 +6338,12 @@ function launchCombatEngine(isOnline, modeOverride = null) {
   graveHandsEffects = [];
   soulBeams = [];
   castleFallingStones = [];
+  crystalClusters = [];
+  crystalSpikeSeqs = [];
+  crystalSpikes = [];
+  crystalExecutionAuraTimer = 0;
+  crystalCaveCracks = [];
+  crystalCaveVibrateTimer = 0;
   activeCutscene = null;
   reserveQueue = [];
   shakeTimer = 0;
@@ -6422,7 +6478,7 @@ function setupCombatHud(p1, p2) {
   document.getElementById("ab-name-dash").textContent = t("abDashAct");
   const p1SandWrap = document.getElementById("hud-p1-sand-wrap");
   const p2SandWrap = document.getElementById("hud-p2-sand-wrap");
-  const hasUniqueMeter = id => id === "dune" || id === "phantom" || id === "titanium" || id === "clown" || id === "necromancer";
+  const hasUniqueMeter = id => id === "dune" || id === "phantom" || id === "titanium" || id === "clown" || id === "necromancer" || id === "prism";
   if (p1SandWrap) p1SandWrap.style.display = hasUniqueMeter(p1.id) ? "block" : "none";
   if (p2SandWrap) p2SandWrap.style.display = hasUniqueMeter(p2.id) ? "block" : "none";
 }
@@ -6567,7 +6623,7 @@ function executeFighterAction(actor, target, act) {
 
   // JUMP (also supports Admin morphed Boss)
   if (act === "jump") {
-    if ((actor.gravLockTimer > 0 || actor.sandLockTimer > 0 || actor.shadowPrisonTimer > 0) && !(isAdmSelf && adminPowers.godMode)) {
+    if ((actor.gravLockTimer > 0 || actor.sandLockTimer > 0 || actor.shadowPrisonTimer > 0 || actor.graveLockTimer > 0 || actor.prismLockTimer > 0) && !(isAdmSelf && adminPowers.godMode)) {
       return;
     }
     if (actor.jumpsLeft > 0 || (isAdmSelf && adminPowers.noCooldowns)) {
@@ -6588,9 +6644,9 @@ function executeFighterAction(actor, target, act) {
 
   if (!target) target = getNearestOpponent(actor);
 
-  if ((actor.gravLockTimer > 0 || actor.sandLockTimer > 0 || actor.shadowPrisonTimer > 0) && act !== "q" && !(isAdmSelf && adminPowers.godMode)) {
-    const lockMsg = actor.shadowPrisonTimer > 0 ? "⛓️ SHADOW PRISON!" : (actor.sandLockTimer > 0 ? "⏳ SAND TRAP!" : `🔒 ${t("gravLock")}`);
-    const lockCol = actor.shadowPrisonTimer > 0 ? "#818cf8" : (actor.sandLockTimer > 0 ? "#eab676" : "#c084fc");
+  if ((actor.gravLockTimer > 0 || actor.sandLockTimer > 0 || actor.shadowPrisonTimer > 0 || actor.graveLockTimer > 0 || actor.prismLockTimer > 0) && act !== "q" && !(isAdmSelf && adminPowers.godMode)) {
+    const lockMsg = actor.prismLockTimer > 0 ? "💎 CRYSTAL LOCKED!" : (actor.shadowPrisonTimer > 0 ? "⛓️ SHADOW PRISON!" : (actor.graveLockTimer > 0 ? "🦴 GRAVE HANDS!" : (actor.sandLockTimer > 0 ? "⏳ SAND TRAP!" : `🔒 ${t("gravLock")}`)));
+    const lockCol = actor.prismLockTimer > 0 ? "#67e8f9" : (actor.shadowPrisonTimer > 0 ? "#818cf8" : (actor.graveLockTimer > 0 ? "#cbd5e1" : (actor.sandLockTimer > 0 ? "#eab676" : "#c084fc")));
     addFloatingText(actor.x, actor.y - 135, lockMsg, lockCol);
     return;
   }
@@ -6780,6 +6836,40 @@ function executeFighterAction(actor, target, act) {
         life: 1.35
       });
       spawnParticles(staffX, staffY, "#7dd3fc", 10, 160);
+    } else if (actor.id === "prism") {
+      // PRISM [Z]: Crystal Attack — Fist Mode (30 HP melee) or Projectile Mode (22 HP shard)
+      actor.prismTailBoostTimer = Math.max(actor.prismTailBoostTimer, 0.45);
+      if (actor.prismMode === "shard") {
+        playSfx("laserFire");
+        const sx = actor.x + actor.facing * 48;
+        const sy = actor.y - 72;
+        projectiles.push({
+          owner: actor.slot,
+          ownerTeam: actor.team,
+          type: "prismShard",
+          x: sx,
+          y: sy,
+          vx: actor.facing * 840,
+          vy: 0,
+          color: "#22d3ee",
+          dmg: Math.round(22 * actor.dmgMult),
+          life: 1.25
+        });
+        spawnParticles(sx, sy, "#67e8f9", 12, 180);
+      } else {
+        actor.weaponTransform = "crystalFist";
+        actor.weaponTransformTimer = 0.4;
+        playSfx("hit");
+        spawnSlashArc(actor.x + actor.facing * 58, actor.y - 70, actor.facing, "#38bdf8");
+        spawnParticles(actor.x + actor.facing * 60, actor.y - 70, "#22d3ee", 16, 220);
+        if (target && dist <= 146 && vertDist < 115) {
+          const dmg = Math.round(30 * actor.dmgMult);
+          dealDamage(actor, target, dmg, actor.facing * 320, -165);
+          addFloatingText(target.x, target.y - 140, "💎 CRYSTAL FIST!", "#67e8f9");
+        }
+        damageSkeletonMinionsInRange(actor, actor.x + actor.facing * 45, 146, Math.round(30 * actor.dmgMult));
+        damageCrystalClustersInRange(actor, actor.x + actor.facing * 45, 146, Math.round(30 * actor.dmgMult));
+      }
     } else {
       playSfx(actor.id === "red" || actor.id === "green" || actor.id === "hydro" || actor.id === "purple" ? "slash" : "hit");
       const reach = actor.id === "fatman" ? 142 : (actor.id === "green" || actor.id === "red" || actor.id === "hydro" || actor.id === "surgeon" ? 138 : 116);
@@ -6799,10 +6889,12 @@ function executeFighterAction(actor, target, act) {
         }
       }
       damageSkeletonMinionsInRange(actor, actor.x + actor.facing * 45, reach, Math.round(actor.cfg.basicDmg * actor.dmgMult));
+      damageCrystalClustersInRange(actor, actor.x + actor.facing * 45, reach, Math.round(actor.cfg.basicDmg * actor.dmgMult));
     }
-    if (actor.id !== "necromancer" && actor.id !== "clown") {
+    if (actor.id !== "necromancer" && actor.id !== "clown" && actor.id !== "prism") {
       const mReach = actor.id === "fatman" ? 142 : 145;
       damageSkeletonMinionsInRange(actor, actor.x + actor.facing * 45, mReach, Math.round(actor.cfg.basicDmg * actor.dmgMult));
+      damageCrystalClustersInRange(actor, actor.x + actor.facing * 45, mReach, Math.round(actor.cfg.basicDmg * actor.dmgMult));
     }
   }
 
@@ -7039,6 +7131,21 @@ function executeFighterAction(actor, target, act) {
       spawnParticles(spawnSx, FLOOR_Y - 25, "#e2e8f0", 24, 210);
       spawnParticles(spawnSx, FLOOR_Y - 35, "#7dd3fc", 14, 180);
       addFloatingText(spawnSx, FLOOR_Y - 120, "💀 SKELETON (50 HP)", "#cbd5e1");
+    } else if (actor.id === "prism") {
+      // PRISM [X]: Mode Switch (0 HP) — toggles between Fist Mode (30) and Projectile Mode (22)
+      actor.prismMode = actor.prismMode === "fist" ? "shard" : "fist";
+      actor.prismTailBoostTimer = Math.max(actor.prismTailBoostTimer, 0.55);
+      actor.weaponTransform = actor.prismMode === "fist" ? "crystalFist" : "crystalCannon";
+      actor.weaponTransformTimer = 0.35;
+      playSfx("shield");
+      spawnParticles(actor.x + actor.facing * 26, actor.y - 72, "#22d3ee", 20, 190);
+      addFloatingText(
+        actor.x,
+        actor.y - 142,
+        actor.prismMode === "fist" ? "💎 FIST MODE (30 HP)" : "💠 SHARD MODE (22 HP)",
+        "#67e8f9"
+      );
+      updateCombatHud();
     }
   }
 
@@ -7206,6 +7313,33 @@ function executeFighterAction(actor, target, act) {
       } else {
         addFloatingText(actor.x, actor.y - 135, "OUT OF RANGE", "#94a3b8");
       }
+    } else if (actor.id === "prism") {
+      // PRISM [C]: Crystal Clusters (Turret System) — 3 clusters, 40 HP each, 10s, shoot 8 HP shards, heal +15 on enemy destroy (max 45 HP)
+      actor.prismTailBoostTimer = Math.max(actor.prismTailBoostTimer, 0.85);
+      playSfx("shield");
+      crystalClusters = crystalClusters.filter(cl => cl.owner !== actor.slot);
+      const anchorX = Math.max(290, Math.min(WORLD_WIDTH - 290, actor.x + actor.facing * 75));
+      const offsets = [-190, 0, 190];
+      const healPool = { remaining: 45 };
+      offsets.forEach((off, idx) => {
+        const cx = Math.max(95, Math.min(WORLD_WIDTH - 95, anchorX + off));
+        crystalClusters.push({
+          owner: actor.slot,
+          ownerTeam: actor.team,
+          x: cx,
+          y: FLOOR_Y,
+          hp: 40,
+          maxHp: 40,
+          life: 10.0,
+          maxLife: 10.0,
+          fireTimer: 0.35 + idx * 0.32,
+          hurtFlash: 0,
+          healPool,
+          pulseSeed: idx * 1.9
+        });
+        spawnParticles(cx, FLOOR_Y - 28, "#38bdf8", 16, 180);
+      });
+      addFloatingText(actor.x, actor.y - 148, "🔷 CRYSTAL CLUSTERS x3!", "#67e8f9");
     }
   }
 
@@ -7372,6 +7506,43 @@ function executeFighterAction(actor, target, act) {
       } else {
         addFloatingText(actor.x, actor.y - 135, "OUT OF RANGE", "#94a3b8");
       }
+    } else if (actor.id === "prism") {
+      // PRISM [F]: Crystal Shower (40 HP total across multiple falling waves, tail separates into floating pieces)
+      actor.attackAnim = 0.72;
+      actor.attackType = "prismShower";
+      actor.prismTailBoostTimer = Math.max(actor.prismTailBoostTimer, 1.45);
+      actor.prismTailSplitTimer = 1.45;
+      playSfx("laserCharge");
+      const victim = target || getNearestOpponent(actor);
+      const totalShowerCap = Math.round(40 * actor.dmgMult);
+      const dmgPool = { remaining: totalShowerCap };
+      const baseTargetX = victim ? victim.x : Math.max(180, Math.min(WORLD_WIDTH - 180, actor.x + actor.facing * 260));
+      for (let w = 0; w < 3; w++) {
+        setTimeout(() => {
+          if (!matchActive || actor.jon <= 0) return;
+          const liveTarget = (victim && victim.jon > 0) ? victim : getNearestOpponent(actor);
+          const centerX = liveTarget ? liveTarget.x : baseTargetX;
+          playSfx("laserFire");
+          for (let c = 0; c < 4; c++) {
+            const sx = Math.max(55, Math.min(WORLD_WIDTH - 55, centerX + (c - 1.5) * 48 + (Math.random() - 0.5) * 26));
+            projectiles.push({
+              owner: actor.slot,
+              ownerTeam: actor.team,
+              type: "prismShowerCrystal",
+              x: sx,
+              y: -35 - c * 28,
+              vx: (Math.random() - 0.5) * 65,
+              vy: 820 + c * 45,
+              color: c % 2 === 0 ? "#22d3ee" : "#3b82f6",
+              dmg: 10,
+              dmgPool,
+              life: 1.15
+            });
+          }
+          spawnParticles(centerX, 110, "#67e8f9", 18, 220);
+        }, w * 230);
+      }
+      addFloatingText(actor.x, actor.y - 150, "💠 CRYSTAL SHOWER!", "#67e8f9");
     }
   }
 
@@ -7390,10 +7561,15 @@ function executeFighterAction(actor, target, act) {
     if (actor.id === "necromancer") {
       actor.necroStaffRaiseAnim = 2.95;
     }
+    if (actor.id === "prism") {
+      actor.prismTailBoostTimer = 3.2;
+      actor.prismTailExpandTimer = 3.6;
+      crystalExecutionAuraTimer = Math.max(crystalExecutionAuraTimer, 2.75);
+    }
     actor.cd.q = actor.maxCd.q * rageCdScale;
     actor.attackAnim = 1.15;
     actor.attackType = "q";
-    actor.invulnTimer = (actor.id === "dune" || actor.id === "phantom" || actor.id === "titanium" || actor.id === "clown" || actor.id === "necromancer") ? 4.4 : 1.3;
+    actor.invulnTimer = (actor.id === "dune" || actor.id === "phantom" || actor.id === "titanium" || actor.id === "clown" || actor.id === "necromancer" || actor.id === "prism") ? 4.4 : 1.3;
     playSfx("laserCharge");
 
     if (actor.id === "clown") {
@@ -7416,8 +7592,8 @@ function executeFighterAction(actor, target, act) {
       return;
     }
 
-    const cutsceneLength = actor.id === "necromancer" ? 2.95 : (actor.id === "surgeon" ? 2.8 : ((actor.id === "phantom" || actor.id === "titanium") ? 2.65 : (actor.id === "dune" ? 2.35 : 1.15)));
-    const styleName = (actor.id === "surgeon" || actor.id === "dune" || actor.id === "phantom" || actor.id === "titanium" || actor.id === "necromancer") ? actor.id : "standard";
+    const cutsceneLength = actor.id === "necromancer" ? 2.95 : (actor.id === "surgeon" ? 2.8 : ((actor.id === "phantom" || actor.id === "titanium") ? 2.65 : ((actor.id === "dune" || actor.id === "prism") ? 2.35 : 1.15)));
+    const styleName = (actor.id === "surgeon" || actor.id === "dune" || actor.id === "phantom" || actor.id === "titanium" || actor.id === "necromancer" || actor.id === "prism") ? actor.id : "standard";
     activeCutscene = {
       actorSlot: actor.slot,
       timer: cutsceneLength,
@@ -7612,6 +7788,26 @@ function executeSecretTechnique(actor, target) {
       }
     });
     addFloatingText(target.x, target.y - 195, "💀 ARMY OF THE FORGOTTEN! 130 DMG", "#bae6fd");
+  } else if (actor.id === "prism") {
+    // PRISM [Q]: CRYSTAL EXECUTION — 3 sequential crystal spikes (45 HP each, 135 HP max).
+    // If Spike 1 hits, Spikes 2 and 3 are guaranteed to connect; if Spike 1 misses, Spikes 2 & 3 attack independently.
+    actor.prismTailBoostTimer = Math.max(actor.prismTailBoostTimer, 2.4);
+    actor.prismTailExpandTimer = Math.max(actor.prismTailExpandTimer, 2.2);
+    crystalExecutionAuraTimer = Math.max(crystalExecutionAuraTimer, 2.4);
+    if (selectedZone === "crystal_cave") {
+      crystalCaveVibrateTimer = Math.max(crystalCaveVibrateTimer, 0.9);
+    }
+    crystalSpikeSeqs.push({
+      actorSlot: actor.slot,
+      targetSlot: target.slot,
+      step: 0,
+      timer: 0.24,
+      firstHit: false,
+      anchorX: target.x,
+      spikeDmg: Math.round(45 * actor.dmgMult)
+    });
+    spawnParticles(target.x, FLOOR_Y - 12, "#22d3ee", 32, 240);
+    addFloatingText(target.x, FLOOR_Y - 120, "💎 CRYSTAL EXECUTION!", "#67e8f9");
   }
 }
 
@@ -7722,6 +7918,17 @@ function dealDamage(attacker, defender, amount, knockVx, knockVy) {
     if (selectedZone === "castle" && remaining >= 35) {
       spawnCastleFallingStones(Math.min(7, 3 + Math.floor(remaining / 30)));
     }
+    if (selectedZone === "crystal_cave" && remaining >= 28) {
+      crystalCaveVibrateTimer = Math.max(crystalCaveVibrateTimer, 0.36);
+      crystalCaveCracks.push({
+        x: Math.max(85, Math.min(WORLD_WIDTH - 85, defender.x)),
+        y: FLOOR_Y,
+        seed: Math.random() * 10,
+        life: 3.4,
+        maxLife: 3.4
+      });
+      if (crystalCaveCracks.length > 8) crystalCaveCracks.shift();
+    }
     spawnParticles(defender.x, defender.y - 65, attacker.cfg.color, 16, 240);
     addFloatingText(defender.x, defender.y - 115, `-${remaining}`, "#ff3b5c");
   }
@@ -7763,6 +7970,35 @@ function damageSkeletonMinionsInRange(attacker, centerX, radius, dmg) {
         skeletonMinions.splice(i, 1);
       }
     }
+  }
+}
+
+function damageCrystalClustersInRange(attacker, centerX, radius, dmg) {
+  if (!attacker || dmg <= 0 || crystalClusters.length === 0) return;
+  for (let i = crystalClusters.length - 1; i >= 0; i--) {
+    const cl = crystalClusters[i];
+    if (cl.ownerTeam !== attacker.team && cl.hp > 0 && Math.abs(cl.x - centerX) <= radius) {
+      cl.hp = Math.max(0, cl.hp - dmg);
+      cl.hurtFlash = 0.18;
+      spawnParticles(cl.x, cl.y - 34, "#67e8f9", 10, 170);
+      addFloatingText(cl.x, cl.y - 84, `-${dmg} 🔷`, "#38bdf8");
+      if (cl.hp <= 0) {
+        triggerCrystalClusterDestroyHeal(cl);
+        crystalClusters.splice(i, 1);
+      }
+    }
+  }
+}
+
+function triggerCrystalClusterDestroyHeal(cl) {
+  spawnParticles(cl.x, cl.y - 36, "#22d3ee", 24, 240);
+  const caster = fighters[cl.owner];
+  if (caster && caster.jon > 0 && cl.healPool && cl.healPool.remaining > 0) {
+    const healAmt = Math.min(15, cl.healPool.remaining);
+    cl.healPool.remaining -= healAmt;
+    healFighter(caster, healAmt);
+    playSfx("heal");
+    addFloatingText(cl.x, cl.y - 102, `+${healAmt} 💎 HEAL`, "#67e8f9");
   }
 }
 
@@ -7920,6 +8156,12 @@ function updateSimulation(dt) {
   }
 
   if (shakeTimer > 0) shakeTimer -= dt;
+  if (crystalExecutionAuraTimer > 0) crystalExecutionAuraTimer = Math.max(0, crystalExecutionAuraTimer - dt);
+  if (crystalCaveVibrateTimer > 0) crystalCaveVibrateTimer = Math.max(0, crystalCaveVibrateTimer - dt);
+  if (crystalCaveCracks.length > 0) {
+    crystalCaveCracks.forEach(cr => cr.life -= dt);
+    crystalCaveCracks = crystalCaveCracks.filter(cr => cr.life > 0);
+  }
 
   for (let i = 0; i < fighters.length; i++) {
     const f = fighters[i];
@@ -7975,6 +8217,14 @@ function updateSimulation(dt) {
     if (f.clownHatBowAnim > 0) f.clownHatBowAnim = Math.max(0, f.clownHatBowAnim - dt);
     if (f.necroStaffRaiseAnim > 0) f.necroStaffRaiseAnim = Math.max(0, f.necroStaffRaiseAnim - dt);
     if (f.necroDrainAnim > 0) f.necroDrainAnim = Math.max(0, f.necroDrainAnim - dt);
+    if (f.prismTailBoostTimer > 0) f.prismTailBoostTimer = Math.max(0, f.prismTailBoostTimer - dt);
+    if (f.prismTailSplitTimer > 0) f.prismTailSplitTimer = Math.max(0, f.prismTailSplitTimer - dt);
+    if (f.prismTailExpandTimer > 0) f.prismTailExpandTimer = Math.max(0, f.prismTailExpandTimer - dt);
+    if (f.prismLockTimer > 0) {
+      f.prismLockTimer = Math.max(0, f.prismLockTimer - dt);
+      f.vx = 0;
+      f.vy = 0;
+    }
     if (f.weaponTransformTimer > 0) {
       f.weaponTransformTimer = Math.max(0, f.weaponTransformTimer - dt);
       if (f.weaponTransformTimer <= 0) f.weaponTransform = null;
@@ -8177,7 +8427,7 @@ function updateSimulation(dt) {
     const injurySlow = (f.legCutTimer > 0 ? 0.58 : 1.0) * (f.slowTimer > 0 ? 0.55 : 1.0);
     const moveSpeed = f.cfg.speed * speedMult * injurySlow;
 
-    if (f.gravLockTimer <= 0 && f.sandLockTimer <= 0 && f.shadowPrisonTimer <= 0 && f.graveLockTimer <= 0) {
+    if (f.gravLockTimer <= 0 && f.sandLockTimer <= 0 && f.shadowPrisonTimer <= 0 && f.graveLockTimer <= 0 && f.prismLockTimer <= 0) {
       if (f.fatFlightTimer > 0) {
         f.fatFlightTimer = Math.max(0, f.fatFlightTimer - dt);
         f.vx = f.facing * 920;
@@ -8393,12 +8643,141 @@ function updateSimulation(dt) {
   });
   castleFallingStones = castleFallingStones.filter(st => st.life > 0);
 
+  // Prism's Crystal Clusters (Turret System: 40 HP, 10s, shoots 8 HP crystal shards, +15 heal if destroyed by opponent)
+  for (let i = crystalClusters.length - 1; i >= 0; i--) {
+    const cl = crystalClusters[i];
+    cl.life -= dt;
+    if (cl.hurtFlash > 0) cl.hurtFlash = Math.max(0, cl.hurtFlash - dt);
+    const caster = fighters[cl.owner];
+    if (cl.life <= 0 || !caster || caster.jon <= 0) {
+      spawnParticles(cl.x, cl.y - 26, "#38bdf8", 12, 160);
+      crystalClusters.splice(i, 1);
+      continue;
+    }
+    if (cl.hp <= 0) {
+      triggerCrystalClusterDestroyHeal(cl);
+      crystalClusters.splice(i, 1);
+      continue;
+    }
+    cl.fireTimer -= dt;
+    if (cl.fireTimer <= 0) {
+      let clTarget = null;
+      let bestD = Infinity;
+      for (const enemy of fighters) {
+        if (enemy.team !== cl.ownerTeam && enemy.jon > 0) {
+          const d = Math.hypot(enemy.x - cl.x, (enemy.y - 60) - (cl.y - 36));
+          if (d < bestD) { bestD = d; clTarget = enemy; }
+        }
+      }
+      if (clTarget) {
+        cl.fireTimer = 1.05;
+        const dx = clTarget.x - cl.x;
+        const dy = (clTarget.y - 62) - (cl.y - 38);
+        const len = Math.max(1, Math.hypot(dx, dy));
+        const spd = 760;
+        projectiles.push({
+          owner: cl.owner,
+          ownerTeam: cl.ownerTeam,
+          type: "prismTurretShard",
+          x: cl.x,
+          y: cl.y - 38,
+          vx: (dx / len) * spd,
+          vy: (dy / len) * spd,
+          color: "#67e8f9",
+          dmg: Math.round(8 * caster.dmgMult),
+          life: 1.45
+        });
+        playSfx("laserFire");
+        spawnParticles(cl.x, cl.y - 40, "#67e8f9", 6, 130);
+      } else {
+        cl.fireTimer = 0.25;
+      }
+    }
+  }
+
+  // Prism's Q Sequential Crystal Spikes (45 HP each, Spike 1 hit guarantees Spikes 2 & 3)
+  for (let i = crystalSpikeSeqs.length - 1; i >= 0; i--) {
+    const seq = crystalSpikeSeqs[i];
+    seq.timer -= dt;
+    if (seq.timer > 0) continue;
+    const caster = fighters[seq.actorSlot];
+    const tgt = (fighters[seq.targetSlot] && fighters[seq.targetSlot].jon > 0)
+      ? fighters[seq.targetSlot]
+      : (caster ? getNearestOpponent(caster) : null);
+    if (!caster || caster.jon <= 0 || !tgt) {
+      crystalSpikeSeqs.splice(i, 1);
+      continue;
+    }
+
+    if (seq.step === 0) {
+      const sx = Math.max(75, Math.min(WORLD_WIDTH - 75, seq.anchorX));
+      crystalSpikes.push({ x: sx, y: FLOOR_Y, angle: 0, height: 225, width: 58, life: 0.88, maxLife: 0.88 });
+      playSfx("hit");
+      triggerScreenShake(16, 0.3);
+      spawnParticles(sx, FLOOR_Y - 50, "#22d3ee", 34, 340);
+      if (selectedZone === "crystal_cave") crystalCaveVibrateTimer = Math.max(crystalCaveVibrateTimer, 0.45);
+      const hitSpike1 = tgt.jon > 0 && Math.abs(tgt.x - sx) <= 86 && tgt.y >= FLOOR_Y - 125 && tgt.invulnTimer <= 0;
+      if (hitSpike1) {
+        seq.firstHit = true;
+        dealDamage(caster, tgt, seq.spikeDmg, 0, -240);
+        if (tgt.jon > 0) {
+          tgt.prismLockTimer = 1.05;
+          tgt.vx = 0;
+          tgt.vy = 0;
+        }
+        addFloatingText(tgt.x, tgt.y - 165, "💎 SPIKE 1! LOCKED!", "#67e8f9");
+      } else {
+        seq.firstHit = false;
+        addFloatingText(sx, FLOOR_Y - 145, "💎 SPIKE 1 MISSED!", "#93c5fd");
+      }
+      seq.step = 1;
+      seq.timer = 0.42;
+    } else if (seq.step === 1 || seq.step === 2) {
+      const sideDir = seq.step === 1 ? -1 : 1;
+      const sx = seq.firstHit
+        ? Math.max(75, Math.min(WORLD_WIDTH - 75, tgt.x))
+        : Math.max(75, Math.min(WORLD_WIDTH - 75, seq.anchorX + sideDir * 110));
+      const ang = seq.firstHit ? sideDir * 0.32 : -sideDir * 0.38;
+      crystalSpikes.push({ x: sx, y: FLOOR_Y, angle: ang, height: 240, width: 62, life: 0.88, maxLife: 0.88 });
+      playSfx("hit");
+      triggerScreenShake(18, 0.32);
+      spawnParticles(sx, FLOOR_Y - 60, "#38bdf8", 36, 360);
+      if (selectedZone === "crystal_cave") crystalCaveVibrateTimer = Math.max(crystalCaveVibrateTimer, 0.45);
+
+      if (seq.firstHit) {
+        tgt.invulnTimer = 0;
+        dealDamage(caster, tgt, seq.spikeDmg, sideDir * 140, -250);
+        if (seq.step === 2) tgt.prismLockTimer = 0;
+      } else {
+        const hitZoneX = sx - Math.sin(ang) * 70;
+        if (tgt.jon > 0 && Math.abs(tgt.x - hitZoneX) <= 95 && tgt.y >= FLOOR_Y - 145) {
+          dealDamage(caster, tgt, seq.spikeDmg, -sideDir * 240, -240);
+        }
+      }
+
+      if (seq.step === 1) {
+        seq.step = 2;
+        seq.timer = 0.42;
+      } else {
+        crystalSpikeSeqs.splice(i, 1);
+      }
+    }
+  }
+
+  crystalSpikes.forEach(sp => sp.life -= dt);
+  crystalSpikes = crystalSpikes.filter(sp => sp.life > 0);
+
   projectiles.forEach(p => {
     p.x += p.vx * dt;
     if (p.vy !== undefined) p.y += p.vy * dt;
     if (p.spin !== undefined) p.spin += dt * 16;
     p.life -= dt;
     if (p.type === "clownTossDecor") return;
+    if (p.type === "prismShowerCrystal" && p.y >= FLOOR_Y) {
+      spawnParticles(p.x, FLOOR_Y - 6, "#22d3ee", 8, 150);
+      p.life = 0;
+      return;
+    }
     if (p.type === "gravLockOrb" && Math.random() < 0.75) {
       spawnParticles(p.x, p.y, "#c084fc", 1, 75);
     }
@@ -8408,9 +8787,12 @@ function updateSimulation(dt) {
     if (p.type === "necroBone" && Math.random() < 0.5) {
       spawnParticles(p.x, p.y, "#7dd3fc", 1, 70);
     }
+    if ((p.type === "prismShard" || p.type === "prismTurretShard" || p.type === "prismShowerCrystal") && Math.random() < 0.55) {
+      spawnParticles(p.x, p.y, p.color, 1, 75);
+    }
     const shooter = fighters[p.owner];
     const shooterTeam = p.ownerTeam !== undefined ? p.ownerTeam : (shooter ? shooter.team : 0);
-    const hitRadius = p.type === "gravLockOrb" ? 48 : (p.type === "surgeonSyringe" ? 26 : (p.type === "clownCard" ? 30 : (p.type === "necroBone" ? 34 : 42)));
+    const hitRadius = p.type === "gravLockOrb" ? 48 : (p.type === "surgeonSyringe" ? 26 : (p.type === "clownCard" ? 30 : ((p.type === "necroBone" || p.type === "prismShard" || p.type === "prismShowerCrystal") ? 34 : (p.type === "prismTurretShard" ? 24 : 42))));
 
     // Check enemy projectiles hitting summoned skeletons
     if (p.dmg > 0) {
@@ -8425,6 +8807,26 @@ function updateSimulation(dt) {
             if (sk.hp <= 0) {
               spawnParticles(sk.x, sk.y - 42, "#94a3b8", 22, 230);
               skeletonMinions.splice(si, 1);
+            }
+            p.life = 0;
+            break;
+          }
+        }
+      }
+      if (p.life <= 0) return;
+
+      // Check enemy projectiles hitting Prism's Crystal Clusters
+      for (let ci = crystalClusters.length - 1; ci >= 0; ci--) {
+        const cl = crystalClusters[ci];
+        if (cl.ownerTeam !== shooterTeam && cl.hp > 0) {
+          if (Math.abs(cl.x - p.x) < hitRadius + 20 && Math.abs((cl.y - 32) - p.y) < 52) {
+            cl.hp = Math.max(0, cl.hp - p.dmg);
+            cl.hurtFlash = 0.18;
+            spawnParticles(cl.x, cl.y - 34, "#67e8f9", 10, 170);
+            addFloatingText(cl.x, cl.y - 84, `-${p.dmg} 🔷`, "#38bdf8");
+            if (cl.hp <= 0) {
+              triggerCrystalClusterDestroyHeal(cl);
+              crystalClusters.splice(ci, 1);
             }
             p.life = 0;
             break;
@@ -8467,6 +8869,16 @@ function updateSimulation(dt) {
               shooter.soul = Math.min(shooter.maxSoul, (shooter.soul || 0) + 18);
               addFloatingText(shooter.x, shooter.y - 142, "+18 SOUL", "#7dd3fc");
             }
+          } else if (p.type === "prismShard" || p.type === "prismTurretShard") {
+            dealDamage(shooter || fighters[0], target, p.dmg, Math.sign(p.vx || 1) * 195, -135);
+            spawnParticles(target.x, target.y - 65, "#22d3ee", 14, 210);
+          } else if (p.type === "prismShowerCrystal") {
+            const actualDmg = p.dmgPool ? Math.min(p.dmg, Math.max(0, p.dmgPool.remaining)) : p.dmg;
+            if (actualDmg > 0) {
+              if (p.dmgPool) p.dmgPool.remaining -= actualDmg;
+              dealDamage(shooter || fighters[0], target, actualDmg, 0, -100);
+            }
+            spawnParticles(target.x, target.y - 65, "#67e8f9", 14, 200);
           } else {
             dealDamage(shooter || fighters[0], target, p.dmg, Math.sign(p.vx) * 320, -180);
           }
@@ -8537,7 +8949,12 @@ function updateSimulation(dt) {
         maxSoul: me.maxSoul,
         graveLockTimer: me.graveLockTimer,
         necroStaffRaiseAnim: me.necroStaffRaiseAnim,
-        necroDrainAnim: me.necroDrainAnim
+        necroDrainAnim: me.necroDrainAnim,
+        prismMode: me.prismMode,
+        prismTailBoostTimer: me.prismTailBoostTimer,
+        prismTailSplitTimer: me.prismTailSplitTimer,
+        prismTailExpandTimer: me.prismTailExpandTimer,
+        prismLockTimer: me.prismLockTimer
       });
     }
   }
@@ -8584,13 +9001,18 @@ function applyRemoteState(data) {
   if (data.graveLockTimer !== undefined) opp.graveLockTimer = data.graveLockTimer;
   if (data.necroStaffRaiseAnim !== undefined) opp.necroStaffRaiseAnim = data.necroStaffRaiseAnim;
   if (data.necroDrainAnim !== undefined) opp.necroDrainAnim = data.necroDrainAnim;
+  if (data.prismMode !== undefined) opp.prismMode = data.prismMode;
+  if (data.prismTailBoostTimer !== undefined) opp.prismTailBoostTimer = data.prismTailBoostTimer;
+  if (data.prismTailSplitTimer !== undefined) opp.prismTailSplitTimer = data.prismTailSplitTimer;
+  if (data.prismTailExpandTimer !== undefined) opp.prismTailExpandTimer = data.prismTailExpandTimer;
+  if (data.prismLockTimer !== undefined) opp.prismLockTimer = data.prismLockTimer;
   if (opp.jon <= 0 && matchActive) {
     checkTeamVictoryState();
   }
 }
 
 function updateBotAI(bot, target, dt, moveSpeed) {
-  if (!target || bot.gravLockTimer > 0 || bot.sandLockTimer > 0 || bot.shadowPrisonTimer > 0 || bot.graveLockTimer > 0 || bot.zeroGravTimer > 0) return;
+  if (!target || bot.gravLockTimer > 0 || bot.sandLockTimer > 0 || bot.shadowPrisonTimer > 0 || bot.graveLockTimer > 0 || bot.prismLockTimer > 0 || bot.zeroGravTimer > 0) return;
   bot.aiDecisionTimer -= dt;
   const dx = target.x - bot.x;
   const absDx = Math.abs(dx);
@@ -8644,6 +9066,22 @@ function updateBotAI(bot, target, dt, moveSpeed) {
       } else if (absDx < 170 && bot.cd.dash <= 0 && bot.stamina >= DASH_COST) {
         executeFighterAction(bot, target, "dash");
       }
+    } else if (bot.id === "prism") {
+      if (bot.upgradeLv >= bot.cfg.secretReqLv && bot.cd.q <= 0 && absDx < 520 && Math.random() < 0.28) {
+        executeFighterAction(bot, target, "q");
+      } else if (bot.cd.c <= 0 && crystalClusters.filter(cl => cl.owner === bot.slot).length < 2 && Math.random() < 0.6) {
+        executeFighterAction(bot, target, "c");
+      } else if (bot.cd.f <= 0 && absDx < 560 && Math.random() < 0.45) {
+        executeFighterAction(bot, target, "f");
+      } else if (absDx > 220 && bot.prismMode !== "shard" && bot.cd.x <= 0) {
+        executeFighterAction(bot, target, "x");
+      } else if (absDx <= 165 && bot.prismMode !== "fist" && bot.cd.x <= 0) {
+        executeFighterAction(bot, target, "x");
+      } else if (bot.cd.z <= 0 && (bot.prismMode === "shard" ? absDx < 620 : absDx < 155)) {
+        executeFighterAction(bot, target, "z");
+      } else if (absDx > 240 && bot.cd.dash <= 0 && bot.stamina >= DASH_COST && Math.random() < 0.25) {
+        executeFighterAction(bot, target, "dash");
+      }
     } else if (bot.id === "dune" && bot.sand < 25 && bot.cd.c <= 0) {
       executeFighterAction(bot, target, "c");
     } else if (((bot.id === "phantom" && bot.shadow < 25) || (bot.id === "titanium" && bot.armor < 35)) && absDx < 165 && bot.cd.z <= 0) {
@@ -8688,7 +9126,7 @@ function updateCombatHud() {
     const fill = document.getElementById(`hud-${prefix}-sand`);
     const txt = document.getElementById(`hud-${prefix}-sand-text`);
     if (!wrap || !fill || !txt) return;
-    fill.classList.remove("black-rage", "shadow-energy", "metal-armor", "luck-deck", "soul-energy");
+    fill.classList.remove("black-rage", "shadow-energy", "metal-armor", "luck-deck", "soul-energy", "crystal-mode");
     if (fighter.id === "dune") {
       wrap.style.display = "block";
       const pct = Math.max(0, Math.min(100, (fighter.sand / fighter.maxSand) * 100));
@@ -8722,6 +9160,13 @@ function updateCombatHud() {
       fill.style.width = `${pct}%`;
       fill.classList.add("soul-energy");
       txt.textContent = `💀 ${t("soulEnergyMeter")}: ${Math.floor(fighter.soul)} / ${fighter.maxSoul}`;
+    } else if (fighter.id === "prism") {
+      wrap.style.display = "block";
+      fill.style.width = fighter.prismMode === "shard" ? "65%" : "100%";
+      fill.classList.add("crystal-mode");
+      txt.textContent = fighter.prismMode === "shard"
+        ? `💠 ${t("crystalModeMeter")}: SHARD (22)`
+        : `💎 ${t("crystalModeMeter")}: FIST (30)`;
     } else {
       wrap.style.display = "none";
     }
@@ -8769,6 +9214,8 @@ function updateCombatHud() {
     if (f.gravLockTimer > 0) tags.push(`🔒 ${f.gravLockTimer.toFixed(1)}s`);
     if (f.sandLockTimer > 0) tags.push(`⏳ TRAP ${f.sandLockTimer.toFixed(1)}s`);
     if (f.graveLockTimer > 0) tags.push(`🦴 GRAVE LOCK ${f.graveLockTimer.toFixed(1)}s`);
+    if (f.prismLockTimer > 0) tags.push(`💎 LOCKED ${f.prismLockTimer.toFixed(1)}s`);
+    if (f.id === "prism") tags.push(f.prismMode === "shard" ? `💠 SHARD` : `💎 FIST`);
     if (f.sandStormTimer > 0) tags.push(`🌪️ STORM ${f.sandStormTimer.toFixed(1)}s`);
     if (f.blackRageTimer > 0) tags.push(`🖤 RAGE ${f.blackRageTimer.toFixed(1)}s`);
     if (f.shadowPrisonTimer > 0) tags.push(`⛓️ PRISON ${f.shadowPrisonTimer.toFixed(1)}s`);
@@ -8883,6 +9330,14 @@ function drawZoneFanArt(zone) {
     casGrad.addColorStop(1, "#3b2c26");
     ctx.fillStyle = casGrad;
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+  } else if (zone.theme === "crystal_cave") {
+    // Underground Crystal Cave in deep navy, sapphire blue, and cyan-turquoise depths
+    const cavGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+    cavGrad.addColorStop(0, "#030712");
+    cavGrad.addColorStop(0.5, "#071630");
+    cavGrad.addColorStop(1, "#0b2948");
+    ctx.fillStyle = cavGrad;
+    ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
   } else {
     const daySkyTop = zone.theme === "tanks" ? "#38bdf8" : (zone.theme === "neon" ? "#1d4ed8" : (zone.theme === "cosmos" ? "#4c1d95" : (zone.theme === "desert" ? "#ea580c" : "#0ea5e9")));
     const daySkyBot = zone.theme === "tanks" ? "#fed7aa" : (zone.theme === "neon" ? "#67e8f9" : (zone.theme === "cosmos" ? "#c084fc" : (zone.theme === "desert" ? "#fde68a" : "#99f6e4")));
@@ -8938,7 +9393,7 @@ function drawZoneFanArt(zone) {
   }
 
   const bgImg = loadedImages[zone.img];
-  if (bgImg && zone.theme !== "desert" && zone.theme !== "graveyard" && zone.theme !== "castle") {
+  if (bgImg && zone.theme !== "desert" && zone.theme !== "graveyard" && zone.theme !== "castle" && zone.theme !== "crystal_cave") {
     ctx.save();
     ctx.globalAlpha = 0.2 + cycle * 0.08;
     ctx.drawImage(bgImg, 0, 0, WORLD_WIDTH, FLOOR_Y);
@@ -9484,6 +9939,158 @@ function drawZoneFanArt(zone) {
     ctx.fillRect(465, FLOOR_Y - 11, 18, 11);
     ctx.beginPath(); ctx.arc(810, FLOOR_Y - 8, 9, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+  } else if (zone.theme === "crystal_cave") {
+    const caveUltLit = ((typeof activeCutscene !== "undefined" && activeCutscene && activeCutscene.style === "prism") || crystalExecutionAuraTimer > 0) ? 1 : 0;
+    const vibX = crystalCaveVibrateTimer > 0 ? Math.sin(dayNightTime * 55) * 3.2 : 0;
+    const vibY = crystalCaveVibrateTimer > 0 ? Math.cos(dayNightTime * 48) * 1.8 : 0;
+    const corePulse = 0.72 + Math.sin(dayNightTime * 2.4) * 0.18 + caveUltLit * 0.45;
+
+    ctx.save();
+    ctx.translate(vibX, vibY);
+
+    // Layer 1: Dark jagged stone cavern side walls & vaulted ceiling (strictly behind FLOOR_Y)
+    ctx.fillStyle = "#060e1f";
+    ctx.beginPath();
+    ctx.moveTo(0, FLOOR_Y);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(WORLD_WIDTH, 0);
+    ctx.lineTo(WORLD_WIDTH, FLOOR_Y);
+    ctx.lineTo(WORLD_WIDTH - 95, FLOOR_Y);
+    ctx.lineTo(WORLD_WIDTH - 125, 310);
+    ctx.lineTo(WORLD_WIDTH - 210, 145);
+    ctx.lineTo(WORLD_WIDTH * 0.74, 62);
+    ctx.lineTo(WORLD_WIDTH * 0.56, 38);
+    ctx.lineTo(WORLD_WIDTH * 0.36, 72);
+    ctx.lineTo(185, 130);
+    ctx.lineTo(118, 305);
+    ctx.lineTo(85, FLOOR_Y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Natural ceiling openings with faint volumetric light shafts
+    const shafts = [
+      { cx: 310, topW: 54, botW: 190, alpha: 0.085 + caveUltLit * 0.08 },
+      { cx: 645, topW: 78, botW: 260, alpha: 0.11 + caveUltLit * 0.1 },
+      { cx: 970, topW: 50, botW: 175, alpha: 0.08 + caveUltLit * 0.08 }
+    ];
+    shafts.forEach((sh, idx) => {
+      const shaftGrad = ctx.createLinearGradient(sh.cx, 0, sh.cx, FLOOR_Y);
+      shaftGrad.addColorStop(0, `rgba(125, 211, 252, ${(sh.alpha * 1.35).toFixed(3)})`);
+      shaftGrad.addColorStop(0.65, `rgba(56, 189, 248, ${(sh.alpha * 0.6).toFixed(3)})`);
+      shaftGrad.addColorStop(1, "rgba(14, 165, 233, 0)");
+      ctx.fillStyle = shaftGrad;
+      ctx.beginPath();
+      ctx.moveTo(sh.cx - sh.topW * 0.5, 0);
+      ctx.lineTo(sh.cx + sh.topW * 0.5, 0);
+      ctx.lineTo(sh.cx + sh.botW * 0.5 + (idx - 1) * 35, FLOOR_Y);
+      ctx.lineTo(sh.cx - sh.botW * 0.5 + (idx - 1) * 35, FLOOR_Y);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Layer 2: Large Glowing Crystal Energy Core in far center-back
+    const coreGlow = ctx.createRadialGradient(640, FLOOR_Y - 175, 18, 640, FLOOR_Y - 175, 310);
+    coreGlow.addColorStop(0, `rgba(34, 211, 238, ${(0.34 * corePulse).toFixed(3)})`);
+    coreGlow.addColorStop(0.55, `rgba(37, 99, 235, ${(0.18 * corePulse).toFixed(3)})`);
+    coreGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = coreGlow;
+    ctx.fillRect(280, 75, 720, FLOOR_Y - 75);
+
+    ctx.save();
+    ctx.translate(640, FLOOR_Y - 172);
+    ctx.shadowColor = "#22d3ee";
+    ctx.shadowBlur = 28 + caveUltLit * 22;
+    ctx.fillStyle = `rgba(34, 211, 238, ${(0.32 + Math.sin(dayNightTime * 2.4) * 0.08 + caveUltLit * 0.3).toFixed(2)})`;
+    ctx.strokeStyle = "rgba(165, 243, 252, 0.72)";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -110);
+    ctx.lineTo(36, -24);
+    ctx.lineTo(24, 96);
+    ctx.lineTo(-24, 96);
+    ctx.lineTo(-36, -24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Inner core facet
+    ctx.fillStyle = "rgba(224, 242, 254, 0.45)";
+    ctx.beginPath();
+    ctx.moveTo(0, -86);
+    ctx.lineTo(15, -18);
+    ctx.lineTo(0, 68);
+    ctx.lineTo(-15, -18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Helper for translucent faceted background crystals (strictly behind FLOOR_Y)
+    const drawBgCrystal = (bx, by, w, h, tilt, fillCol, edgeCol) => {
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(tilt);
+      ctx.fillStyle = fillCol;
+      ctx.strokeStyle = edgeCol;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(0, -h);
+      ctx.lineTo(w * 0.55, -h * 0.62);
+      ctx.lineTo(w * 0.45, 0);
+      ctx.lineTo(-w * 0.45, 0);
+      ctx.lineTo(-w * 0.55, -h * 0.62);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.3)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, -h);
+      ctx.lineTo(w * 0.08, 0);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // Layer 3: Giant transparent sapphire & turquoise crystal pillars rising from far/mid cavern background
+    const bgPillars = [
+      [115, FLOOR_Y, 58, 285, 0.14, "rgba(29, 78, 216, 0.46)", "rgba(96, 165, 250, 0.65)"],
+      [178, FLOOR_Y, 44, 215, 0.25, "rgba(14, 116, 144, 0.44)", "rgba(103, 232, 249, 0.6)"],
+      [305, FLOOR_Y, 50, 175, -0.1, "rgba(37, 99, 235, 0.34)", "rgba(56, 189, 248, 0.52)"],
+      [445, FLOOR_Y, 36, 130, 0.08, "rgba(6, 182, 212, 0.28)", "rgba(165, 243, 252, 0.48)"],
+      [835, FLOOR_Y, 38, 135, -0.09, "rgba(6, 182, 212, 0.28)", "rgba(165, 243, 252, 0.48)"],
+      [975, FLOOR_Y, 52, 185, 0.12, "rgba(37, 99, 235, 0.34)", "rgba(56, 189, 248, 0.52)"],
+      [1105, FLOOR_Y, 46, 225, -0.24, "rgba(14, 116, 144, 0.44)", "rgba(103, 232, 249, 0.6)"],
+      [1168, FLOOR_Y, 60, 290, -0.14, "rgba(29, 78, 216, 0.46)", "rgba(96, 165, 250, 0.65)"]
+    ];
+    bgPillars.forEach(p => drawBgCrystal(p[0], p[1], p[2], p[3], p[4], p[5], p[6]));
+
+    // Hanging ceiling crystals
+    const ceilingSpikes = [
+      [195, 22, 24, 95, Math.PI + 0.08],
+      [345, 16, 30, 128, Math.PI - 0.06],
+      [515, 10, 22, 86, Math.PI + 0.05],
+      [765, 10, 22, 90, Math.PI - 0.05],
+      [925, 18, 30, 125, Math.PI + 0.07],
+      [1085, 24, 24, 95, Math.PI - 0.09]
+    ];
+    ceilingSpikes.forEach(c => drawBgCrystal(c[0], c[1], c[2], c[3], c[4], "rgba(14, 116, 144, 0.52)", "rgba(103, 232, 249, 0.62)"));
+
+    // Reflective underground water pools at background edges (just behind the fighting line)
+    [220, 1060].forEach((px, pIdx) => {
+      const poolGrad = ctx.createLinearGradient(px - 150, FLOOR_Y - 12, px + 150, FLOOR_Y);
+      poolGrad.addColorStop(0, "rgba(14, 116, 144, 0.15)");
+      poolGrad.addColorStop(0.5, `rgba(34, 211, 238, ${(0.34 + caveUltLit * 0.25).toFixed(2)})`);
+      poolGrad.addColorStop(1, "rgba(14, 116, 144, 0.15)");
+      ctx.fillStyle = poolGrad;
+      ctx.beginPath();
+      ctx.ellipse(px, FLOOR_Y - 5, 145, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(165, 243, 252, 0.45)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(px + Math.sin(dayNightTime * 2 + pIdx) * 8, FLOOR_Y - 5, 92, 4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    ctx.restore();
   } else {
     ctx.save();
     const nebula = ctx.createRadialGradient(640, 250, 30, 640, 250, 360);
@@ -9505,8 +10112,31 @@ function drawZoneFanArt(zone) {
     ? "rgba(56, 26, 8, 0.96)"
     : (zone.theme === "graveyard"
       ? "rgba(15, 23, 28, 0.96)"
-      : (zone.theme === "castle" ? "rgba(41, 24, 20, 0.96)" : "rgba(6, 10, 22, 0.96)"));
+      : (zone.theme === "castle"
+        ? "rgba(41, 24, 20, 0.96)"
+        : (zone.theme === "crystal_cave" ? "rgba(7, 20, 42, 0.96)" : "rgba(6, 10, 22, 0.96)")));
   ctx.fillRect(0, FLOOR_Y, WORLD_WIDTH, WORLD_HEIGHT - FLOOR_Y);
+
+  // Crystal Cave glowing floor cracks from heavy impacts (>= 28 dmg)
+  if (zone.theme === "crystal_cave" && crystalCaveCracks.length > 0) {
+    ctx.save();
+    crystalCaveCracks.forEach(cr => {
+      const alpha = Math.min(1, cr.life / cr.maxLife);
+      ctx.strokeStyle = `rgba(34, 211, 238, ${(alpha * 0.85).toFixed(2)})`;
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(cr.x - 42, FLOOR_Y + 6);
+      ctx.lineTo(cr.x - 14, FLOOR_Y + 20 + Math.sin(cr.seed) * 6);
+      ctx.lineTo(cr.x + 12, FLOOR_Y + 14);
+      ctx.lineTo(cr.x + 44, FLOOR_Y + 32);
+      ctx.moveTo(cr.x - 14, FLOOR_Y + 20 + Math.sin(cr.seed) * 6);
+      ctx.lineTo(cr.x - 24, FLOOR_Y + 40);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
 
   // Fallen Castle: Large Red Royal Carpet leading toward the throne along the floor perspective
   if (zone.theme === "castle") {
@@ -10781,6 +11411,269 @@ function drawNecromancerEntity(f, poseOverride = false) {
   }
 }
 
+function drawPrismEntity(f, poseOverride = false) {
+  const speed = Math.abs(f.vx);
+  const runCycle = (!poseOverride && speed > 22 && f.grounded) ? Math.sin(f.animTime * 15) : 0;
+  const idleBob = f.grounded ? Math.sin(f.animTime * 4.2) * 2.5 : 0;
+
+  ctx.fillStyle = "rgba(14, 116, 144, 0.42)";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 28, 7.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const sapphireBody = f.hurtFlash > 0 ? "#ffffff" : "rgba(37, 99, 235, 0.86)";
+  const crystalEdge = f.hurtFlash > 0 ? "#ffffff" : "#67e8f9";
+  const crystalBright = f.hurtFlash > 0 ? "#ffffff" : "#cffafe";
+  const hipY = -39 + idleBob;
+  const shoulderY = -85 + idleBob;
+  const headY = -105 + idleBob;
+  const dir = f.facing || 1;
+  const tailGlow = (f.prismTailBoostTimer > 0 || f.prismTailExpandTimer > 0 || poseOverride) ? 24 : 12;
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Long Floating Segmented Curved Crystal Tail (NOT an animal tail — separate floating crystal pieces)
+  const tailExpand = (f.prismTailExpandTimer > 0 || poseOverride);
+  const tailSplit = f.prismTailSplitTimer > 0;
+  const segCount = tailExpand ? 9 : 6;
+  ctx.save();
+  ctx.shadowColor = "#22d3ee";
+  ctx.shadowBlur = tailGlow;
+  for (let s = 0; s < segCount; s++) {
+    const tRatio = s / (segCount - 1);
+    const wave = Math.sin(f.animTime * 5.2 - s * 0.72) * (6 + s * 1.4);
+    let sx = -dir * (16 + s * (tailSplit ? 16 : 11.5));
+    let sy = hipY + 4 - Math.sin(tRatio * Math.PI * 0.85) * 24 - s * (tailSplit ? 9 : 4.5) + wave * 0.55;
+    let rot = -dir * (0.42 + s * 0.14) + Math.sin(f.animTime * 4 - s) * 0.08;
+    let len = 14 - s * 1.05;
+    let wid = 6.2 - s * 0.48;
+
+    if (tailExpand) {
+      const fanAng = -dir * (0.45 + (s - segCount * 0.5) * 0.24);
+      sx = -dir * (22 + Math.abs(s - 4) * 14);
+      sy = shoulderY + 12 + (s - 4) * 13 + wave * 0.35;
+      rot = fanAng;
+      len = 20 - Math.abs(s - 4) * 1.4;
+      wid = 8.2;
+    } else if (tailSplit) {
+      sx += -dir * 12;
+      sy -= s * 7;
+    }
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(rot);
+    ctx.fillStyle = s % 2 === 0 ? "rgba(56, 189, 248, 0.82)" : "rgba(37, 99, 235, 0.85)";
+    ctx.strokeStyle = crystalBright;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -len);
+    ctx.lineTo(wid, 0);
+    ctx.lineTo(0, len * 0.65);
+    ctx.lineTo(-wid, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Translucent Sapphire Legs + Crystalline Armor-like Edges
+  const legSwing = (!poseOverride && f.grounded) ? runCycle * 20 : 12;
+  ctx.strokeStyle = sapphireBody;
+  ctx.shadowColor = "#38bdf8";
+  ctx.shadowBlur = 12;
+  ctx.lineWidth = 6.5;
+  ctx.beginPath();
+  ctx.moveTo(0, hipY); ctx.lineTo(-legSwing, -17); ctx.lineTo(-legSwing - dir * 4, 0);
+  ctx.moveTo(0, hipY); ctx.lineTo(legSwing, -17); ctx.lineTo(legSwing + dir * 5, 0);
+  ctx.stroke();
+
+  // Leg crystal armor greave shards
+  ctx.fillStyle = "rgba(56, 189, 248, 0.72)";
+  ctx.strokeStyle = crystalEdge;
+  ctx.lineWidth = 1.5;
+  [[-legSwing, -17], [legSwing, -17]].forEach(([lx, ly]) => {
+    ctx.beginPath();
+    ctx.moveTo(lx - 4, ly - 9);
+    ctx.lineTo(lx + 5, ly - 3);
+    ctx.lineTo(lx + 2, ly + 8);
+    ctx.lineTo(lx - 5, ly + 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // Translucent Sapphire Torso
+  ctx.strokeStyle = sapphireBody;
+  ctx.lineWidth = 7.5;
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY);
+  ctx.lineTo(0, hipY);
+  ctx.stroke();
+
+  // Glowing Cyan Diamond Core in Chest
+  ctx.save();
+  ctx.translate(0, shoulderY + 21);
+  ctx.fillStyle = "#22d3ee";
+  ctx.strokeStyle = "#ecfeff";
+  ctx.shadowColor = "#22d3ee";
+  ctx.shadowBlur = 20;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(0, -10);
+  ctx.lineTo(8, 0);
+  ctx.lineTo(0, 10);
+  ctx.lineTo(-8, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  // Sharp Shoulder Crystal Formations
+  ctx.fillStyle = "rgba(56, 189, 248, 0.8)";
+  ctx.strokeStyle = crystalBright;
+  ctx.lineWidth = 1.6;
+  [-1, 1].forEach(side => {
+    ctx.beginPath();
+    ctx.moveTo(side * 4, shoulderY + 3);
+    ctx.lineTo(side * 22, shoulderY - 14);
+    ctx.lineTo(side * 16, shoulderY + 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // Arms — visibly transform based on Prism Mode ("fist" vs "shard")
+  const isFistMode = f.prismMode !== "shard";
+  const punching = f.attackAnim > 0 && f.attackType !== "prismShower";
+  const raisingHands = poseOverride || f.attackType === "prismShower";
+  const leadX = raisingHands ? dir * 24 : (punching ? dir * 48 : dir * 26);
+  const leadY = raisingHands ? shoulderY - 32 : (punching ? shoulderY + 4 : shoulderY + 12);
+  const backX = raisingHands ? -dir * 22 : -dir * 18;
+  const backY = raisingHands ? shoulderY - 28 : shoulderY + 18;
+
+  ctx.strokeStyle = sapphireBody;
+  ctx.lineWidth = 6.2;
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY + 2); ctx.lineTo(backX, backY);
+  ctx.moveTo(0, shoulderY + 2); ctx.lineTo(leadX, leadY);
+  ctx.stroke();
+
+  if (isFistMode) {
+    // Fist Mode: Heavy angular crystal gauntlet / Giant Crystal Fist on attack
+    const fistScale = punching ? 1.75 : 1.0;
+    ctx.save();
+    ctx.translate(leadX + dir * (punching ? 12 : 4), leadY);
+    ctx.scale(fistScale, fistScale);
+    ctx.fillStyle = "rgba(34, 211, 238, 0.85)";
+    ctx.strokeStyle = crystalBright;
+    ctx.shadowColor = "#38bdf8";
+    ctx.shadowBlur = punching ? 24 : 12;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-8, -9);
+    ctx.lineTo(10 * dir, -11);
+    ctx.lineTo(15 * dir, 0);
+    ctx.lineTo(10 * dir, 11);
+    ctx.lineTo(-8, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    // Projectile Mode: Sleek crystal emitter blade + floating glowing crystal shard
+    ctx.save();
+    ctx.translate(leadX, leadY);
+    ctx.fillStyle = "rgba(56, 189, 248, 0.82)";
+    ctx.strokeStyle = crystalBright;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -5);
+    ctx.lineTo(dir * 18, 0);
+    ctx.lineTo(0, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Hovering shard tip
+    ctx.translate(dir * 24, Math.sin(f.animTime * 7) * 3);
+    ctx.fillStyle = "#67e8f9";
+    ctx.beginPath();
+    ctx.moveTo(0, -5);
+    ctx.lineTo(dir * 11, 0);
+    ctx.lineTo(0, 5);
+    ctx.lineTo(-dir * 4, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Translucent Sapphire Head + Small Crystal Crown Spikes
+  ctx.fillStyle = "rgba(37, 99, 235, 0.82)";
+  ctx.strokeStyle = crystalEdge;
+  ctx.shadowColor = "#38bdf8";
+  ctx.shadowBlur = 16;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.arc(0, headY, 16.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Head crystal spikes
+  ctx.fillStyle = "rgba(103, 232, 249, 0.88)";
+  ctx.strokeStyle = crystalBright;
+  ctx.lineWidth = 1.4;
+  [[-7, -14, -13, -27, -2, -16], [0, -16, 1, -31, 6, -15], [7, -14, 14, -25, 11, -11]].forEach(pts => {
+    ctx.beginPath();
+    ctx.moveTo(pts[0], headY + pts[1]);
+    ctx.lineTo(pts[2], headY + pts[3]);
+    ctx.lineTo(pts[4], headY + pts[5]);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // Glowing cyan eyes
+  ctx.fillStyle = "#ecfeff";
+  ctx.shadowColor = "#22d3ee";
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.arc(dir * 5 - 3, headY - 2, 2.3, 0, Math.PI * 2);
+  ctx.arc(dir * 5 + 4, headY - 2, 2.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Small orbiting crystal fragments around body
+  for (let c = 0; c < 4; c++) {
+    const ang = f.animTime * 2.1 + (c * Math.PI) / 2;
+    const fx = Math.cos(ang) * 36;
+    const fy = -64 + Math.sin(ang * 1.3) * 28;
+    ctx.save();
+    ctx.translate(fx, fy);
+    ctx.rotate(ang);
+    ctx.fillStyle = "rgba(103, 232, 249, 0.8)";
+    ctx.beginPath();
+    ctx.moveTo(0, -6);
+    ctx.lineTo(4, 0);
+    ctx.lineTo(0, 6);
+    ctx.lineTo(-4, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  if (!poseOverride) {
+    ctx.shadowBlur = 0;
+    ctx.font = "700 13px Orbitron, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#67e8f9";
+    const labelText = f.slot === 0 ? (saveData.playerName || t("you")) : (f.team === 0 ? `${t("ally")} (${t(f.cfg.nameKey)})` : t(f.cfg.nameKey));
+    ctx.fillText(labelText, 0, headY - 34);
+  }
+}
+
 function drawStickman(f) {
   if (!f || f.jon <= 0) return;
 
@@ -10866,6 +11759,12 @@ function drawStickman(f) {
 
   if (f.id === "necromancer") {
     drawNecromancerEntity(f);
+    ctx.restore();
+    return;
+  }
+
+  if (f.id === "prism") {
+    drawPrismEntity(f);
     ctx.restore();
     return;
   }
@@ -11067,6 +11966,25 @@ function drawStickman(f) {
     ctx.restore();
   }
 
+  if (f.prismLockTimer > 0) {
+    ctx.save();
+    ctx.strokeStyle = "#22d3ee";
+    ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+    ctx.shadowColor = "#38bdf8";
+    ctx.shadowBlur = 16;
+    ctx.lineWidth = 2.5;
+    for (let s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(s * 22, 0);
+      ctx.lineTo(s * 8, -42);
+      ctx.lineTo(s * 26, -24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   ctx.shadowBlur = 0;
   ctx.font = "700 13px Orbitron, sans-serif";
   ctx.textAlign = "center";
@@ -11153,6 +12071,68 @@ function renderArena() {
       ctx.strokeRect(-st.size / 2, -st.size / 2, st.size, st.size * 0.78);
       ctx.restore();
     });
+    ctx.restore();
+  }
+
+  // Crystal Cave ambient floating shards, drifting cyan particles & Crystal Execution arena glow
+  if (zone.theme === "crystal_cave") {
+    ctx.save();
+    const cavLit = ((activeCutscene && activeCutscene.style === "prism") || crystalExecutionAuraTimer > 0);
+    if (cavLit) {
+      ctx.fillStyle = "rgba(34, 211, 238, 0.14)";
+      ctx.fillRect(0, 0, WORLD_WIDTH, FLOOR_Y);
+    }
+    // Slowly rotating floating crystal fragments in upper/mid background air
+    for (let cf = 0; cf < 8; cf++) {
+      const fx = 140 + cf * 142 + Math.sin(dayNightTime * 0.6 + cf) * 24;
+      const fy = 125 + (cf % 3) * 75 + Math.cos(dayNightTime * 0.8 + cf * 1.4) * 18;
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(dayNightTime * 0.45 * (cf % 2 === 0 ? 1 : -1) + cf);
+      ctx.fillStyle = cavLit ? "rgba(103, 232, 249, 0.55)" : "rgba(56, 189, 248, 0.32)";
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.5)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -12);
+      ctx.lineTo(7, 0);
+      ctx.lineTo(0, 12);
+      ctx.lineTo(-7, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    // Soft glowing particles drifting gently
+    for (let cp = 0; cp < 18; cp++) {
+      const px = (cp * 97 + Math.sin(dayNightTime * 0.5 + cp) * 32) % WORLD_WIDTH;
+      const py = 110 + ((cp * 67 - dayNightTime * 18) % 440 + 440) % 440;
+      ctx.fillStyle = cp % 2 === 0 ? "rgba(103, 232, 249, 0.65)" : "rgba(96, 165, 250, 0.55)";
+      ctx.beginPath();
+      ctx.arc(px, py, cavLit ? 2.8 : 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Glowing blue crystal formations covering the background floor during/after Prism's Q
+  if (crystalExecutionAuraTimer > 0) {
+    ctx.save();
+    const auraAlpha = Math.min(1, crystalExecutionAuraTimer * 1.5);
+    ctx.globalAlpha = auraAlpha * 0.78;
+    for (let i = 0; i < 12; i++) {
+      const cx = 80 + i * 102;
+      const ch = 46 + (i % 3) * 22;
+      ctx.fillStyle = i % 2 === 0 ? "rgba(37, 99, 235, 0.65)" : "rgba(34, 211, 238, 0.6)";
+      ctx.strokeStyle = "#a5f3fc";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, FLOOR_Y - ch);
+      ctx.lineTo(cx + 16, FLOOR_Y);
+      ctx.lineTo(cx - 16, FLOOR_Y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -11262,6 +12242,75 @@ function renderArena() {
     ctx.restore();
   });
 
+  // Prism's Crystal Clusters (Turret System: 40 HP, 10s, shoots 8 HP shards)
+  crystalClusters.forEach(cl => {
+    const pulse = 1 + Math.sin(dayNightTime * 5 + cl.pulseSeed) * 0.08;
+    ctx.save();
+    ctx.translate(cl.x, cl.y);
+    ctx.shadowColor = cl.hurtFlash > 0 ? "#ffffff" : "#22d3ee";
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = cl.hurtFlash > 0 ? "#ffffff" : "rgba(37, 99, 235, 0.84)";
+    ctx.strokeStyle = cl.hurtFlash > 0 ? "#ffffff" : "#a5f3fc";
+    ctx.lineWidth = 2;
+    // Left, Center, Right cluster spikes
+    [[-16, 44, -0.32], [0, 60 * pulse, 0], [16, 44, 0.32]].forEach(([ox, h, rot]) => {
+      ctx.save();
+      ctx.translate(ox, 0);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.moveTo(0, -h);
+      ctx.lineTo(10, -h * 0.35);
+      ctx.lineTo(8, 0);
+      ctx.lineTo(-8, 0);
+      ctx.lineTo(-10, -h * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    });
+    // Mini HP bar above crystal cluster
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.fillRect(-20, -74, 40, 5);
+    ctx.fillStyle = "#22d3ee";
+    ctx.fillRect(-20, -74, Math.max(0, (cl.hp / cl.maxHp) * 40), 5);
+    ctx.restore();
+  });
+
+  // Giant Crystal Execution Spikes (Prism [Q])
+  crystalSpikes.forEach(sp => {
+    const p = Math.min(1, sp.life / sp.maxLife);
+    const pop = Math.min(1, (1 - p) * 5.5 + 0.35);
+    ctx.save();
+    ctx.translate(sp.x, sp.y);
+    ctx.rotate(sp.angle);
+    ctx.globalAlpha = Math.min(1, sp.life * 2.6);
+    ctx.shadowColor = "#22d3ee";
+    ctx.shadowBlur = 24;
+    ctx.fillStyle = "rgba(37, 99, 235, 0.82)";
+    ctx.strokeStyle = "#cffafe";
+    ctx.lineWidth = 2.6;
+    const h = sp.height * pop;
+    const w = sp.width * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -h);
+    ctx.lineTo(w, -h * 0.32);
+    ctx.lineTo(w * 0.75, 0);
+    ctx.lineTo(-w * 0.75, 0);
+    ctx.lineTo(-w, -h * 0.32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(165, 243, 252, 0.45)";
+    ctx.beginPath();
+    ctx.moveTo(0, -h);
+    ctx.lineTo(w * 0.25, 0);
+    ctx.lineTo(-w * 0.12, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  });
+
   // Projectiles
   projectiles.forEach(p => {
     ctx.save();
@@ -11326,6 +12375,24 @@ function renderArena() {
       ctx.stroke();
       ctx.beginPath(); ctx.arc(-13, -4, 4, 0, Math.PI * 2); ctx.arc(-13, 4, 4, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(13, -4, 4, 0, Math.PI * 2); ctx.arc(13, 4, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (p.type === "prismShard" || p.type === "prismTurretShard" || p.type === "prismShowerCrystal") {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(Math.atan2(p.vy || 0, p.vx || 1));
+      const len = p.type === "prismTurretShard" ? 16 : 24;
+      const wid = p.type === "prismTurretShard" ? 6 : 9;
+      ctx.fillStyle = p.type === "prismTurretShard" ? "#38bdf8" : "#22d3ee";
+      ctx.strokeStyle = "#ecfeff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(len, 0);
+      ctx.lineTo(-len * 0.2, wid);
+      ctx.lineTo(-len * 0.75, 0);
+      ctx.lineTo(-len * 0.2, -wid);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
       ctx.restore();
     } else if (p.type === "bossPlasma") {
       ctx.beginPath();
@@ -11487,7 +12554,8 @@ function renderArena() {
       : (activeCutscene.style === "necromancer" ? "rgba(4, 7, 16, 0.92)"
       : (activeCutscene.style === "titanium" ? "rgba(22, 12, 5, 0.86)"
       : (activeCutscene.style === "clown" ? "rgba(15, 23, 52, 0.72)"
-      : (activeCutscene.style === "dune" ? "rgba(28, 20, 10, 0.84)" : "rgba(3, 6, 16, 0.76)"))));
+      : (activeCutscene.style === "prism" ? "rgba(4, 14, 38, 0.78)"
+      : (activeCutscene.style === "dune" ? "rgba(28, 20, 10, 0.84)" : "rgba(3, 6, 16, 0.76)")))));
     ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
     // Letterbox bars
@@ -11959,6 +13027,56 @@ function renderArena() {
           ctx.restore();
         }
       }
+    } else if (activeCutscene.style === "prism" && actor) {
+      const progress = Math.min(1, 1 - (activeCutscene.timer / (activeCutscene.duration || 2.35)));
+      const tx = target ? target.x : WORLD_WIDTH * 0.68;
+      const ty = target ? target.y : FLOOR_Y;
+
+      // Intense sapphire & cyan cave illumination aura + blue crystal formations across arena floor
+      const prismAura = ctx.createRadialGradient(actor.x, actor.y - 80, 20, WORLD_WIDTH / 2, WORLD_HEIGHT / 2, 620);
+      prismAura.addColorStop(0, "rgba(34, 211, 238, 0.34)");
+      prismAura.addColorStop(0.55, "rgba(37, 99, 235, 0.22)");
+      prismAura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = prismAura;
+      ctx.fillRect(0, 76, WORLD_WIDTH, WORLD_HEIGHT - 152);
+
+      // Rising blue crystal formations across background floor
+      for (let i = 0; i < 11; i++) {
+        const fx = 90 + i * 112;
+        const fh = (52 + (i % 3) * 28) * Math.min(1, progress * 1.8);
+        ctx.save();
+        ctx.fillStyle = i % 2 === 0 ? "rgba(37, 99, 235, 0.68)" : "rgba(56, 189, 248, 0.62)";
+        ctx.strokeStyle = "#a5f3fc";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(fx, FLOOR_Y - fh);
+        ctx.lineTo(fx + 18, FLOOR_Y);
+        ctx.lineTo(fx - 18, FLOOR_Y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Glowing ground glyph beneath target where Spike 1 is about to erupt
+      ctx.save();
+      ctx.translate(tx, FLOOR_Y - 4);
+      ctx.strokeStyle = "#22d3ee";
+      ctx.fillStyle = `rgba(34, 211, 238, ${(0.22 + Math.sin(dayNightTime * 14) * 0.12).toFixed(2)})`;
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 24;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 82 * Math.min(1, progress * 1.6), 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      if (target) drawStickman(target);
+      ctx.save();
+      ctx.translate(actor.x, actor.y);
+      drawPrismEntity(actor, true);
+      ctx.restore();
     } else if (actor) {
       // Spotlight behind casting stickman
       const spot = ctx.createRadialGradient(actor.x, actor.y - 65, 10, actor.x, actor.y - 65, 190);
@@ -11992,16 +13110,17 @@ function renderArena() {
       ctx.fillStyle = "#ffffff";
       ctx.shadowColor = activeCutscene.color;
       ctx.shadowBlur = 24;
-      const bannerY = (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown" || activeCutscene.style === "necromancer") ? 132 : WORLD_HEIGHT / 2 - 40;
+      const bannerY = (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown" || activeCutscene.style === "necromancer" || activeCutscene.style === "prism") ? 132 : WORLD_HEIGHT / 2 - 40;
       ctx.fillText(activeCutscene.style === "surgeon"
         ? "✦ SURGICAL PRECISION ✦"
         : (activeCutscene.style === "dune" ? "🔺 PYRAMID TECHNIQUE 🔺"
         : (activeCutscene.style === "phantom" ? "🌑 ETERNAL NIGHT 🌑"
         : (activeCutscene.style === "titanium" ? "⚒️ ABSOLUTE FORGE ⚒️"
         : (activeCutscene.style === "necromancer" ? "💀 ARMY OF THE FORGOTTEN 💀"
+        : (activeCutscene.style === "prism" ? "💎 CRYSTAL EXECUTION 💎"
         : (activeCutscene.style === "clown"
           ? (activeCutscene.clownChoice === "king" ? "👑 THE KING 👑" : (activeCutscene.clownChoice === "joker" ? "🎪 THE JOKER 🎪" : "♠ THE ACE ♠"))
-          : `⚡ ${activeCutscene.title.toUpperCase()} ⚡`))))), WORLD_WIDTH / 2, bannerY);
+          : `⚡ ${activeCutscene.title.toUpperCase()} ⚡`)))))), WORLD_WIDTH / 2, bannerY);
 
       if (activeCutscene.style === "surgeon") {
         ctx.font = "900 58px sans-serif";
@@ -12012,7 +13131,7 @@ function renderArena() {
 
       ctx.font = "700 18px Orbitron, sans-serif";
       ctx.fillStyle = activeCutscene.color;
-      ctx.fillText(t("chargingSecret"), WORLD_WIDTH / 2, (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown" || activeCutscene.style === "necromancer") ? 168 : WORLD_HEIGHT / 2 + 5);
+      ctx.fillText(t("chargingSecret"), WORLD_WIDTH / 2, (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown" || activeCutscene.style === "necromancer" || activeCutscene.style === "prism") ? 168 : WORLD_HEIGHT / 2 + 5);
     }
     ctx.restore();
   }
