@@ -133,12 +133,20 @@ function readPublicFirebaseConfig(): Record<string, string> | null {
       appId: String(parsed.appId || ''),
       apiKey: String(parsed.apiKey || ''),
       authDomain: String(parsed.authDomain || ''),
+      firestoreDatabaseId: String(parsed.firestoreDatabaseId || ''),
       storageBucket: String(parsed.storageBucket || ''),
       messagingSenderId: String(parsed.messagingSenderId || ''),
     };
   } catch {
     return null;
   }
+}
+
+function writeJsonAtomic(filePath: string, data: unknown): void {
+  ensureDataDir();
+  const tmpPath = `${filePath}.${process.pid}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(tmpPath, filePath);
 }
 
 const publicFirebaseConfig = readPublicFirebaseConfig();
@@ -418,9 +426,8 @@ function loadAuthAccountsFromDisk(): void {
 
 function saveAuthAccountsToDisk(): void {
   try {
-    ensureDataDir();
     const list = Array.from(authAccounts.values()).slice(0, 5000);
-    fs.writeFileSync(AUTH_FILE, JSON.stringify(list, null, 2), 'utf8');
+    writeJsonAtomic(AUTH_FILE, list);
   } catch {
     // Ignore disk write issues on read-only environments
   }
@@ -456,7 +463,6 @@ function loadSessionsFromDisk(): void {
 
 function saveSessionsToDisk(): void {
   try {
-    ensureDataDir();
     const now = Date.now();
     const list: Array<{token: string; username: string; expiresAt: number}> = [];
     for (const [token, sess] of sessions.entries()) {
@@ -464,7 +470,7 @@ function saveSessionsToDisk(): void {
         list.push({token, username: sess.username, expiresAt: sess.expiresAt});
       }
     }
-    fs.writeFileSync(SESSIONS_FILE, JSON.stringify(list.slice(-5000), null, 2), 'utf8');
+    writeJsonAtomic(SESSIONS_FILE, list.slice(-5000));
   } catch {
     // Ignore disk write issues on read-only environments
   }
@@ -570,9 +576,8 @@ function loadPlayersFromDisk(): void {
 
 function savePlayersToDisk(): void {
   try {
-    ensureDataDir();
     const list = Array.from(players.values()).slice(0, 5000);
-    fs.writeFileSync(PLAYERS_FILE, JSON.stringify(list, null, 2), 'utf8');
+    writeJsonAtomic(PLAYERS_FILE, list);
   } catch {
     // Ignore disk write issues on read-only environments
   }
@@ -597,9 +602,8 @@ function loadGoogleLinksFromDisk(): void {
 
 function saveGoogleLinksToDisk(): void {
   try {
-    ensureDataDir();
     const list = Array.from(googleLinks.entries()).map(([uid, username]) => ({uid, username})).slice(0, 5000);
-    fs.writeFileSync(GOOGLE_LINKS_FILE, JSON.stringify(list, null, 2), 'utf8');
+    writeJsonAtomic(GOOGLE_LINKS_FILE, list);
   } catch {
     // Ignore disk write issues on read-only environments
   }
@@ -805,6 +809,7 @@ async function startServer() {
       const token = issueSessionToken(username);
       res.json({
         ok: true,
+        uid,
         username,
         email,
         isAdmin: username === ADMIN_USERNAME,

@@ -1527,6 +1527,119 @@
       background: rgba(148, 163, 184, 0.25);
     }
 
+    .saved-accounts-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(8, 13, 26, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .saved-accounts-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7dd3fc;
+    }
+
+    .saved-accounts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 132px;
+      overflow-y: auto;
+    }
+
+    .saved-acc-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .saved-acc-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      cursor: pointer;
+      text-align: left;
+      font-family: 'Rajdhani', sans-serif;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .saved-acc-btn:hover {
+      border-color: #38bdf8;
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .saved-acc-btn.active {
+      border-color: rgba(56, 189, 248, 0.8);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.22);
+    }
+
+    .saved-acc-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .saved-acc-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .saved-acc-sub {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .saved-acc-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      flex-shrink: 0;
+    }
+
+    .saved-acc-badge.google {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border-color: rgba(226, 232, 240, 0.4);
+    }
+
+    .saved-acc-del {
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(127, 29, 29, 0.35);
+      color: #fca5a5;
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .saved-acc-del:hover {
+      background: rgba(185, 28, 28, 0.55);
+    }
+
     /* Cozy Futuristic Animated Background & Home Hub */
     #home-menu-screen {
       flex: 1;
@@ -2420,6 +2533,11 @@
       <div style="text-align:center;">
         <div style="font-family:'Orbitron',sans-serif; font-weight:900; font-size:1.3rem; color:#38bdf8; letter-spacing:1px;">STICKMAN ARENA</div>
         <div id="auth-subtitle" style="font-size:0.92rem; color:#94a3b8; font-weight:700; margin-top:3px;">Login & Player Name</div>
+      </div>
+
+      <div id="saved-accounts-box" class="saved-accounts-box" style="display:none;">
+        <div class="saved-accounts-title" id="saved-accounts-title">Saved Accounts</div>
+        <div class="saved-accounts-list" id="saved-accounts-list"></div>
       </div>
 
       <button type="button" class="auth-google-btn" id="btn-auth-google" onclick="handleGoogleLoginClick()">
@@ -3626,10 +3744,88 @@ function loadAccounts() {
   }
 }
 
+const VAULT_DB_NAME = "stickman_arena_vault_v1";
+const VAULT_STORE = "vault";
+let cloudSyncTimer = null;
+let lastCloudSyncUser = "";
+
+function openVaultDb() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") {
+      reject(new Error("No IndexedDB"));
+      return;
+    }
+    const req = indexedDB.open(VAULT_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(VAULT_STORE)) {
+        db.createObjectStore(VAULT_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error("IndexedDB error"));
+  });
+}
+
+function mirrorAccountsToVault(accounts, guestProfile = null) {
+  openVaultDb().then(db => {
+    try {
+      const tx = db.transaction(VAULT_STORE, "readwrite");
+      const store = tx.objectStore(VAULT_STORE);
+      store.put(JSON.parse(JSON.stringify(accounts || {})), "accounts");
+      if (guestProfile) {
+        store.put(JSON.parse(JSON.stringify(guestProfile)), "guest");
+      }
+    } catch (e) {}
+  }).catch(() => {});
+}
+
+async function restoreAccountsFromVaultOnBoot() {
+  try {
+    const db = await openVaultDb();
+    const readKey = key => new Promise(resolve => {
+      const tx = db.transaction(VAULT_STORE, "readonly");
+      const req = tx.objectStore(VAULT_STORE).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+    const [vaultAccounts, vaultGuest] = await Promise.all([readKey("accounts"), readKey("guest")]);
+    if (vaultAccounts && typeof vaultAccounts === "object") {
+      const localAccounts = loadAccounts();
+      let changed = false;
+      Object.entries(vaultAccounts).forEach(([uname, vAcc]) => {
+        if (!vAcc || typeof vAcc !== "object") return;
+        const lAcc = localAccounts[uname];
+        const vTime = Number(vAcc.profile?.profileUpdatedAt) || 0;
+        const lTime = Number(lAcc?.profile?.profileUpdatedAt) || 0;
+        if (!lAcc || vTime > lTime) {
+          localAccounts[uname] = JSON.parse(JSON.stringify(vAcc));
+          changed = true;
+        }
+      });
+      if (changed) {
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(localAccounts));
+        if (currentLogin && localAccounts[currentLogin]?.profile) {
+          saveData = mergeServerProfile(localAccounts[currentLogin].profile, saveData, currentLogin);
+          renderMenu();
+        }
+      }
+    }
+    if (vaultGuest && !localStorage.getItem(GUEST_SAVE_KEY)) {
+      localStorage.setItem(GUEST_SAVE_KEY, JSON.stringify(vaultGuest));
+      if (!currentLogin) {
+        saveData = loadGuestSaveOnly();
+        renderMenu();
+      }
+    }
+  } catch (e) {}
+}
+
 function saveAccounts(accounts) {
   try {
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
   } catch (e) {}
+  mirrorAccountsToVault(accounts);
 }
 
 function hashPassword(str) {
@@ -3763,8 +3959,220 @@ function loadSave() {
   }
 }
 
+function buildSanitizedFirestoreProfile(uid, raw, loginKey) {
+  const cleanUser = sanitizeUserKey(loginKey || raw.username || "") || `p_${String(uid).slice(0, 12).toLowerCase()}`;
+  const cleanName = String(raw.playerName || cleanUser).trim().slice(0, 24) || cleanUser;
+  const cleanAvatar = String(raw.avatarFighter || "red").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 24) || "red";
+  const wins = Math.max(0, Math.min(9999999, Math.floor(Number(raw.wins) || 0)));
+  const losses = Math.max(0, Math.min(9999999, Math.floor(Number(raw.losses) || 0)));
+  const matchesPlayed = Math.max(wins + losses, Math.min(9999999, Math.floor(Number(raw.matchesPlayed) || 0)));
+  const unlockedFighters = (Array.isArray(raw.unlockedFighters) ? raw.unlockedFighters : ["red"]).filter(x => typeof x === "string" && x).slice(0, 32);
+  if (unlockedFighters.length === 0) unlockedFighters.push("red");
+  const unlockedZones = (Array.isArray(raw.unlockedZones) ? raw.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"]).filter(x => typeof x === "string" && x).slice(0, 24);
+  const upgrades = {};
+  if (raw.upgrades && typeof raw.upgrades === "object") {
+    Object.entries(raw.upgrades).slice(0, 32).forEach(([k, v]) => {
+      if (typeof k === "string" && k) upgrades[k.slice(0, 24)] = Math.max(0, Math.min(10, Math.floor(Number(v) || 0)));
+    });
+  }
+  const friends = (Array.isArray(raw.friends) ? raw.friends : []).filter(f => f && typeof f === "object").slice(0, 100).map(f => ({
+    username: String(f.username || "").slice(0, 24),
+    playerName: String(f.playerName || f.username || "").slice(0, 24),
+    wins: Math.max(0, Math.min(9999999, Math.floor(Number(f.wins) || 0)))
+  }));
+  const appliedAdjIds = (Array.isArray(raw.appliedAdjIds) ? raw.appliedAdjIds : []).filter(x => typeof x === "string").slice(-100);
+  const lang = String(raw.lang || "en").trim().slice(0, 8);
+  return {
+    ownerId: uid,
+    username: cleanUser.slice(0, 24),
+    playerName: cleanName,
+    avatarFighter: cleanAvatar,
+    bio: String(raw.bio || "").replace(/[\r\n\t]+/g, " ").trim().slice(0, 140),
+    wins,
+    losses,
+    matchesPlayed,
+    coins: Math.max(0, Math.min(99999999, Math.floor(Number(raw.coins) || 0))),
+    bags: Math.max(0, Math.min(999999, Math.floor(Number(raw.bags) || 0))),
+    unlockedFighters,
+    unlockedZones,
+    upgrades,
+    highestRankClaimed: Math.max(0, Math.min(25, Math.floor(Number(raw.highestRankClaimed) || 0))),
+    friends,
+    appliedAdjIds,
+    fatmanFreeGranted: Boolean(raw.fatmanFreeGranted),
+    clownFreeGranted: Boolean(raw.clownFreeGranted),
+    proBags50Granted: Boolean(raw.proBags50Granted),
+    proCoins1000Granted: Boolean(raw.proCoins1000Granted),
+    lang: lang.length >= 2 ? lang : "en",
+    muted: Boolean(raw.muted),
+    musicEnabled: raw.musicEnabled !== false,
+    sfxEnabled: raw.sfxEnabled !== false
+  };
+}
+
+function sendParentFirestoreRequest(type, extra = {}) {
+  if (!isSameOriginParent()) return Promise.resolve({ ok: false, profile: null });
+  return new Promise(resolve => {
+    const requestId = "fs_" + Math.random().toString(36).slice(2, 10);
+    const expectedType = type + "_RESULT";
+    const timeoutId = setTimeout(() => {
+      window.removeEventListener("message", onMsg);
+      resolve({ ok: false, profile: null });
+    }, 8000);
+    function onMsg(event) {
+      if (event.origin !== window.location.origin) return;
+      const payload = event.data;
+      if (!payload || typeof payload !== "object" || payload.type !== expectedType || payload.requestId !== requestId) return;
+      clearTimeout(timeoutId);
+      window.removeEventListener("message", onMsg);
+      resolve(payload);
+    }
+    window.addEventListener("message", onMsg);
+    window.parent.postMessage({ type, requestId, ...extra }, window.location.origin);
+  });
+}
+
+async function loadFirestoreProfile() {
+  try {
+    if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.auth.currentUser && preloadedGoogleSdk.fs) {
+      const uid = preloadedGoogleSdk.auth.currentUser.uid;
+      const fs = preloadedGoogleSdk.fs;
+      const snap = await fs.getDoc(fs.doc(fs.db, "users", uid));
+      if (!snap.exists()) return null;
+      const data = snap.data();
+      const createdAt = data.createdAt && typeof data.createdAt.toMillis === "function" ? data.createdAt.toMillis() : Date.now();
+      const updatedAt = data.updatedAt && typeof data.updatedAt.toMillis === "function" ? data.updatedAt.toMillis() : createdAt;
+      return { ...data, createdAt, profileUpdatedAt: updatedAt };
+    }
+    const bridgeRes = await sendParentFirestoreRequest("STICKMAN_FIRESTORE_LOAD");
+    return bridgeRes && bridgeRes.ok ? bridgeRes.profile || null : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function saveFirestoreProfile(profileObj, loginKey) {
+  try {
+    if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.auth.currentUser && preloadedGoogleSdk.fs) {
+      const uid = preloadedGoogleSdk.auth.currentUser.uid;
+      const fs = preloadedGoogleSdk.fs;
+      const payload = buildSanitizedFirestoreProfile(uid, profileObj, loginKey);
+      const userRef = fs.doc(fs.db, "users", uid);
+      const userSnap = await fs.getDoc(userRef);
+      if (userSnap.exists()) {
+        const { ownerId: _o, ...updatable } = payload;
+        await fs.updateDoc(userRef, { ...updatable, updatedAt: fs.serverTimestamp() });
+      } else {
+        await fs.setDoc(userRef, { ...payload, createdAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp() });
+      }
+
+      const pubPayload = {
+        ownerId: payload.ownerId,
+        username: payload.username,
+        playerName: payload.playerName,
+        avatarFighter: payload.avatarFighter,
+        bio: payload.bio,
+        wins: payload.wins,
+        losses: payload.losses,
+        matchesPlayed: payload.matchesPlayed,
+        unlockedFighters: payload.unlockedFighters
+      };
+      const pubRef = fs.doc(fs.db, "publicPlayers", uid);
+      const pubSnap = await fs.getDoc(pubRef);
+      if (pubSnap.exists()) {
+        const { ownerId: _po, ...pubUpdatable } = pubPayload;
+        await fs.updateDoc(pubRef, { ...pubUpdatable, updatedAt: fs.serverTimestamp() });
+      } else {
+        await fs.setDoc(pubRef, { ...pubPayload, createdAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp() });
+      }
+      return true;
+    }
+    if (isSameOriginParent()) {
+      const cleanUser = sanitizeUserKey(loginKey || profileObj.username || "");
+      const bridgeRes = await sendParentFirestoreRequest("STICKMAN_FIRESTORE_SAVE", {
+        profile: { ...profileObj, username: cleanUser }
+      });
+      return Boolean(bridgeRes && bridgeRes.ok);
+    }
+  } catch (e) {}
+  return false;
+}
+
+async function flushAccountCloudSync(keepalive = false) {
+  if (!currentLogin) return;
+  const loginSnap = currentLogin;
+  const profileSnap = JSON.parse(JSON.stringify(saveData));
+  const clean = sanitizeUserKey(loginSnap);
+  if (clean.length < 2) return;
+
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (clean === ADMIN_LOGIN && adminBearerToken) {
+      headers.Authorization = "Bearer " + adminBearerToken;
+    } else if (authBearerToken) {
+      headers.Authorization = "Bearer " + authBearerToken;
+    }
+    const payload = {
+      username: clean,
+      playerName: profileSnap.playerName || clean,
+      wins: Number(profileSnap.wins) || 0,
+      roomCode: typeof activeRoomCode === "string" ? activeRoomCode : "",
+      touchLastSeen: !keepalive,
+      coins: Number(profileSnap.coins) || 0,
+      bags: Number(profileSnap.bags) || 0,
+      unlockedFighters: Array.isArray(profileSnap.unlockedFighters) ? profileSnap.unlockedFighters : ["red"],
+      profile: {
+        playerName: profileSnap.playerName || clean,
+        avatarFighter: profileSnap.avatarFighter || "red",
+        bio: profileSnap.bio || "",
+        wins: Number(profileSnap.wins) || 0,
+        losses: Number(profileSnap.losses) || 0,
+        matchesPlayed: Number(profileSnap.matchesPlayed) || 0,
+        coins: Number(profileSnap.coins) || 0,
+        bags: Number(profileSnap.bags) || 0,
+        unlockedFighters: Array.isArray(profileSnap.unlockedFighters) ? profileSnap.unlockedFighters : ["red"],
+        unlockedZones: Array.isArray(profileSnap.unlockedZones) ? profileSnap.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"],
+        upgrades: profileSnap.upgrades || {},
+        highestRankClaimed: Number(profileSnap.highestRankClaimed) || 0,
+        friends: Array.isArray(profileSnap.friends) ? profileSnap.friends : [],
+        appliedAdjIds: Array.isArray(profileSnap.appliedAdjIds) ? profileSnap.appliedAdjIds : [],
+        fatmanFreeGranted: Boolean(profileSnap.fatmanFreeGranted),
+        clownFreeGranted: Boolean(profileSnap.clownFreeGranted),
+        proBags50Granted: Boolean(profileSnap.proBags50Granted),
+        proCoins1000Granted: Boolean(profileSnap.proCoins1000Granted)
+      }
+    };
+    fetch("/api/players/sync", {
+      method: "POST",
+      headers,
+      body: JSON.stringify(payload),
+      keepalive
+    }).catch(() => {});
+  } catch (e) {}
+
+  if (!keepalive) {
+    const accounts = loadAccounts();
+    if (accounts[loginSnap]?.authType === "google") {
+      await saveFirestoreProfile(profileSnap, loginSnap);
+    }
+  }
+}
+
+function scheduleAccountCloudSync() {
+  if (!currentLogin) return;
+  lastCloudSyncUser = currentLogin;
+  if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(() => {
+    cloudSyncTimer = null;
+    if (currentLogin === lastCloudSyncUser) {
+      void flushAccountCloudSync(false);
+    }
+  }, 1200);
+}
+
 function persistSave() {
   try {
+    saveData.profileUpdatedAt = Date.now();
     if (currentLogin) {
       const accounts = loadAccounts();
       const existing = accounts[currentLogin] || { passHash: "", playerName: saveData.playerName || currentLogin, profile: {} };
@@ -3772,8 +4180,10 @@ function persistSave() {
       existing.profile = JSON.parse(JSON.stringify(saveData));
       accounts[currentLogin] = existing;
       saveAccounts(accounts);
+      scheduleAccountCloudSync();
     } else {
       localStorage.setItem(GUEST_SAVE_KEY, JSON.stringify(saveData));
+      mirrorAccountsToVault(loadAccounts(), saveData);
     }
   } catch (e) {}
 }
@@ -3808,32 +4218,55 @@ function mergeServerProfile(serverProfile, localProfile, loginKey) {
 }
 
 async function restoreServerSessionProfile() {
-  if (!currentLogin || !authBearerToken) return;
+  if (!currentLogin) return;
   try {
-    const res = await fetch("/api/auth/status", {
-      headers: { Authorization: "Bearer " + authBearerToken }
-    });
-    if (!res.ok) return;
-    const data = await res.json();
-    if (!data || !data.authenticated || data.username !== currentLogin) {
-      if (data && data.authenticated === false) {
-        authBearerToken = "";
-        adminBearerToken = "";
-        localStorage.removeItem(AUTH_TOKEN_KEY);
+    let serverProfile = null;
+    if (authBearerToken) {
+      const res = await fetch("/api/auth/status", {
+        headers: { Authorization: "Bearer " + authBearerToken }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (!data || !data.authenticated || data.username !== currentLogin) {
+          if (data && data.authenticated === false) {
+            authBearerToken = "";
+            adminBearerToken = "";
+            localStorage.removeItem(AUTH_TOKEN_KEY);
+          }
+        } else {
+          if (data.isAdmin) adminBearerToken = authBearerToken;
+          if (data.profile) serverProfile = data.profile;
+          if (Array.isArray(data.adjustments) && data.adjustments.length > 0) {
+            applyServerAdjustments(data.adjustments);
+          }
+        }
       }
-      return;
     }
-    if (data.isAdmin) adminBearerToken = authBearerToken;
-    if (data.profile) {
-      const accounts = loadAccounts();
-      const acc = accounts[currentLogin];
-      saveData = mergeServerProfile(data.profile, acc && acc.profile ? acc.profile : saveData, currentLogin);
-      persistSave();
+
+    const accounts = loadAccounts();
+    const acc = accounts[currentLogin];
+    let merged = serverProfile
+      ? mergeServerProfile(serverProfile, acc && acc.profile ? acc.profile : saveData, currentLogin)
+      : saveData;
+
+    if (acc?.authType === "google") {
+      await preloadGoogleAuthSdk();
+      const fsProfile = await loadFirestoreProfile();
+      if (fsProfile) {
+        merged = mergeServerProfile(fsProfile, merged, currentLogin);
+      }
+    }
+
+    if (merged !== saveData || serverProfile) {
+      saveData = merged;
+      const nextAccounts = loadAccounts();
+      const curAcc = nextAccounts[currentLogin] || { passHash: "", playerName: saveData.playerName || currentLogin, profile: {} };
+      curAcc.playerName = saveData.playerName || currentLogin;
+      curAcc.profile = JSON.parse(JSON.stringify(saveData));
+      nextAccounts[currentLogin] = curAcc;
+      saveAccounts(nextAccounts);
       renderMenu();
       updateAdminVisibility();
-    }
-    if (Array.isArray(data.adjustments) && data.adjustments.length > 0) {
-      applyServerAdjustments(data.adjustments);
     }
   } catch (e) {}
 }
@@ -3903,15 +4336,26 @@ function preloadGoogleAuthSdk() {
       if (!cfgRes.ok) return null;
       const cfg = await cfgRes.json();
       if (!cfg || !cfg.apiKey || !cfg.projectId) return null;
-      const [{ initializeApp, getApps, getApp }, { getAuth, GoogleAuthProvider, signInWithPopup }] = await Promise.all([
+      const [
+        { initializeApp, getApps, getApp },
+        { getAuth, GoogleAuthProvider, signInWithPopup },
+        { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp }
+      ] = await Promise.all([
         import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
-        import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js")
+        import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js")
       ]);
       const fbApp = getApps().length ? getApp() : initializeApp(cfg);
       const fbAuth = getAuth(fbApp);
+      const db = cfg.firestoreDatabaseId ? getFirestore(fbApp, cfg.firestoreDatabaseId) : getFirestore(fbApp);
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
-      preloadedGoogleSdk = { auth: fbAuth, provider, signInWithPopup };
+      preloadedGoogleSdk = {
+        auth: fbAuth,
+        provider,
+        signInWithPopup,
+        fs: { db, doc, getDoc, setDoc, updateDoc, serverTimestamp }
+      };
       return preloadedGoogleSdk;
     } catch (e) {
       return null;
@@ -3920,6 +4364,75 @@ function preloadGoogleAuthSdk() {
     }
   })();
   return googleSdkPreloadPromise;
+}
+
+function renderSavedAccountsList() {
+  const box = document.getElementById("saved-accounts-box");
+  const listEl = document.getElementById("saved-accounts-list");
+  if (!box || !listEl) return;
+  const accounts = loadAccounts();
+  const entries = Object.entries(accounts).filter(([uname, acc]) => uname && acc && typeof acc === "object");
+  if (entries.length === 0) {
+    box.style.display = "none";
+    listEl.innerHTML = "";
+    return;
+  }
+  entries.sort((a, b) => (Number(b[1]?.profile?.profileUpdatedAt) || 0) - (Number(a[1]?.profile?.profileUpdatedAt) || 0));
+  box.style.display = "flex";
+  listEl.innerHTML = entries.map(([uname, acc]) => {
+    const prof = acc.profile || {};
+    const displayName = escapeHtml(acc.playerName || prof.playerName || uname);
+    const wins = Math.max(0, Math.floor(Number(prof.wins) || 0));
+    const coins = Math.max(0, Math.floor(Number(prof.coins) || 0));
+    const isGoogle = acc.authType === "google" || (!acc.passHash && Boolean(acc.uid));
+    const badgeLabel = isGoogle ? "Google" : "Saved";
+    const activeCls = currentLogin === uname ? " active" : "";
+    return `
+      <div class="saved-acc-row">
+        <button type="button" class="saved-acc-btn${activeCls}" onclick="selectSavedAccount('${escapeHtml(uname)}')">
+          <div class="saved-acc-meta">
+            <span class="saved-acc-name">${displayName} <span style="color:#7dd3fc; font-weight:700;">@${escapeHtml(uname)}</span></span>
+            <span class="saved-acc-sub">🏆 ${wins} • 🪙 ${coins}</span>
+          </div>
+          <span class="saved-acc-badge${isGoogle ? " google" : ""}">${badgeLabel}</span>
+        </button>
+        <button type="button" class="saved-acc-del" title="Remove saved account from device" onclick="forgetSavedAccount(event, '${escapeHtml(uname)}')">×</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function selectSavedAccount(username) {
+  const accounts = loadAccounts();
+  const acc = accounts[username];
+  if (!acc) return;
+  const isGoogle = acc.authType === "google" || (!acc.passHash && Boolean(acc.uid));
+  const loginInput = document.getElementById("auth-login-input");
+  const passInput = document.getElementById("auth-pass-input");
+  const nickInput = document.getElementById("auth-nick-input");
+  if (loginInput) loginInput.value = username;
+  if (nickInput) nickInput.value = acc.playerName || acc.profile?.playerName || username;
+  if (isGoogle) {
+    handleGoogleLoginClick();
+  } else if (passInput) {
+    passInput.value = "";
+    passInput.focus();
+  }
+}
+
+function forgetSavedAccount(event, username) {
+  if (event) event.stopPropagation();
+  const accounts = loadAccounts();
+  delete accounts[username];
+  saveAccounts(accounts);
+  if (currentLogin === username) {
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    currentLogin = null;
+    authBearerToken = "";
+    adminBearerToken = "";
+  }
+  renderSavedAccountsList();
 }
 
 function openAuthModal(prefillCurrent = false) {
@@ -3935,6 +4448,7 @@ function openAuthModal(prefillCurrent = false) {
   if (orEl) orEl.textContent = t("authOrDivider");
   setAuthSubmitting(false);
   preloadGoogleAuthSdk();
+  renderSavedAccountsList();
 
   const errEl = document.getElementById("auth-error-msg");
   errEl.style.display = "none";
@@ -4082,6 +4596,7 @@ async function handleLoginSubmit() {
     }
 
     accounts[login] = {
+      authType: "password",
       passHash: hashPassword(pass),
       playerName: merged.playerName || login,
       profile: JSON.parse(JSON.stringify(merged))
@@ -4093,6 +4608,7 @@ async function handleLoginSubmit() {
     saveData = merged;
     persistSave();
     ensureFriendPresence();
+    void flushAccountCloudSync(false);
     if (typeof updateAdminVisibility === "function") updateAdminVisibility();
     closeAuthModal();
     renderMenu();
@@ -4172,6 +4688,7 @@ async function handleRegisterSubmit() {
     freshProfile.sfxEnabled = saveData.sfxEnabled;
 
     accounts[login] = {
+      authType: "password",
       passHash: hashPassword(pass),
       playerName: freshProfile.playerName,
       profile: JSON.parse(JSON.stringify(freshProfile))
@@ -4183,6 +4700,7 @@ async function handleRegisterSubmit() {
     saveData = freshProfile;
     persistSave();
     ensureFriendPresence();
+    void flushAccountCloudSync(false);
     if (typeof updateAdminVisibility === "function") updateAdminVisibility();
     closeAuthModal();
     renderMenu();
@@ -4237,6 +4755,7 @@ async function handleGoogleLoginClick() {
         popupRes = {
           ok: true,
           idToken,
+          uid: cred.user.uid,
           email: cred.user.email || "",
           displayName: cred.user.displayName || ""
         };
@@ -4254,6 +4773,7 @@ async function handleGoogleLoginClick() {
         popupRes = {
           ok: true,
           idToken,
+          uid: cred.user.uid,
           email: cred.user.email || "",
           displayName: cred.user.displayName || ""
         };
@@ -4289,8 +4809,12 @@ async function handleGoogleLoginClick() {
     const accounts = loadAccounts();
     const acc = accounts[login];
     const existingLocalProfile = acc && acc.profile ? acc.profile : null;
-    const merged = mergeServerProfile(data.profile || null, existingLocalProfile, login);
-    if (!existingLocalProfile) {
+    const fsProfile = await loadFirestoreProfile();
+    let merged = mergeServerProfile(data.profile || null, existingLocalProfile, login);
+    if (fsProfile) {
+      merged = mergeServerProfile(fsProfile, merged, login);
+    }
+    if (!existingLocalProfile && !fsProfile) {
       merged.lang = saveData.lang;
       merged.muted = saveData.muted;
       merged.musicEnabled = saveData.musicEnabled;
@@ -4302,6 +4826,8 @@ async function handleGoogleLoginClick() {
     }
 
     accounts[login] = {
+      authType: "google",
+      uid: data.uid || popupRes.uid || acc?.uid || "",
       passHash: acc?.passHash || "",
       playerName: merged.playerName || login,
       profile: JSON.parse(JSON.stringify(merged))
@@ -4313,6 +4839,7 @@ async function handleGoogleLoginClick() {
     saveData = merged;
     persistSave();
     ensureFriendPresence();
+    void flushAccountCloudSync(false);
     if (typeof updateAdminVisibility === "function") updateAdminVisibility();
     closeAuthModal();
     renderMenu();
@@ -4333,8 +4860,13 @@ function continueAsGuest() {
   if (!matchActive) showHomeMenu();
 }
 
-function logoutAccount() {
+async function logoutAccount() {
   persistSave();
+  if (cloudSyncTimer) {
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = null;
+  }
+  await flushAccountCloudSync(false);
   const tok = authBearerToken || adminBearerToken;
   if (tok) {
     try {
@@ -4377,6 +4909,20 @@ function logoutAccount() {
   renderMenu();
   openAuthModal(false);
 }
+
+window.addEventListener("pagehide", () => {
+  persistSave();
+  void flushAccountCloudSync(true);
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && currentLogin) {
+    persistSave();
+    void flushAccountCloudSync(true);
+  }
+});
+
+void restoreAccountsFromVaultOnBoot();
 
 function t(key) {
   const dict = I18N[saveData.lang] || I18N.en;

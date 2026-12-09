@@ -1,0 +1,168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && request.auth.token.email == 'azamatovamiralibek2013@gmail.com';
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'ownerId', 'username', 'playerName', 'avatarFighter', 'bio',
+          'wins', 'losses', 'matchesPlayed', 'coins', 'bags',
+          'unlockedFighters', 'unlockedZones', 'upgrades', 'highestRankClaimed',
+          'friends', 'appliedAdjIds', 'fatmanFreeGranted', 'clownFreeGranted',
+          'proBags50Granted', 'proCoins1000Granted', 'lang', 'muted',
+          'musicEnabled', 'sfxEnabled', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'username', 'playerName', 'avatarFighter', 'bio',
+          'wins', 'losses', 'matchesPlayed', 'coins', 'bags',
+          'unlockedFighters', 'unlockedZones', 'upgrades', 'highestRankClaimed',
+          'friends', 'appliedAdjIds', 'fatmanFreeGranted', 'clownFreeGranted',
+          'proBags50Granted', 'proCoins1000Granted', 'lang', 'muted',
+          'musicEnabled', 'sfxEnabled', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 24 && data.username.matches('^[a-z0-9_-]{2,24}$')
+        && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 24
+        && data.avatarFighter is string && data.avatarFighter.size() >= 1 && data.avatarFighter.size() <= 24 && data.avatarFighter.matches('^[a-z0-9_-]{1,24}$')
+        && data.bio is string && data.bio.size() <= 140
+        && data.wins is int && data.wins >= 0 && data.wins <= 9999999
+        && data.losses is int && data.losses >= 0 && data.losses <= 9999999
+        && data.matchesPlayed is int && data.matchesPlayed >= 0 && data.matchesPlayed <= 9999999
+        && data.coins is int && data.coins >= 0 && data.coins <= 99999999
+        && data.bags is int && data.bags >= 0 && data.bags <= 999999
+        && data.unlockedFighters is list && data.unlockedFighters.size() <= 32 && (data.unlockedFighters.size() == 0 || data.unlockedFighters[0] is string)
+        && data.unlockedZones is list && data.unlockedZones.size() <= 24 && (data.unlockedZones.size() == 0 || data.unlockedZones[0] is string)
+        && data.upgrades is map && data.upgrades.size() <= 32
+        && data.highestRankClaimed is int && data.highestRankClaimed >= 0 && data.highestRankClaimed <= 25
+        && data.friends is list && data.friends.size() <= 100 && (data.friends.size() == 0 || data.friends[0] is map)
+        && data.appliedAdjIds is list && data.appliedAdjIds.size() <= 100 && (data.appliedAdjIds.size() == 0 || data.appliedAdjIds[0] is string)
+        && data.fatmanFreeGranted is bool
+        && data.clownFreeGranted is bool
+        && data.proBags50Granted is bool
+        && data.proCoins1000Granted is bool
+        && data.lang is string && data.lang.size() >= 2 && data.lang.size() <= 8
+        && data.muted is bool
+        && data.musicEnabled is bool
+        && data.sfxEnabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicPlayer(data) {
+      return data.keys().hasAll([
+          'ownerId', 'username', 'playerName', 'avatarFighter', 'bio',
+          'wins', 'losses', 'matchesPlayed', 'unlockedFighters',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'username', 'playerName', 'avatarFighter', 'bio',
+          'wins', 'losses', 'matchesPlayed', 'unlockedFighters',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 24 && data.username.matches('^[a-z0-9_-]{2,24}$')
+        && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 24
+        && data.avatarFighter is string && data.avatarFighter.size() >= 1 && data.avatarFighter.size() <= 24 && data.avatarFighter.matches('^[a-z0-9_-]{1,24}$')
+        && data.bio is string && data.bio.size() <= 140
+        && data.wins is int && data.wins >= 0 && data.wins <= 9999999
+        && data.losses is int && data.losses >= 0 && data.losses <= 9999999
+        && data.matchesPlayed is int && data.matchesPlayed >= 0 && data.matchesPlayed <= 9999999
+        && data.unlockedFighters is list && data.unlockedFighters.size() <= 32 && (data.unlockedFighters.size() == 0 || data.unlockedFighters[0] is string)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || resource.data.ownerId == request.auth.uid);
+      allow create: if isEmailVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && (
+          isAdmin()
+          || (
+            isOwner(userId)
+            && incoming().ownerId == existing().ownerId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'username', 'playerName', 'avatarFighter', 'bio',
+              'wins', 'losses', 'matchesPlayed', 'coins', 'bags',
+              'unlockedFighters', 'unlockedZones', 'upgrades', 'highestRankClaimed',
+              'friends', 'appliedAdjIds', 'fatmanFreeGranted', 'clownFreeGranted',
+              'proBags50Granted', 'proCoins1000Granted', 'lang', 'muted',
+              'musicEnabled', 'sfxEnabled', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isEmailVerified() && isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    match /publicPlayers/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.ownerId is string;
+      allow create: if isEmailVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPublicPlayer(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified()
+        && isValidId(userId)
+        && isValidPublicPlayer(incoming())
+        && (
+          isAdmin()
+          || (
+            isOwner(userId)
+            && incoming().ownerId == existing().ownerId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'username', 'playerName', 'avatarFighter', 'bio',
+              'wins', 'losses', 'matchesPlayed', 'unlockedFighters', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isEmailVerified() && isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+  }
+}

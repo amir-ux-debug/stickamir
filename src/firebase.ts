@@ -6,13 +6,87 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
+import {
+  doc,
+  getDoc,
+  getDocFromServer,
+  getFirestore,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
+  updateDoc,
+} from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+export enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+export interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null,
+): never {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo:
+        auth.currentUser?.providerData?.map(provider => ({
+          providerId: provider.providerId,
+          email: provider.email,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+async function testConnection() {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration.');
+    }
+  }
+}
+void testConnection();
 
 export interface GooglePopupResult {
   idToken: string;
@@ -60,4 +134,185 @@ export async function signInWithGooglePopup(): Promise<GooglePopupResult> {
 
 export async function signOutGoogle(): Promise<void> {
   await signOut(auth);
+}
+
+const knownUserDocs = new Set<string>();
+const knownPublicDocs = new Set<string>();
+
+function sanitizeFirestoreProfilePayload(uid: string, raw: Record<string, unknown>) {
+  const cleanUser =
+    typeof raw.username === 'string'
+      ? raw.username.trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_-]/g, '').slice(0, 24)
+      : '';
+  const username = cleanUser.length >= 2 ? cleanUser : `p_${uid.slice(0, 12).toLowerCase()}`;
+  const rawName = typeof raw.playerName === 'string' ? raw.playerName.trim().slice(0, 24) : '';
+  const playerName = rawName || username;
+  const rawAvatar =
+    typeof raw.avatarFighter === 'string'
+      ? raw.avatarFighter.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24)
+      : '';
+  const avatarFighter = rawAvatar || 'red';
+  const bio = typeof raw.bio === 'string' ? raw.bio.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 140) : '';
+  const wins = Math.max(0, Math.min(9_999_999, Math.floor(Number(raw.wins) || 0)));
+  const losses = Math.max(0, Math.min(9_999_999, Math.floor(Number(raw.losses) || 0)));
+  const matchesPlayed = Math.max(wins + losses, Math.min(9_999_999, Math.floor(Number(raw.matchesPlayed) || 0)));
+  const coins = Math.max(0, Math.min(99_999_999, Math.floor(Number(raw.coins) || 0)));
+  const bags = Math.max(0, Math.min(999_999, Math.floor(Number(raw.bags) || 0)));
+  const unlockedFighters = Array.isArray(raw.unlockedFighters)
+    ? raw.unlockedFighters.filter((x): x is string => typeof x === 'string' && x.length > 0).slice(0, 32)
+    : ['red'];
+  if (unlockedFighters.length === 0) unlockedFighters.push('red');
+  const unlockedZones = Array.isArray(raw.unlockedZones)
+    ? raw.unlockedZones.filter((x): x is string => typeof x === 'string' && x.length > 0).slice(0, 24)
+    : ['zone1', 'zone4', 'desert', 'graveyard', 'castle', 'crystal_cave'];
+
+  const upgrades: Record<string, number> = {};
+  if (raw.upgrades && typeof raw.upgrades === 'object') {
+    for (const [k, v] of Object.entries(raw.upgrades as Record<string, unknown>).slice(0, 32)) {
+      if (typeof k === 'string' && k) {
+        upgrades[k.slice(0, 24)] = Math.max(0, Math.min(10, Math.floor(Number(v) || 0)));
+      }
+    }
+  }
+
+  const highestRankClaimed = Math.max(0, Math.min(25, Math.floor(Number(raw.highestRankClaimed) || 0)));
+  const friends = Array.isArray(raw.friends)
+    ? raw.friends
+        .filter((f): f is Record<string, unknown> => Boolean(f && typeof f === 'object'))
+        .slice(0, 100)
+        .map(f => ({
+          username: String(f.username || '').slice(0, 24),
+          playerName: String(f.playerName || f.username || '').slice(0, 24),
+          wins: Math.max(0, Math.min(9_999_999, Math.floor(Number(f.wins) || 0))),
+        }))
+    : [];
+  const appliedAdjIds = Array.isArray(raw.appliedAdjIds)
+    ? raw.appliedAdjIds.filter((x): x is string => typeof x === 'string').slice(-100)
+    : [];
+  const langRaw = typeof raw.lang === 'string' ? raw.lang.trim().slice(0, 8) : 'en';
+  const lang = langRaw.length >= 2 ? langRaw : 'en';
+
+  return {
+    ownerId: uid,
+    username,
+    playerName,
+    avatarFighter,
+    bio,
+    wins,
+    losses,
+    matchesPlayed,
+    coins,
+    bags,
+    unlockedFighters,
+    unlockedZones,
+    upgrades,
+    highestRankClaimed,
+    friends,
+    appliedAdjIds,
+    fatmanFreeGranted: Boolean(raw.fatmanFreeGranted),
+    clownFreeGranted: Boolean(raw.clownFreeGranted),
+    proBags50Granted: Boolean(raw.proBags50Granted),
+    proCoins1000Granted: Boolean(raw.proCoins1000Granted),
+    lang,
+    muted: Boolean(raw.muted),
+    musicEnabled: raw.musicEnabled !== false,
+    sfxEnabled: raw.sfxEnabled !== false,
+  };
+}
+
+export async function loadUserProfileFromFirestore(): Promise<Record<string, unknown> | null> {
+  const user = auth.currentUser;
+  if (!user) return null;
+  const docPath = `users/${user.uid}`;
+  try {
+    const ref = doc(db, 'users', user.uid);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return null;
+    knownUserDocs.add(user.uid);
+    const data = snap.data();
+    const createdAtMs = data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : Date.now();
+    const updatedAtMs = data.updatedAt instanceof Timestamp ? data.updatedAt.toMillis() : createdAtMs;
+    return {
+      ...data,
+      createdAt: createdAtMs,
+      profileUpdatedAt: updatedAtMs,
+    };
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, docPath);
+  }
+}
+
+export async function saveUserProfileToFirestore(rawProfile: Record<string, unknown>): Promise<boolean> {
+  const user = auth.currentUser;
+  if (!user) return false;
+  const payload = sanitizeFirestoreProfilePayload(user.uid, rawProfile);
+  const userDocPath = `users/${user.uid}`;
+  const userRef = doc(db, 'users', user.uid);
+
+  try {
+    let exists = knownUserDocs.has(user.uid);
+    if (!exists) {
+      const snap = await getDoc(userRef);
+      exists = snap.exists();
+      if (exists) knownUserDocs.add(user.uid);
+    }
+
+    if (exists) {
+      const { ownerId: _ownerId, ...updatable } = payload;
+      await updateDoc(userRef, {
+        ...updatable,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(userRef, {
+        ...payload,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      knownUserDocs.add(user.uid);
+    }
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, userDocPath);
+  }
+
+  const publicDocPath = `publicPlayers/${user.uid}`;
+  const publicRef = doc(db, 'publicPlayers', user.uid);
+  const publicPayload = {
+    ownerId: payload.ownerId,
+    username: payload.username,
+    playerName: payload.playerName,
+    avatarFighter: payload.avatarFighter,
+    bio: payload.bio,
+    wins: payload.wins,
+    losses: payload.losses,
+    matchesPlayed: payload.matchesPlayed,
+    unlockedFighters: payload.unlockedFighters,
+  };
+
+  try {
+    let pubExists = knownPublicDocs.has(user.uid);
+    if (!pubExists) {
+      const pubSnap = await getDoc(publicRef);
+      pubExists = pubSnap.exists();
+      if (pubExists) knownPublicDocs.add(user.uid);
+    }
+    if (pubExists) {
+      const { ownerId: _ownerId, ...pubUpdatable } = publicPayload;
+      await updateDoc(publicRef, {
+        ...pubUpdatable,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(publicRef, {
+        ...publicPayload,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      knownPublicDocs.add(user.uid);
+    }
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, publicDocPath);
+  }
+
+  return true;
 }

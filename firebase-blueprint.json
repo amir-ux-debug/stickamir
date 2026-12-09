@@ -1,0 +1,230 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Persistent player account profile and progression data owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-z0-9_-]{2,24}$",
+          "description": "Unique lowercase player handle."
+        },
+        "playerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "In-game display nickname."
+        },
+        "avatarFighter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[a-z0-9_-]{1,24}$",
+          "description": "Selected avatar fighter ID."
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Player profile bio."
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total career wins."
+        },
+        "losses": {
+          "type": "integer",
+          "description": "Total career losses."
+        },
+        "matchesPlayed": {
+          "type": "integer",
+          "description": "Total matches played."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Current coin balance."
+        },
+        "bags": {
+          "type": "integer",
+          "description": "Unopened mystery bags count."
+        },
+        "unlockedFighters": {
+          "type": "array",
+          "description": "List of unlocked fighter IDs."
+        },
+        "unlockedZones": {
+          "type": "array",
+          "description": "List of unlocked arena IDs."
+        },
+        "upgrades": {
+          "type": "object",
+          "description": "Map of fighter ID to upgrade level (0-10)."
+        },
+        "highestRankClaimed": {
+          "type": "integer",
+          "description": "Highest claimed rank tier."
+        },
+        "friends": {
+          "type": "array",
+          "description": "Saved friends list."
+        },
+        "appliedAdjIds": {
+          "type": "array",
+          "description": "Applied server adjustment IDs."
+        },
+        "fatmanFreeGranted": {
+          "type": "boolean"
+        },
+        "clownFreeGranted": {
+          "type": "boolean"
+        },
+        "proBags50Granted": {
+          "type": "boolean"
+        },
+        "proCoins1000Granted": {
+          "type": "boolean"
+        },
+        "lang": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 8
+        },
+        "muted": {
+          "type": "boolean"
+        },
+        "musicEnabled": {
+          "type": "boolean"
+        },
+        "sfxEnabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last save."
+        }
+      },
+      "required": [
+        "ownerId",
+        "username",
+        "playerName",
+        "avatarFighter",
+        "bio",
+        "wins",
+        "losses",
+        "matchesPlayed",
+        "coins",
+        "bags",
+        "unlockedFighters",
+        "unlockedZones",
+        "upgrades",
+        "highestRankClaimed",
+        "friends",
+        "appliedAdjIds",
+        "fatmanFreeGranted",
+        "clownFreeGranted",
+        "proBags50Granted",
+        "proCoins1000Granted",
+        "lang",
+        "muted",
+        "musicEnabled",
+        "sfxEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicPlayer": {
+      "title": "PublicPlayer",
+      "description": "Publicly visible non-PII fighter card for matchmaking and friend search.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-z0-9_-]{2,24}$"
+        },
+        "playerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "avatarFighter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[a-z0-9_-]{1,24}$"
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "wins": {
+          "type": "integer"
+        },
+        "losses": {
+          "type": "integer"
+        },
+        "matchesPlayed": {
+          "type": "integer"
+        },
+        "unlockedFighters": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "username",
+        "playerName",
+        "avatarFighter",
+        "bio",
+        "wins",
+        "losses",
+        "matchesPlayed",
+        "unlockedFighters",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private persistent player account profiles keyed by Firebase Auth UID."
+    },
+    "/publicPlayers/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PublicPlayer"
+      },
+      "description": "Public non-PII player profiles for friend lookups and leaderboards."
+    }
+  }
+}

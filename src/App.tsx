@@ -11,9 +11,14 @@ import {
   Globe,
   Terminal,
 } from 'lucide-react';
-import {signInWithGooglePopup, signOutGoogle} from './firebase';
+import {
+  loadUserProfileFromFirestore,
+  saveUserProfileToFirestore,
+  signInWithGooglePopup,
+  signOutGoogle,
+} from './firebase';
 
-const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=30';
+const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=31';
 
 const README_CONTENT = `# Stickman Arena — Gravitron & Boss Fight
 
@@ -170,6 +175,7 @@ export default function App() {
               type: 'STICKMAN_GOOGLE_LOGIN_RESULT',
               ok: true,
               idToken: result.idToken,
+              uid: result.uid,
               email: result.email,
               displayName: result.displayName,
             },
@@ -182,6 +188,57 @@ export default function App() {
               type: 'STICKMAN_GOOGLE_LOGIN_RESULT',
               ok: false,
               error: message,
+            },
+            window.location.origin,
+          );
+        }
+      } else if (payload.type === 'STICKMAN_FIRESTORE_LOAD') {
+        const targetWin = iframeRef.current?.contentWindow || (event.source as Window | null);
+        try {
+          const profile = await loadUserProfileFromFirestore();
+          targetWin?.postMessage(
+            {
+              type: 'STICKMAN_FIRESTORE_LOAD_RESULT',
+              requestId: payload.requestId || '',
+              ok: true,
+              profile,
+            },
+            window.location.origin,
+          );
+        } catch (err) {
+          targetWin?.postMessage(
+            {
+              type: 'STICKMAN_FIRESTORE_LOAD_RESULT',
+              requestId: payload.requestId || '',
+              ok: false,
+              error: err instanceof Error ? err.message : 'Failed to load profile from Firestore',
+            },
+            window.location.origin,
+          );
+        }
+      } else if (payload.type === 'STICKMAN_FIRESTORE_SAVE') {
+        const targetWin = iframeRef.current?.contentWindow || (event.source as Window | null);
+        try {
+          const saved = await saveUserProfileToFirestore(
+            payload.profile && typeof payload.profile === 'object'
+              ? (payload.profile as Record<string, unknown>)
+              : {},
+          );
+          targetWin?.postMessage(
+            {
+              type: 'STICKMAN_FIRESTORE_SAVE_RESULT',
+              requestId: payload.requestId || '',
+              ok: saved,
+            },
+            window.location.origin,
+          );
+        } catch (err) {
+          targetWin?.postMessage(
+            {
+              type: 'STICKMAN_FIRESTORE_SAVE_RESULT',
+              requestId: payload.requestId || '',
+              ok: false,
+              error: err instanceof Error ? err.message : 'Failed to save profile to Firestore',
             },
             window.location.origin,
           );
