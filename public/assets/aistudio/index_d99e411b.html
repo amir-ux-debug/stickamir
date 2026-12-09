@@ -4034,6 +4034,10 @@ function sendParentFirestoreRequest(type, extra = {}) {
 
 async function loadFirestoreProfile() {
   try {
+    const parentBridge = getParentFirebaseBridge();
+    if (parentBridge && typeof parentBridge.loadUserProfileFromFirestore === "function") {
+      return await parentBridge.loadUserProfileFromFirestore();
+    }
     if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.auth.currentUser && preloadedGoogleSdk.fs) {
       const uid = preloadedGoogleSdk.auth.currentUser.uid;
       const fs = preloadedGoogleSdk.fs;
@@ -4053,6 +4057,11 @@ async function loadFirestoreProfile() {
 
 async function saveFirestoreProfile(profileObj, loginKey) {
   try {
+    const cleanUser = sanitizeUserKey(loginKey || profileObj.username || "");
+    const parentBridge = getParentFirebaseBridge();
+    if (parentBridge && typeof parentBridge.saveUserProfileToFirestore === "function") {
+      return Boolean(await parentBridge.saveUserProfileToFirestore({ ...profileObj, username: cleanUser }));
+    }
     if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.auth.currentUser && preloadedGoogleSdk.fs) {
       const uid = preloadedGoogleSdk.auth.currentUser.uid;
       const fs = preloadedGoogleSdk.fs;
@@ -4088,7 +4097,6 @@ async function saveFirestoreProfile(profileObj, loginKey) {
       return true;
     }
     if (isSameOriginParent()) {
-      const cleanUser = sanitizeUserKey(loginKey || profileObj.username || "");
       const bridgeRes = await sendParentFirestoreRequest("STICKMAN_FIRESTORE_SAVE", {
         profile: { ...profileObj, username: cleanUser }
       });
@@ -4283,6 +4291,15 @@ function isSameOriginParent() {
   }
 }
 
+function getParentFirebaseBridge() {
+  try {
+    if (isSameOriginParent() && window.parent.__stickmanFirebaseBridge) {
+      return window.parent.__stickmanFirebaseBridge;
+    }
+  } catch (e) {}
+  return null;
+}
+
 function toggleAuthPasswordVisibility() {
   const passInput = document.getElementById("auth-pass-input");
   const btn = document.getElementById("btn-toggle-pass");
@@ -4320,14 +4337,23 @@ function formatClientGoogleAuthError(err) {
       return `Domain (${window.location.hostname}) is not authorized for Google Sign-In.`;
     case "auth/operation-not-allowed":
       return "Google Sign-In is not enabled in Firebase Authentication.";
+    case "auth/account-exists-with-different-credential":
+      return "An account already exists with this email using a different sign-in method.";
+    case "auth/user-disabled":
+      return "This Google account has been disabled.";
     case "auth/network-request-failed":
-      return "Network error while connecting to Google Sign-In.";
-    default:
-      return err && err.message ? err.message : t("googleSignInFailed");
+      return "Network error while connecting to Google Sign-In. Please check your connection.";
+    case "auth/internal-error":
+      return "Google sign-in encountered a temporary browser error. Allow popups/cookies for this site and try again.";
+    default: {
+      const msg = err && err.message ? err.message : t("googleSignInFailed");
+      return code ? `${msg} (${code})` : msg;
+    }
   }
 }
 
 function preloadGoogleAuthSdk() {
+  if (getParentFirebaseBridge()) return Promise.resolve(null);
   if (preloadedGoogleSdk) return Promise.resolve(preloadedGoogleSdk);
   if (googleSdkPreloadPromise) return googleSdkPreloadPromise;
   googleSdkPreloadPromise = (async () => {
@@ -4338,7 +4364,7 @@ function preloadGoogleAuthSdk() {
       if (!cfg || !cfg.apiKey || !cfg.projectId) return null;
       const [
         { initializeApp, getApps, getApp },
-        { getAuth, GoogleAuthProvider, signInWithPopup },
+        { getAuth, GoogleAuthProvider, signInWithPopup, browserPopupRedirectResolver },
         { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp }
       ] = await Promise.all([
         import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
@@ -4347,6 +4373,9 @@ function preloadGoogleAuthSdk() {
       ]);
       const fbApp = getApps().length ? getApp() : initializeApp(cfg);
       const fbAuth = getAuth(fbApp);
+      if (typeof fbAuth.authStateReady === "function") {
+        await fbAuth.authStateReady().catch(() => {});
+      }
       const db = cfg.firestoreDatabaseId ? getFirestore(fbApp, cfg.firestoreDatabaseId) : getFirestore(fbApp);
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
@@ -4354,6 +4383,7 @@ function preloadGoogleAuthSdk() {
         auth: fbAuth,
         provider,
         signInWithPopup,
+        popupResolver: browserPopupRedirectResolver,
         fs: { db, doc, getDoc, setDoc, updateDoc, serverTimestamp }
       };
       return preloadedGoogleSdk;
@@ -4747,10 +4777,21 @@ async function handleGoogleLoginClick() {
 
   try {
     let popupRes = null;
-    if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.provider && preloadedGoogleSdk.signInWithPopup) {
+    let signedInStandaloneUser = null;
+    const parentBridge = getParentFirebaseBridge();
+
+    if (parentBridge && typeof parentBridge.signInWithGooglePopup === "function") {
+      // Synchronous call inside click handler using parent's single bundled Firebase SDK
+      popupRes = await parentBridge.signInWithGooglePopup();
+    } else if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.provider && preloadedGoogleSdk.signInWithPopup) {
       try {
         // Call synchronously on user click so browser preserves popup activation gesture
-        const cred = await preloadedGoogleSdk.signInWithPopup(preloadedGoogleSdk.auth, preloadedGoogleSdk.provider);
+        const cred = await preloadedGoogleSdk.signInWithPopup(
+          preloadedGoogleSdk.auth,
+          preloadedGoogleSdk.provider,
+          preloadedGoogleSdk.popupResolver
+        );
+        signedInStandaloneUser = cred.user;
         const idToken = await cred.user.getIdToken();
         popupRes = {
           ok: true,
@@ -4768,7 +4809,8 @@ async function handleGoogleLoginClick() {
       const sdk = await preloadGoogleAuthSdk();
       if (!sdk) throw new Error(t("googleSignInFailed"));
       try {
-        const cred = await sdk.signInWithPopup(sdk.auth, sdk.provider);
+        const cred = await sdk.signInWithPopup(sdk.auth, sdk.provider, sdk.popupResolver);
+        signedInStandaloneUser = cred.user;
         const idToken = await cred.user.getIdToken();
         popupRes = {
           ok: true,
@@ -4782,15 +4824,38 @@ async function handleGoogleLoginClick() {
       }
     }
 
+    if (!popupRes || !popupRes.idToken) {
+      throw new Error(t("googleSignInFailed"));
+    }
+
     const nickInput = document.getElementById("auth-nick-input")?.value.trim() || "";
     const rawLoginInput = document.getElementById("auth-login-input")?.value || "";
     const preferredUsername = normalizeAuthUsername(rawLoginInput).clean;
-    const { res, data } = await postJsonWithRetry("/api/auth/google", {
+    let { res, data } = await postJsonWithRetry("/api/auth/google", {
       idToken: popupRes.idToken,
       preferredUsername,
       playerName: nickInput,
       googleName: popupRes.displayName || ""
     });
+
+    if (res.status === 401) {
+      let freshToken = null;
+      if (parentBridge && typeof parentBridge.refreshCurrentGoogleIdToken === "function") {
+        freshToken = await parentBridge.refreshCurrentGoogleIdToken(true);
+      } else if (signedInStandaloneUser) {
+        freshToken = await signedInStandaloneUser.getIdToken(true).catch(() => null);
+      }
+      if (freshToken && freshToken !== popupRes.idToken) {
+        const retryRes = await postJsonWithRetry("/api/auth/google", {
+          idToken: freshToken,
+          preferredUsername,
+          playerName: nickInput,
+          googleName: popupRes.displayName || ""
+        });
+        res = retryRes.res;
+        data = retryRes.data;
+      }
+    }
 
     if (!res.ok || !data || !data.token || !data.username) {
       showAuthError((data && data.error) || t("googleSignInFailed"));
@@ -4876,17 +4941,24 @@ async function logoutAccount() {
       });
     } catch (e) {}
   }
-  if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.auth.currentUser) {
+  const parentBridge = getParentFirebaseBridge();
+  if (parentBridge && typeof parentBridge.signOutGoogle === "function") {
     try {
-      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js")
-        .then(({ signOut }) => signOut(preloadedGoogleSdk.auth))
-        .catch(() => {});
+      await parentBridge.signOutGoogle().catch(() => {});
     } catch (e) {}
-  }
-  if (isSameOriginParent()) {
-    try {
-      window.parent.postMessage({ type: "STICKMAN_GOOGLE_LOGOUT" }, window.location.origin);
-    } catch (e) {}
+  } else {
+    if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.auth.currentUser) {
+      try {
+        import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js")
+          .then(({ signOut }) => signOut(preloadedGoogleSdk.auth))
+          .catch(() => {});
+      } catch (e) {}
+    }
+    if (isSameOriginParent()) {
+      try {
+        window.parent.postMessage({ type: "STICKMAN_GOOGLE_LOGOUT" }, window.location.origin);
+      } catch (e) {}
+    }
   }
   authBearerToken = "";
   adminBearerToken = "";

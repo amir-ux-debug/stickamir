@@ -771,7 +771,26 @@ async function startServer() {
     }
 
     try {
-      const decoded = await getFirebaseAdminAuth(firebaseAdminApp).verifyIdToken(idToken);
+      const adminAuth = getFirebaseAdminAuth(firebaseAdminApp);
+      let decoded;
+      try {
+        decoded = await adminAuth.verifyIdToken(idToken);
+      } catch (firstErr) {
+        const firstCode = typeof (firstErr as {code?: unknown})?.code === 'string' ? (firstErr as {code: string}).code : '';
+        const firstMsg = firstErr instanceof Error ? firstErr.message : '';
+        const transientCertErr =
+          !firstCode.startsWith('auth/') ||
+          firstMsg.includes('fetch') ||
+          firstMsg.includes('ECONN') ||
+          firstMsg.includes('ETIMEDOUT') ||
+          firstMsg.includes('certificate');
+        if (!transientCertErr) {
+          throw firstErr;
+        }
+        await new Promise(resolve => setTimeout(resolve, 350));
+        decoded = await adminAuth.verifyIdToken(idToken);
+      }
+
       const uid = decoded.uid;
       const email = typeof decoded.email === 'string' ? decoded.email : '';
       const tokenName = typeof decoded.name === 'string' ? decoded.name.trim() : '';
@@ -818,12 +837,20 @@ async function startServer() {
       });
     } catch (err) {
       const code = typeof (err as {code?: unknown})?.code === 'string' ? (err as {code: string}).code : '';
-      console.error('Google auth verification failed:', code || err);
+      const rawMsg = err instanceof Error ? err.message : String(err);
+      console.error('Google auth verification failed:', code || rawMsg);
       if (code === 'auth/id-token-expired') {
-        res.status(401).json({error: 'Google session expired. Please sign in with Google again.'});
+        res.status(401).json({error: 'Google session expired. Please sign in with Google again.', code});
         return;
       }
-      res.status(401).json({error: 'Invalid or expired Google sign-in token'});
+      if (code === 'auth/id-token-revoked') {
+        res.status(401).json({error: 'Google session was revoked. Please sign in with Google again.', code});
+        return;
+      }
+      res.status(401).json({
+        error: 'Could not verify Google sign-in token. Please try again.',
+        code: code || undefined,
+      });
     }
   });
 

@@ -1,5 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import {
+  browserPopupRedirectResolver,
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
@@ -24,6 +25,9 @@ export const auth = getAuth(app);
 
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+// Pre-warm Firebase Auth initialization so signInWithPopup executes synchronously on click
+void auth.authStateReady().catch(() => {});
 
 export enum OperationType {
   CREATE = 'create',
@@ -109,16 +113,24 @@ export function formatFirebaseAuthError(err: unknown): string {
       return `Domain (${window.location.hostname}) is not authorized for Google Sign-In.`;
     case 'auth/operation-not-allowed':
       return 'Google Sign-In is not enabled in Firebase Authentication.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already exists with this email using a different sign-in method.';
+    case 'auth/user-disabled':
+      return 'This Google account has been disabled.';
     case 'auth/network-request-failed':
-      return 'Network error while connecting to Google Sign-In.';
-    default:
-      return err instanceof Error && err.message ? err.message : 'Google sign-in failed';
+      return 'Network error while connecting to Google Sign-In. Please check your connection.';
+    case 'auth/internal-error':
+      return 'Google sign-in encountered a temporary browser error. Allow popups/cookies for this site and try again.';
+    default: {
+      const msg = err instanceof Error && err.message ? err.message : 'Google sign-in failed';
+      return code ? `${msg} (${code})` : msg;
+    }
   }
 }
 
 export async function signInWithGooglePopup(): Promise<GooglePopupResult> {
   try {
-    const credential = await signInWithPopup(auth, googleProvider);
+    const credential = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
     const idToken = await credential.user.getIdToken();
     return {
       idToken,
@@ -129,6 +141,17 @@ export async function signInWithGooglePopup(): Promise<GooglePopupResult> {
     };
   } catch (err) {
     throw new Error(formatFirebaseAuthError(err));
+  }
+}
+
+export async function refreshCurrentGoogleIdToken(forceRefresh = true): Promise<string | null> {
+  await auth.authStateReady().catch(() => {});
+  const user = auth.currentUser;
+  if (!user) return null;
+  try {
+    return await user.getIdToken(forceRefresh);
+  } catch {
+    return null;
   }
 }
 
@@ -221,6 +244,7 @@ function sanitizeFirestoreProfilePayload(uid: string, raw: Record<string, unknow
 }
 
 export async function loadUserProfileFromFirestore(): Promise<Record<string, unknown> | null> {
+  await auth.authStateReady().catch(() => {});
   const user = auth.currentUser;
   if (!user) return null;
   const docPath = `users/${user.uid}`;
@@ -243,6 +267,7 @@ export async function loadUserProfileFromFirestore(): Promise<Record<string, unk
 }
 
 export async function saveUserProfileToFirestore(rawProfile: Record<string, unknown>): Promise<boolean> {
+  await auth.authStateReady().catch(() => {});
   const user = auth.currentUser;
   if (!user) return false;
   const payload = sanitizeFirestoreProfilePayload(user.uid, rawProfile);

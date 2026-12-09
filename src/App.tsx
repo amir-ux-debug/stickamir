@@ -13,12 +13,13 @@ import {
 } from 'lucide-react';
 import {
   loadUserProfileFromFirestore,
+  refreshCurrentGoogleIdToken,
   saveUserProfileToFirestore,
   signInWithGooglePopup,
   signOutGoogle,
 } from './firebase';
 
-const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=31';
+const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=32';
 
 const README_CONTENT = `# Stickman Arena — Gravitron & Boss Fight
 
@@ -128,6 +129,24 @@ export default function App() {
   const [downloadingHtml, setDownloadingHtml] = useState(false);
 
   useEffect(() => {
+    (
+      window as Window & {
+        __stickmanFirebaseBridge?: {
+          signInWithGooglePopup: typeof signInWithGooglePopup;
+          refreshCurrentGoogleIdToken: typeof refreshCurrentGoogleIdToken;
+          signOutGoogle: typeof signOutGoogle;
+          loadUserProfileFromFirestore: typeof loadUserProfileFromFirestore;
+          saveUserProfileToFirestore: typeof saveUserProfileToFirestore;
+        };
+      }
+    ).__stickmanFirebaseBridge = {
+      signInWithGooglePopup,
+      refreshCurrentGoogleIdToken,
+      signOutGoogle,
+      loadUserProfileFromFirestore,
+      saveUserProfileToFirestore,
+    };
+
     const enterFullscreenLandscape = async () => {
       try {
         const docEl = document.documentElement as HTMLElement & {
