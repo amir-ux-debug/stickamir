@@ -14,16 +14,22 @@ import {
   X,
 } from 'lucide-react';
 import {
+  consumeGoogleRedirectResult,
   deleteCurrentGoogleUserFirestoreData,
+  isInAppBrowser,
+  isMobileDevice,
+  isTopLevelWindow,
   listAllPlayersFromFirestore,
   loadUserProfileFromFirestore,
   refreshCurrentGoogleIdToken,
   saveUserProfileToFirestore,
   signInWithGooglePopup,
+  signInWithGoogleRedirect,
   signOutGoogle,
+  type GooglePopupResult,
 } from './firebase';
 
-const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=37';
+const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=38';
 
 const README_CONTENT = `# Stickman Arena — Gravitron & Boss Fight
 
@@ -134,10 +140,61 @@ export default function App() {
   const [downloadingHtml, setDownloadingHtml] = useState(false);
 
   useEffect(() => {
+    let pendingRedirect: {ok: true; result: GooglePopupResult} | {ok: false; error: string; code: string} | null = null;
+    let redirectChecked = false;
+    const redirectPromise = consumeGoogleRedirectResult()
+      .then(result => {
+        redirectChecked = true;
+        if (!result) return null;
+        pendingRedirect = {ok: true, result};
+        iframeRef.current?.contentWindow?.postMessage(
+          {
+            type: 'STICKMAN_GOOGLE_REDIRECT_RESULT',
+            ok: true,
+            idToken: result.idToken,
+            uid: result.uid,
+            email: result.email,
+            displayName: result.displayName,
+          },
+          window.location.origin,
+        );
+        return pendingRedirect;
+      })
+      .catch(err => {
+        redirectChecked = true;
+        const error = err instanceof Error ? err.message : 'Google sign-in failed';
+        const code = typeof (err as {code?: unknown})?.code === 'string' ? (err as {code: string}).code : '';
+        pendingRedirect = {ok: false, error, code};
+        iframeRef.current?.contentWindow?.postMessage(
+          {
+            type: 'STICKMAN_GOOGLE_REDIRECT_RESULT',
+            ok: false,
+            error,
+            code,
+          },
+          window.location.origin,
+        );
+        return pendingRedirect;
+      });
+
+    const consumePendingRedirectResult = async () => {
+      if (!redirectChecked) {
+        await redirectPromise;
+      }
+      const out = pendingRedirect;
+      pendingRedirect = null;
+      return out;
+    };
+
     (
       window as Window & {
         __stickmanFirebaseBridge?: {
           signInWithGooglePopup: typeof signInWithGooglePopup;
+          signInWithGoogleRedirect: typeof signInWithGoogleRedirect;
+          consumePendingRedirectResult: typeof consumePendingRedirectResult;
+          isMobileDevice: typeof isMobileDevice;
+          isInAppBrowser: typeof isInAppBrowser;
+          isTopLevelWindow: typeof isTopLevelWindow;
           refreshCurrentGoogleIdToken: typeof refreshCurrentGoogleIdToken;
           signOutGoogle: typeof signOutGoogle;
           loadUserProfileFromFirestore: typeof loadUserProfileFromFirestore;
@@ -148,6 +205,11 @@ export default function App() {
       }
     ).__stickmanFirebaseBridge = {
       signInWithGooglePopup,
+      signInWithGoogleRedirect,
+      consumePendingRedirectResult,
+      isMobileDevice,
+      isInAppBrowser,
+      isTopLevelWindow,
       refreshCurrentGoogleIdToken,
       signOutGoogle,
       loadUserProfileFromFirestore,
@@ -209,6 +271,23 @@ export default function App() {
             },
             window.location.origin,
           );
+        } catch (err) {
+          const message = err instanceof Error ? err.message : 'Google sign-in failed';
+          const code = typeof (err as { code?: unknown })?.code === 'string' ? (err as { code: string }).code : '';
+          targetWin?.postMessage(
+            {
+              type: 'STICKMAN_GOOGLE_LOGIN_RESULT',
+              ok: false,
+              error: message,
+              code,
+            },
+            window.location.origin,
+          );
+        }
+      } else if (payload.type === 'STICKMAN_GOOGLE_REDIRECT_LOGIN') {
+        const targetWin = iframeRef.current?.contentWindow || (event.source as Window | null);
+        try {
+          await signInWithGoogleRedirect();
         } catch (err) {
           const message = err instanceof Error ? err.message : 'Google sign-in failed';
           const code = typeof (err as { code?: unknown })?.code === 'string' ? (err as { code: string }).code : '';

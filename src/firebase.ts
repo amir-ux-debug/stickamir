@@ -4,11 +4,13 @@ import {
   browserPopupRedirectResolver,
   browserSessionPersistence,
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   indexedDBLocalPersistence,
   initializeAuth,
   inMemoryPersistence,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type Auth,
   type User,
@@ -128,15 +130,78 @@ export interface GooglePopupResult {
   user: User;
 }
 
+export function isMobileDevice(): boolean {
+  try {
+    const ua = navigator.userAgent || '';
+    if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) return true;
+    if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true;
+    return Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 1024);
+  } catch {
+    return false;
+  }
+}
+
+export function isInAppBrowser(): boolean {
+  try {
+    const ua = navigator.userAgent || '';
+    if (/FBAN|FBAV|FB_IAB|Instagram|Telegram|Line\/|Snapchat|TikTok|BytedanceWebview|WhatsApp|KAKAOTALK|MicroMessenger|\bwv\)/i.test(ua)) {
+      return true;
+    }
+    const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIos && /AppleWebKit/i.test(ua) && !/Safari|CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua)) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function isTopLevelWindow(): boolean {
+  try {
+    return window.self === window.top;
+  } catch {
+    return false;
+  }
+}
+
+function exitFullscreenSync(): void {
+  try {
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+      if (typeof doc.exitFullscreen === 'function') {
+        void doc.exitFullscreen().catch(() => {});
+      } else if (typeof doc.webkitExitFullscreen === 'function') {
+        void doc.webkitExitFullscreen();
+      }
+    }
+    const ori = (screen as Screen & { orientation?: { unlock?: () => void } }).orientation;
+    if (ori && typeof ori.unlock === 'function') {
+      ori.unlock();
+    }
+  } catch {
+    // Ignore browser restrictions
+  }
+}
+
 export function formatFirebaseAuthError(err: unknown): string {
   const code = typeof (err as { code?: unknown })?.code === 'string' ? (err as { code: string }).code : '';
   switch (code) {
     case 'auth/popup-closed-by-user':
-      return 'Google sign-in popup was closed before finishing. Try again or open the game in a new tab.';
+      return 'Google sign-in popup was closed before finishing. On phones, try Redirect Sign-In or open the game in your main browser.';
     case 'auth/cancelled-popup-request':
       return 'Another sign-in popup was opened. Please try again.';
     case 'auth/popup-blocked':
-      return 'Popup was blocked by your browser. Allow popups for this site or open the game in a new tab to sign in.';
+      return 'Popup was blocked by your mobile browser. Allow popups, try Redirect Sign-In, or open the game in a new tab.';
+    case 'auth/redirect-cancelled-by-user':
+      return 'Google redirect sign-in was cancelled. Please try again.';
+    case 'auth/redirect-operation-pending':
+      return 'A Google sign-in is already in progress. Please wait a moment.';
+    case 'auth/missing-initial-state':
+      return 'Your phone browser blocked sign-in session storage. Please open the game in Chrome/Safari directly and try again.';
     case 'auth/unauthorized-domain':
       return `Domain (${window.location.hostname}) is not authorized for Google Sign-In. Add it in Firebase Console → Authentication → Settings → Authorized domains.`;
     case 'auth/operation-not-allowed':
@@ -150,11 +215,11 @@ export function formatFirebaseAuthError(err: unknown): string {
     case 'auth/too-many-requests':
       return 'Too many sign-in attempts. Please wait a moment and try again.';
     case 'auth/web-storage-unsupported':
-      return 'Browser storage is blocked in this embedded view. Open the game in a new tab and try again.';
+      return 'Browser storage is blocked in this view. Open the game in your main phone browser (Chrome or Safari) and try again.';
     case 'auth/network-request-failed':
       return 'Network error while connecting to Google Sign-In. Please check your connection.';
     case 'auth/internal-error':
-      return 'Google sign-in encountered a browser restriction. Allow popups/cookies or open the game in a new tab and try again.';
+      return 'Google sign-in encountered a browser restriction. Try Redirect Sign-In or open the game in your main phone browser.';
     default: {
       const msg = err instanceof Error && err.message ? err.message : 'Google sign-in failed';
       return code ? `${msg} (${code})` : msg;
@@ -163,8 +228,43 @@ export function formatFirebaseAuthError(err: unknown): string {
 }
 
 export async function signInWithGooglePopup(): Promise<GooglePopupResult> {
+  // Exit fullscreen synchronously on phones so the OAuth window isn't trapped or blocked
+  exitFullscreenSync();
   try {
     const credential = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
+    const idToken = await credential.user.getIdToken();
+    return {
+      idToken,
+      uid: credential.user.uid,
+      email: credential.user.email || '',
+      displayName: credential.user.displayName || '',
+      user: credential.user,
+    };
+  } catch (err) {
+    const code = typeof (err as { code?: unknown })?.code === 'string' ? (err as { code: string }).code : '';
+    const wrapped = new Error(formatFirebaseAuthError(err)) as Error & { code?: string };
+    if (code) wrapped.code = code;
+    throw wrapped;
+  }
+}
+
+export async function signInWithGoogleRedirect(): Promise<void> {
+  exitFullscreenSync();
+  try {
+    await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
+  } catch (err) {
+    const code = typeof (err as { code?: unknown })?.code === 'string' ? (err as { code: string }).code : '';
+    const wrapped = new Error(formatFirebaseAuthError(err)) as Error & { code?: string };
+    if (code) wrapped.code = code;
+    throw wrapped;
+  }
+}
+
+export async function consumeGoogleRedirectResult(): Promise<GooglePopupResult | null> {
+  try {
+    await auth.authStateReady().catch(() => {});
+    const credential = await getRedirectResult(auth, browserPopupRedirectResolver);
+    if (!credential || !credential.user) return null;
     const idToken = await credential.user.getIdToken();
     return {
       idToken,

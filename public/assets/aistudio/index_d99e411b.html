@@ -2687,6 +2687,9 @@
         </svg>
         <span id="btn-auth-google-text">Continue with Google</span>
       </button>
+      <button type="button" class="btn-sm" id="btn-auth-google-redirect" style="display:none; width:100%; padding:8px 12px; font-size:0.86rem; background:rgba(30,41,59,0.92); border:1px solid rgba(56,189,248,0.45); color:#bae6fd;" onclick="handleGoogleRedirectLoginClick()">
+        Use Redirect Sign-In (Phone)
+      </button>
 
       <div class="auth-divider"><span id="auth-or-divider">or</span></div>
 
@@ -4566,15 +4569,81 @@ function normalizeAuthUsername(raw) {
   return { stripped, clean, hasInvalidChars };
 }
 
+function isMobileSignInContext() {
+  const bridge = getParentFirebaseBridge();
+  if (bridge && typeof bridge.isMobileDevice === "function") return Boolean(bridge.isMobileDevice());
+  try {
+    const ua = navigator.userAgent || "";
+    if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) return true;
+    if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+    return Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches && window.innerWidth <= 1024);
+  } catch (e) {
+    return false;
+  }
+}
+
+function isInAppBrowserContext() {
+  const bridge = getParentFirebaseBridge();
+  if (bridge && typeof bridge.isInAppBrowser === "function") return Boolean(bridge.isInAppBrowser());
+  try {
+    const ua = navigator.userAgent || "";
+    if (/FBAN|FBAV|FB_IAB|Instagram|Telegram|Line\/|Snapchat|TikTok|BytedanceWebview|WhatsApp|KAKAOTALK|MicroMessenger|\bwv\)/i.test(ua)) {
+      return true;
+    }
+    const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    return isIos && /AppleWebKit/i.test(ua) && !/Safari|CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+  } catch (e) {
+    return false;
+  }
+}
+
+function isTopLevelSignInContext() {
+  const bridge = getParentFirebaseBridge();
+  if (bridge && typeof bridge.isTopLevelWindow === "function") return Boolean(bridge.isTopLevelWindow());
+  try {
+    return window.self === window.top;
+  } catch (e) {
+    return false;
+  }
+}
+
+function exitFullscreenForAuthSync() {
+  try {
+    const docs = [document];
+    if (isSameOriginParent() && window.parent && window.parent.document) docs.push(window.parent.document);
+    docs.forEach(d => {
+      if (d.fullscreenElement || d.webkitFullscreenElement) {
+        if (typeof d.exitFullscreen === "function") {
+          Promise.resolve(d.exitFullscreen()).catch(() => {});
+        } else if (typeof d.webkitExitFullscreen === "function") {
+          d.webkitExitFullscreen();
+        }
+      }
+    });
+    if (screen && screen.orientation && typeof screen.orientation.unlock === "function") {
+      screen.orientation.unlock();
+    }
+    if (isSameOriginParent() && window.parent?.screen?.orientation?.unlock) {
+      window.parent.screen.orientation.unlock();
+    }
+  } catch (e) {}
+}
+
 function formatClientGoogleAuthError(err) {
   const code = err && typeof err.code === "string" ? err.code : "";
   switch (code) {
     case "auth/popup-closed-by-user":
-      return "Google sign-in popup was closed before completing. Try again or open the game in a new tab.";
+      return "Google sign-in popup was closed before completing. On phones, try Redirect Sign-In or open the game in Chrome/Safari.";
     case "auth/cancelled-popup-request":
       return "Another Google sign-in popup was opened. Please try again.";
     case "auth/popup-blocked":
-      return "Popup was blocked by your browser. Allow popups for this site or open the game in a new tab to sign in.";
+      return "Popup was blocked by your mobile browser. Allow popups, try Redirect Sign-In, or open the game in a new tab.";
+    case "auth/redirect-cancelled-by-user":
+      return "Google redirect sign-in was cancelled. Please try again.";
+    case "auth/redirect-operation-pending":
+      return "A Google sign-in is already in progress. Please wait a moment.";
+    case "auth/missing-initial-state":
+      return "Your phone browser blocked sign-in session storage. Open the game directly in Chrome or Safari and try again.";
     case "auth/unauthorized-domain":
       return `Domain (${window.location.hostname}) is not authorized for Google Sign-In. Add it in Firebase Console → Authentication → Settings → Authorized domains.`;
     case "auth/operation-not-allowed":
@@ -4588,11 +4657,11 @@ function formatClientGoogleAuthError(err) {
     case "auth/too-many-requests":
       return "Too many sign-in attempts. Please wait a moment and try again.";
     case "auth/web-storage-unsupported":
-      return "Browser storage is blocked in this embedded view. Open the game in a new tab and try again.";
+      return "Browser storage is blocked in this view. Open the game in Chrome or Safari and try again.";
     case "auth/network-request-failed":
       return "Network error while connecting to Google Sign-In. Please check your connection.";
     case "auth/internal-error":
-      return "Google sign-in encountered a browser restriction. Allow popups/cookies or open the game in a new tab and try again.";
+      return "Google sign-in encountered a browser restriction. Try Redirect Sign-In or open the game in Chrome or Safari.";
     default: {
       const msg = err && err.message ? err.message : t("googleSignInFailed");
       return code ? `${msg} (${code})` : msg;
@@ -4621,6 +4690,8 @@ function preloadGoogleAuthSdk() {
           inMemoryPersistence,
           GoogleAuthProvider,
           signInWithPopup,
+          signInWithRedirect,
+          getRedirectResult,
           browserPopupRedirectResolver
         },
         { getFirestore, doc, getDoc, setDoc, deleteDoc, updateDoc, serverTimestamp, collection, query, limit, getDocs }
@@ -4651,6 +4722,8 @@ function preloadGoogleAuthSdk() {
         auth: fbAuth,
         provider,
         signInWithPopup,
+        signInWithRedirect,
+        getRedirectResult,
         popupResolver: browserPopupRedirectResolver,
         fs: { db, doc, getDoc, setDoc, deleteDoc, updateDoc, serverTimestamp, collection, query, limit, getDocs }
       };
@@ -4767,6 +4840,16 @@ function openAuthModal(prefillCurrent = false) {
   passInput.value = "";
   passInput.type = "password";
   if (toggleBtn) toggleBtn.innerHTML = '<svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const redirectBtn = document.getElementById("btn-auth-google-redirect");
+  if (redirectBtn) {
+    redirectBtn.style.display = (isMobileSignInContext() && isTopLevelSignInContext() && !isInAppBrowserContext()) ? "block" : "none";
+  }
+  if (isInAppBrowserContext()) {
+    showAuthError("In-app browsers (Telegram, WhatsApp, Instagram, etc.) block Google Sign-In. Copy this link and open it in Chrome or Safari.", {
+      showOpenInNewTab: true,
+      showCopyLink: true
+    });
+  }
   document.getElementById("auth-modal").classList.add("open");
 }
 
@@ -4827,6 +4910,14 @@ function showAuthError(msg, options = {}) {
       actions.push(chip);
     });
   }
+  if (options.showRedirectSignIn && isTopLevelSignInContext()) {
+    const rBtn = document.createElement("button");
+    rBtn.type = "button";
+    rBtn.className = "auth-err-chip primary";
+    rBtn.textContent = "Use Redirect Sign-In";
+    rBtn.onclick = () => { void handleGoogleRedirectLoginClick(); };
+    actions.push(rBtn);
+  }
   if (options.showOpenInNewTab) {
     const link = document.createElement("a");
     link.href = getTopLevelOpenUrl();
@@ -4835,6 +4926,32 @@ function showAuthError(msg, options = {}) {
     link.className = "auth-err-link";
     link.textContent = "Open in New Tab";
     actions.push(link);
+  }
+  if (options.showCopyLink) {
+    const cBtn = document.createElement("button");
+    cBtn.type = "button";
+    cBtn.className = "auth-err-chip";
+    cBtn.textContent = "Copy Game Link";
+    cBtn.onclick = async () => {
+      const url = getTopLevelOpenUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Game link copied — open it in Chrome or Safari!");
+      } catch (e) {
+        try {
+          const inp = document.createElement("input");
+          inp.value = url;
+          document.body.appendChild(inp);
+          inp.select();
+          document.execCommand("copy");
+          inp.remove();
+          showToast("Game link copied — open it in Chrome or Safari!");
+        } catch (err) {
+          showToast(url);
+        }
+      }
+    };
+    actions.push(cBtn);
   }
   if (actions.length > 0) {
     const bar = document.createElement("div");
@@ -5138,8 +5255,187 @@ function requestGoogleTokenViaParent() {
   });
 }
 
+const GOOGLE_REDIRECT_PENDING_KEY = "stickman_google_redirect_pending";
+
+function wrapGoogleAuthError(directErr) {
+  const err = new Error(formatClientGoogleAuthError(directErr));
+  if (directErr && typeof directErr.code === "string") err.code = directErr.code;
+  return err;
+}
+
+async function completeGoogleSignInSession(popupRes, signedInStandaloneUser, parentBridge) {
+  if (!popupRes || !popupRes.idToken) {
+    throw new Error(t("googleSignInFailed"));
+  }
+
+  const nickInput = document.getElementById("auth-nick-input")?.value.trim() || "";
+  const rawLoginInput = document.getElementById("auth-login-input")?.value || "";
+  const preferredUsername = normalizeAuthUsername(rawLoginInput).clean;
+  let { res, data, isJson } = await postJsonWithRetry("/api/auth/google", {
+    idToken: popupRes.idToken,
+    preferredUsername,
+    playerName: nickInput,
+    googleName: popupRes.displayName || ""
+  });
+
+  if (res.status === 401) {
+    let freshToken = null;
+    if (parentBridge && typeof parentBridge.refreshCurrentGoogleIdToken === "function") {
+      freshToken = await parentBridge.refreshCurrentGoogleIdToken(true);
+    } else if (signedInStandaloneUser) {
+      freshToken = await signedInStandaloneUser.getIdToken(true).catch(() => null);
+    }
+    if (freshToken && freshToken !== popupRes.idToken) {
+      const retryRes = await postJsonWithRetry("/api/auth/google", {
+        idToken: freshToken,
+        preferredUsername,
+        playerName: nickInput,
+        googleName: popupRes.displayName || ""
+      });
+      res = retryRes.res;
+      data = retryRes.data;
+      isJson = retryRes.isJson;
+    }
+  }
+
+  if (!res.ok || !isJson || !data || !data.token || !data.username) {
+    showAuthError(
+      (isJson && data && data.error) || "Could not complete Google sign-in with the server. Please try again.",
+      { showOpenInNewTab: false }
+    );
+    return false;
+  }
+
+  const login = data.username;
+  if (currentLogin && currentLogin !== login) {
+    persistSave();
+  }
+
+  authBearerToken = data.token;
+  currentIsAdmin = Boolean(data.isAdmin || login === ADMIN_LOGIN);
+  adminBearerToken = currentIsAdmin ? data.token : "";
+  localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+  localStorage.setItem(ADMIN_FLAG_KEY, currentIsAdmin ? "1" : "0");
+
+  const accounts = loadAccounts();
+  const acc = accounts[login];
+  const existingLocalProfile = acc && acc.profile ? acc.profile : null;
+  const fsProfile = await loadFirestoreProfile();
+  let merged = mergeServerProfile(data.profile || null, existingLocalProfile, login);
+  if (fsProfile) {
+    merged = mergeServerProfile(fsProfile, merged, login);
+  }
+  if (!existingLocalProfile && !fsProfile) {
+    merged.lang = saveData.lang;
+    merged.muted = saveData.muted;
+    merged.musicEnabled = saveData.musicEnabled;
+    merged.sfxEnabled = saveData.sfxEnabled;
+  }
+  if (nickInput && nickInput !== merged.playerName) {
+    merged.playerName = nickInput.slice(0, 24);
+    merged.profileUpdatedAt = Date.now();
+  }
+
+  accounts[login] = {
+    authType: "google",
+    uid: data.uid || popupRes.uid || acc?.uid || "",
+    passHash: acc?.passHash || "",
+    playerName: merged.playerName || login,
+    profile: JSON.parse(JSON.stringify(merged))
+  };
+  saveAccounts(accounts);
+
+  currentLogin = login;
+  localStorage.setItem(SESSION_KEY, login);
+  saveData = merged;
+  persistSave();
+  ensureFriendPresence();
+  void flushAccountCloudSync(false);
+  if (typeof updateAdminVisibility === "function") updateAdminVisibility();
+  closeAuthModal();
+  renderMenu();
+  if (!matchActive) showHomeMenu();
+  showToast(currentIsAdmin ? `Welcome @${login} — Admin Panel Active!` : t("authWelcome").replace("{name}", saveData.playerName));
+  return true;
+}
+
+function handleGoogleSignInErrorUI(err) {
+  const code = err && typeof err.code === "string" ? err.code : "";
+  const msg = err && err.message ? err.message : t("googleSignInFailed");
+  const isPopupOrStorageIssue =
+    code === "auth/popup-blocked" ||
+    code === "auth/popup-closed-by-user" ||
+    code === "auth/internal-error" ||
+    code === "auth/web-storage-unsupported" ||
+    code === "auth/missing-initial-state" ||
+    /popup|new tab|blocked|storage|restriction|redirect/i.test(msg);
+  showAuthError(msg, {
+    showRedirectSignIn: isPopupOrStorageIssue && isTopLevelSignInContext(),
+    showOpenInNewTab: isPopupOrStorageIssue,
+    showCopyLink: isPopupOrStorageIssue && (isMobileSignInContext() || isInAppBrowserContext())
+  });
+}
+
+async function handleGoogleRedirectLoginClick() {
+  if (isAuthSubmitting) return;
+  if (isInAppBrowserContext()) {
+    showAuthError("In-app browsers (Telegram, WhatsApp, Instagram, etc.) block Google Sign-In. Copy this link and open it in Chrome or Safari.", {
+      showOpenInNewTab: true,
+      showCopyLink: true
+    });
+    return;
+  }
+  if (!isTopLevelSignInContext()) {
+    showAuthError("Redirect sign-in works best in your main phone browser tab. Open this game in a new tab to sign in with Google.", {
+      showOpenInNewTab: true,
+      showCopyLink: true
+    });
+    return;
+  }
+  exitFullscreenForAuthSync();
+  const btnText = document.getElementById("btn-auth-google-text");
+  setAuthSubmitting(true);
+  if (btnText) btnText.textContent = t("googleSigningIn");
+  try {
+    sessionStorage.setItem(GOOGLE_REDIRECT_PENDING_KEY, "1");
+  } catch (e) {}
+  try {
+    const parentBridge = getParentFirebaseBridge();
+    if (parentBridge && typeof parentBridge.signInWithGoogleRedirect === "function") {
+      await parentBridge.signInWithGoogleRedirect();
+    } else if (preloadedGoogleSdk && typeof preloadedGoogleSdk.signInWithRedirect === "function") {
+      await preloadedGoogleSdk.signInWithRedirect(
+        preloadedGoogleSdk.auth,
+        preloadedGoogleSdk.provider,
+        preloadedGoogleSdk.popupResolver
+      );
+    } else if (isSameOriginParent()) {
+      window.parent.postMessage({ type: "STICKMAN_GOOGLE_REDIRECT_LOGIN" }, window.location.origin);
+    } else {
+      const sdk = await preloadGoogleAuthSdk();
+      if (!sdk || typeof sdk.signInWithRedirect !== "function") throw new Error(t("googleSignInFailed"));
+      await sdk.signInWithRedirect(sdk.auth, sdk.provider, sdk.popupResolver);
+    }
+  } catch (err) {
+    try { sessionStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY); } catch (e) {}
+    handleGoogleSignInErrorUI(wrapGoogleAuthError(err));
+    setAuthSubmitting(false);
+    if (btnText) btnText.textContent = t("btnGoogleLogin");
+  }
+}
+
 async function handleGoogleLoginClick() {
   if (isAuthSubmitting) return;
+  if (isInAppBrowserContext()) {
+    showAuthError("In-app browsers (Telegram, WhatsApp, Instagram, etc.) block Google Sign-In. Copy this link and open it in Chrome or Safari.", {
+      showOpenInNewTab: true,
+      showCopyLink: true
+    });
+    return;
+  }
+  // Exit fullscreen synchronously on phones so the OAuth popup isn't trapped or blocked
+  exitFullscreenForAuthSync();
+
   const btnText = document.getElementById("btn-auth-google-text");
   const errEl = document.getElementById("auth-error-msg");
   if (errEl) {
@@ -5175,7 +5471,7 @@ async function handleGoogleLoginClick() {
           displayName: cred.user.displayName || ""
         };
       } catch (directErr) {
-        throw new Error(formatClientGoogleAuthError(directErr));
+        throw wrapGoogleAuthError(directErr);
       }
     } else if (isSameOriginParent()) {
       popupRes = await requestGoogleTokenViaParent();
@@ -5194,117 +5490,99 @@ async function handleGoogleLoginClick() {
           displayName: cred.user.displayName || ""
         };
       } catch (directErr) {
-        throw new Error(formatClientGoogleAuthError(directErr));
+        throw wrapGoogleAuthError(directErr);
       }
     }
 
-    if (!popupRes || !popupRes.idToken) {
-      throw new Error(t("googleSignInFailed"));
-    }
-
-    const nickInput = document.getElementById("auth-nick-input")?.value.trim() || "";
-    const rawLoginInput = document.getElementById("auth-login-input")?.value || "";
-    const preferredUsername = normalizeAuthUsername(rawLoginInput).clean;
-    let { res, data, isJson } = await postJsonWithRetry("/api/auth/google", {
-      idToken: popupRes.idToken,
-      preferredUsername,
-      playerName: nickInput,
-      googleName: popupRes.displayName || ""
-    });
-
-    if (res.status === 401) {
-      let freshToken = null;
-      if (parentBridge && typeof parentBridge.refreshCurrentGoogleIdToken === "function") {
-        freshToken = await parentBridge.refreshCurrentGoogleIdToken(true);
-      } else if (signedInStandaloneUser) {
-        freshToken = await signedInStandaloneUser.getIdToken(true).catch(() => null);
-      }
-      if (freshToken && freshToken !== popupRes.idToken) {
-        const retryRes = await postJsonWithRetry("/api/auth/google", {
-          idToken: freshToken,
-          preferredUsername,
-          playerName: nickInput,
-          googleName: popupRes.displayName || ""
-        });
-        res = retryRes.res;
-        data = retryRes.data;
-        isJson = retryRes.isJson;
-      }
-    }
-
-    if (!res.ok || !isJson || !data || !data.token || !data.username) {
-      showAuthError(
-        (isJson && data && data.error) || "Could not complete Google sign-in with the server. Please try again.",
-        { showOpenInNewTab: false }
-      );
-      return;
-    }
-
-    const login = data.username;
-    if (currentLogin && currentLogin !== login) {
-      persistSave();
-    }
-
-    authBearerToken = data.token;
-    currentIsAdmin = Boolean(data.isAdmin || login === ADMIN_LOGIN);
-    adminBearerToken = currentIsAdmin ? data.token : "";
-    localStorage.setItem(AUTH_TOKEN_KEY, data.token);
-    localStorage.setItem(ADMIN_FLAG_KEY, currentIsAdmin ? "1" : "0");
-
-    const accounts = loadAccounts();
-    const acc = accounts[login];
-    const existingLocalProfile = acc && acc.profile ? acc.profile : null;
-    const fsProfile = await loadFirestoreProfile();
-    let merged = mergeServerProfile(data.profile || null, existingLocalProfile, login);
-    if (fsProfile) {
-      merged = mergeServerProfile(fsProfile, merged, login);
-    }
-    if (!existingLocalProfile && !fsProfile) {
-      merged.lang = saveData.lang;
-      merged.muted = saveData.muted;
-      merged.musicEnabled = saveData.musicEnabled;
-      merged.sfxEnabled = saveData.sfxEnabled;
-    }
-    if (nickInput && nickInput !== merged.playerName) {
-      merged.playerName = nickInput.slice(0, 24);
-      merged.profileUpdatedAt = Date.now();
-    }
-
-    accounts[login] = {
-      authType: "google",
-      uid: data.uid || popupRes.uid || acc?.uid || "",
-      passHash: acc?.passHash || "",
-      playerName: merged.playerName || login,
-      profile: JSON.parse(JSON.stringify(merged))
-    };
-    saveAccounts(accounts);
-
-    currentLogin = login;
-    localStorage.setItem(SESSION_KEY, login);
-    saveData = merged;
-    persistSave();
-    ensureFriendPresence();
-    void flushAccountCloudSync(false);
-    if (typeof updateAdminVisibility === "function") updateAdminVisibility();
-    closeAuthModal();
-    renderMenu();
-    if (!matchActive) showHomeMenu();
-    showToast(currentIsAdmin ? `Welcome @${login} — Admin Panel Active!` : t("authWelcome").replace("{name}", saveData.playerName));
+    await completeGoogleSignInSession(popupRes, signedInStandaloneUser, parentBridge);
   } catch (err) {
-    const code = err && typeof err.code === "string" ? err.code : "";
-    const msg = err && err.message ? err.message : t("googleSignInFailed");
-    const needsNewTab =
-      code === "auth/popup-blocked" ||
-      code === "auth/popup-closed-by-user" ||
-      code === "auth/internal-error" ||
-      code === "auth/web-storage-unsupported" ||
-      /popup|new tab|blocked|storage|restriction/i.test(msg);
-    showAuthError(msg, { showOpenInNewTab: needsNewTab });
+    handleGoogleSignInErrorUI(err);
   } finally {
     setAuthSubmitting(false);
     if (btnText) btnText.textContent = t("btnGoogleLogin");
   }
 }
+
+let googleRedirectCheckStarted = false;
+let googleRedirectHandled = false;
+async function checkPendingGoogleRedirectLogin() {
+  if (googleRedirectCheckStarted) return;
+  googleRedirectCheckStarted = true;
+  let wasPending = false;
+  try {
+    wasPending = sessionStorage.getItem(GOOGLE_REDIRECT_PENDING_KEY) === "1";
+  } catch (e) {}
+
+  try {
+    const parentBridge = getParentFirebaseBridge();
+    if (parentBridge && typeof parentBridge.consumePendingRedirectResult === "function") {
+      const resObj = await parentBridge.consumePendingRedirectResult();
+      if (!resObj || googleRedirectHandled) {
+        if (wasPending) {
+          try { sessionStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY); } catch (e) {}
+        }
+        return;
+      }
+      googleRedirectHandled = true;
+      try { sessionStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY); } catch (e) {}
+      if (resObj.ok && resObj.result) {
+        showToast("Completing Google Sign-In...");
+        await completeGoogleSignInSession(resObj.result, resObj.result.user || null, parentBridge);
+      } else if (!resObj.ok) {
+        openAuthModal(false);
+        handleGoogleSignInErrorUI(resObj);
+      }
+      return;
+    }
+
+    if (wasPending && !isSameOriginParent()) {
+      const sdk = await preloadGoogleAuthSdk();
+      try { sessionStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY); } catch (e) {}
+      if (sdk && typeof sdk.getRedirectResult === "function" && !googleRedirectHandled) {
+        const cred = await sdk.getRedirectResult(sdk.auth, sdk.popupResolver);
+        if (cred && cred.user && !googleRedirectHandled) {
+          googleRedirectHandled = true;
+          const idToken = await cred.user.getIdToken();
+          showToast("Completing Google Sign-In...");
+          await completeGoogleSignInSession(
+            {
+              ok: true,
+              idToken,
+              uid: cred.user.uid,
+              email: cred.user.email || "",
+              displayName: cred.user.displayName || ""
+            },
+            cred.user,
+            null
+          );
+        }
+      }
+    }
+  } catch (err) {
+    try { sessionStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY); } catch (e) {}
+    if (wasPending && !googleRedirectHandled) {
+      googleRedirectHandled = true;
+      openAuthModal(false);
+      handleGoogleSignInErrorUI(wrapGoogleAuthError(err));
+    }
+  }
+}
+
+window.addEventListener("message", async event => {
+  if (event.origin !== window.location.origin) return;
+  const payload = event.data;
+  if (!payload || typeof payload !== "object" || payload.type !== "STICKMAN_GOOGLE_REDIRECT_RESULT") return;
+  if (googleRedirectHandled) return;
+  googleRedirectHandled = true;
+  try { sessionStorage.removeItem(GOOGLE_REDIRECT_PENDING_KEY); } catch (e) {}
+  if (payload.ok && payload.idToken) {
+    showToast("Completing Google Sign-In...");
+    await completeGoogleSignInSession(payload, null, getParentFirebaseBridge());
+  } else if (!payload.ok) {
+    openAuthModal(false);
+    handleGoogleSignInErrorUI(payload);
+  }
+});
 
 function continueAsGuest() {
   closeAuthModal();
@@ -15854,6 +16132,7 @@ updateAdminVisibility();
 pollAnnouncement();
 restoreServerSessionProfile();
 preloadGoogleAuthSdk();
+void checkPendingGoogleRedirectLogin();
 document.getElementById("home-menu-screen").style.display = "none";
 document.getElementById("menu-screen").style.display = "none";
 document.getElementById("device-select-screen").style.display = "flex";
