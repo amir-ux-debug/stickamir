@@ -87,7 +87,12 @@ const GOOGLE_LINKS_FILE = path.join(DATA_DIR, 'google_links.json');
 const FIREBASE_CONFIG_FILE = path.resolve(__dirname, 'firebase-applet-config.json');
 const USERNAME_RE = /^[a-z0-9_-]{2,24}$/;
 const ADMIN_USERNAME = 'amir_2013';
+const ADMIN_EMAIL = 'azamatovamiralibek2013@gmail.com';
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+
+function isVerifiedAdminEmail(email: string | undefined, emailVerified: boolean | undefined): boolean {
+  return Boolean(emailVerified === true && typeof email === 'string' && email.trim().toLowerCase() === ADMIN_EMAIL);
+}
 const VALID_FIGHTER_IDS = [
   'red',
   'hydro',
@@ -453,7 +458,7 @@ function loadSessionsFromDisk(): void {
         ) {
           sessions.set(item.token, {
             username: item.username,
-            isAdmin: item.username === ADMIN_USERNAME,
+            isAdmin: item.username === ADMIN_USERNAME || Boolean(item.isAdmin),
             expiresAt: Number(item.expiresAt),
           });
         }
@@ -467,10 +472,10 @@ function loadSessionsFromDisk(): void {
 function saveSessionsToDisk(): void {
   try {
     const now = Date.now();
-    const list: Array<{token: string; username: string; expiresAt: number}> = [];
+    const list: Array<{token: string; username: string; isAdmin: boolean; expiresAt: number}> = [];
     for (const [token, sess] of sessions.entries()) {
       if (sess.expiresAt > now) {
-        list.push({token, username: sess.username, expiresAt: sess.expiresAt});
+        list.push({token, username: sess.username, isAdmin: Boolean(sess.isAdmin), expiresAt: sess.expiresAt});
       }
     }
     writeJsonAtomic(SESSIONS_FILE, list.slice(-5000));
@@ -479,7 +484,7 @@ function saveSessionsToDisk(): void {
   }
 }
 
-function issueSessionToken(username: string): string {
+function issueSessionToken(username: string, forceAdmin = false): string {
   const now = Date.now();
   for (const [tok, sess] of sessions.entries()) {
     if (sess.expiresAt <= now) sessions.delete(tok);
@@ -487,7 +492,7 @@ function issueSessionToken(username: string): string {
   const token = crypto.randomBytes(32).toString('hex');
   sessions.set(token, {
     username,
-    isAdmin: username === ADMIN_USERNAME,
+    isAdmin: username === ADMIN_USERNAME || forceAdmin,
     expiresAt: now + TOKEN_TTL_MS,
   });
   saveSessionsToDisk();
@@ -515,8 +520,8 @@ function getAuthenticatedSession(req: Request): SessionRecord | null {
 
 function requireAdmin(req: Request, res: Response, next: NextFunction): void {
   const sess = getAuthenticatedSession(req);
-  if (!sess || !sess.isAdmin || sess.username !== ADMIN_USERNAME) {
-    res.status(401).json({error: 'Admin session required. Sign in as @amir_2013.'});
+  if (!sess || !sess.isAdmin) {
+    res.status(401).json({error: 'Admin session required. Sign in as admin.'});
     return;
   }
   next();
@@ -681,7 +686,16 @@ async function startServer() {
 
   app.get('/api/auth/status', (req, res) => {
     const sess = getAuthenticatedSession(req);
-    const rec = sess ? players.get(sess.username) : null;
+    let rec = sess ? players.get(sess.username) : null;
+    if (sess) {
+      const now = Date.now();
+      if (!rec) {
+        rec = createDefaultPlayerRecord(sess.username, sess.username, now);
+        players.set(sess.username, rec);
+      }
+      rec.lastSeen = now;
+      savePlayersToDisk();
+    }
     res.json({
       authenticated: Boolean(sess),
       username: sess?.username || null,
@@ -812,7 +826,7 @@ async function startServer() {
 
     try {
       const adminAuth = getFirebaseAdminAuth(firebaseAdminApp);
-      let decoded: {uid: string; email?: string; name?: string} | null = null;
+      let decoded: {uid: string; email?: string; email_verified?: boolean; name?: string} | null = null;
       try {
         decoded = await adminAuth.verifyIdToken(idToken);
       } catch (firstErr) {
@@ -844,7 +858,7 @@ async function startServer() {
           );
           if (!lookupRes.ok) throw secondErr;
           const lookupData = (await lookupRes.json()) as {
-            users?: Array<{localId?: string; email?: string; displayName?: string; disabled?: boolean}>;
+            users?: Array<{localId?: string; email?: string; emailVerified?: boolean; displayName?: string; disabled?: boolean}>;
           };
           const userObj = lookupData?.users?.[0];
           if (!userObj || !userObj.localId || userObj.disabled) {
@@ -853,6 +867,7 @@ async function startServer() {
           decoded = {
             uid: userObj.localId,
             email: userObj.email,
+            email_verified: Boolean(userObj.emailVerified),
             name: userObj.displayName,
           };
         }
@@ -860,6 +875,7 @@ async function startServer() {
 
       const uid = decoded.uid;
       const email = typeof decoded.email === 'string' ? decoded.email : '';
+      const emailVerified = Boolean(decoded.email_verified);
       const tokenName = typeof decoded.name === 'string' ? decoded.name.trim() : '';
       const bodyName = typeof req.body?.playerName === 'string' ? req.body.playerName.trim() : '';
       const googleName = typeof req.body?.googleName === 'string' ? req.body.googleName.trim() : '';
@@ -892,13 +908,14 @@ async function startServer() {
       players.set(username, rec);
       savePlayersToDisk();
 
-      const token = issueSessionToken(username);
+      const isAdminUser = username === ADMIN_USERNAME || isVerifiedAdminEmail(email, emailVerified);
+      const token = issueSessionToken(username, isAdminUser);
       res.json({
         ok: true,
         uid,
         username,
         email,
-        isAdmin: username === ADMIN_USERNAME,
+        isAdmin: isAdminUser,
         token,
         profile: buildClientProfilePayload(rec),
       });
@@ -963,19 +980,58 @@ async function startServer() {
 
   app.get('/api/admin/players', requireAdmin, (_req, res) => {
     const now = Date.now();
-    const list = Array.from(players.values())
-      .map(({pendingAdjustments, appliedAdjIds: _aa, ...rec}) => ({
-        ...rec,
-        pendingCount: pendingAdjustments.length,
-        online: now - rec.lastSeen < 65_000,
-        isAdmin: rec.username === ADMIN_USERNAME,
-      }))
+    const activeSessionCounts = new Map<string, number>();
+    const googleAdminUsers = new Set<string>();
+    for (const [tok, sess] of sessions.entries()) {
+      if (sess.expiresAt <= now) {
+        sessions.delete(tok);
+        continue;
+      }
+      activeSessionCounts.set(sess.username, (activeSessionCounts.get(sess.username) || 0) + 1);
+      if (sess.isAdmin) googleAdminUsers.add(sess.username);
+    }
+
+    const googleUserSet = new Set<string>(googleLinks.values());
+    const allUsernames = new Set<string>();
+    for (const u of players.keys()) allUsernames.add(u);
+    for (const u of authAccounts.keys()) allUsernames.add(u);
+    for (const u of googleLinks.values()) allUsernames.add(u);
+    for (const u of activeSessionCounts.keys()) allUsernames.add(u);
+
+    const list = Array.from(allUsernames)
+      .map(uname => {
+        const existing = players.get(uname);
+        const authAcc = authAccounts.get(uname);
+        const rec = existing || createDefaultPlayerRecord(uname, uname, authAcc?.createdAt || now);
+        const {pendingAdjustments, appliedAdjIds: _aa, ...publicFields} = rec;
+        const activeSessions = activeSessionCounts.get(uname) || 0;
+        const online = now - rec.lastSeen < 65_000;
+        const loggedIn = activeSessions > 0 || online;
+        const isGoogle = googleUserSet.has(uname);
+        const isPassword = Boolean(authAcc);
+        const authType = isGoogle ? 'google' : (isPassword ? 'password' : 'synced');
+        return {
+          ...publicFields,
+          pendingCount: pendingAdjustments.length,
+          activeSessions,
+          online,
+          loggedIn,
+          authType,
+          source: 'server',
+          isAdmin: uname === ADMIN_USERNAME || googleAdminUsers.has(uname),
+        };
+      })
       .sort((a, b) => {
         if (a.isAdmin !== b.isAdmin) return a.isAdmin ? -1 : 1;
         if (a.online !== b.online) return a.online ? -1 : 1;
+        if (a.loggedIn !== b.loggedIn) return a.loggedIn ? -1 : 1;
+        if (a.lastSeen !== b.lastSeen) return b.lastSeen - a.lastSeen;
         return b.wins - a.wins;
       });
-    res.json({players: list});
+
+    const onlineCount = list.filter(p => p.online).length;
+    const loggedInCount = list.filter(p => p.loggedIn).length;
+    res.json({players: list, totalCount: list.length, onlineCount, loggedInCount});
   });
 
   app.post('/api/admin/players/update', requireAdmin, (req, res) => {

@@ -14,11 +14,15 @@ import {
   type User,
 } from 'firebase/auth';
 import {
+  collection,
   deleteDoc,
   doc,
   getDoc,
   getDocFromServer,
+  getDocs,
   getFirestore,
+  limit,
+  query,
   serverTimestamp,
   setDoc,
   Timestamp,
@@ -395,3 +399,48 @@ export async function deleteCurrentGoogleUserFirestoreData(): Promise<boolean> {
   }
   return true;
 }
+
+const ADMIN_EMAIL = 'azamatovamiralibek2013@gmail.com';
+
+export async function listAllPlayersFromFirestore(): Promise<Array<Record<string, unknown>>> {
+  await auth.authStateReady().catch(() => {});
+  const user = auth.currentUser;
+  if (!user) return [];
+
+  const isFsAdmin =
+    Boolean(user.emailVerified) &&
+    typeof user.email === 'string' &&
+    user.email.trim().toLowerCase() === ADMIN_EMAIL;
+
+  const colName = isFsAdmin ? 'users' : 'publicPlayers';
+  const q = query(collection(db, colName), limit(200));
+  try {
+    const snap = await getDocs(q);
+    return snap.docs.map(d => {
+      const data = d.data();
+      const createdAtMs = data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : 0;
+      const updatedAtMs = data.updatedAt instanceof Timestamp ? data.updatedAt.toMillis() : createdAtMs;
+      return {
+        username: String(data.username || '').trim().toLowerCase(),
+        playerName: String(data.playerName || data.username || ''),
+        avatarFighter: String(data.avatarFighter || 'red'),
+        bio: String(data.bio || ''),
+        wins: Number(data.wins) || 0,
+        losses: Number(data.losses) || 0,
+        matchesPlayed: Number(data.matchesPlayed) || 0,
+        coins: isFsAdmin ? Number(data.coins) || 0 : 0,
+        bags: isFsAdmin ? Number(data.bags) || 0 : 0,
+        unlockedFighters: Array.isArray(data.unlockedFighters) ? data.unlockedFighters : ['red'],
+        createdAt: createdAtMs,
+        updatedAt: updatedAtMs,
+        lastSeen: updatedAtMs,
+        authType: 'google',
+        source: 'firestore',
+        uid: d.id,
+      };
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, colName);
+  }
+}
+

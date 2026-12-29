@@ -2749,7 +2749,7 @@
   <div class="modal-backdrop" id="admin-modal">
     <div class="modal-card admin-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <h2 style="color:#fde047; font-size:1.25rem;">ADMIN CONTROL — @amir_2013</h2>
+        <h2 id="admin-modal-title" style="color:#fde047; font-size:1.25rem;">ADMIN CONTROL</h2>
         <span id="admin-auth-badge" style="font-size:0.78rem; font-weight:800; color:#86efac; background:rgba(22,163,74,0.28); border:1px solid rgba(74,222,128,0.55); padding:4px 10px; border-radius:999px;">ACTIVE</span>
       </div>
 
@@ -2829,12 +2829,16 @@
           </div>
 
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:6px;">
-            <span style="font-family:'Orbitron',sans-serif; font-size:0.82rem; color:#fde047;">SERVER PLAYERS DIRECTORY</span>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <input type="text" id="adm-player-filter" class="auth-input" style="width:155px; padding:5px 9px; font-size:0.8rem;" placeholder="Filter @user..." oninput="filterAdminPlayers()" />
-              <button class="btn-sm" onclick="loadAdminPlayers()">↻ Refresh</button>
+            <span style="font-family:'Orbitron',sans-serif; font-size:0.82rem; color:#fde047;">ALL LOGGED PLAYERS</span>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <input type="text" id="adm-player-filter" class="auth-input" style="width:145px; padding:5px 9px; font-size:0.8rem;" placeholder="Filter @user..." oninput="filterAdminPlayers()" />
+              <button class="btn-sm" id="adm-flt-all" style="background:#0284c7;" onclick="setAdminPlayerMode('all')">All</button>
+              <button class="btn-sm" id="adm-flt-online" style="background:#334155;" onclick="setAdminPlayerMode('online')">Online</button>
+              <button class="btn-sm" id="adm-flt-logged" style="background:#334155;" onclick="setAdminPlayerMode('logged')">Logged In</button>
+              <button class="btn-sm" onclick="loadAdminPlayers()">Refresh</button>
             </div>
           </div>
+          <div id="adm-players-summary" style="font-size:0.78rem; color:#94a3b8; font-weight:700;">Total: 0 • Online: 0 • Logged In: 0</div>
           <div id="adm-players-list" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
         </div>
       </div>
@@ -3844,10 +3848,12 @@ const DEFAULT_SAVE = {
 };
 
 const ADMIN_LOGIN = "amir_2013";
+const ADMIN_FLAG_KEY = "stickman_is_admin_v1";
 const FREE_FATMAN_USER = "devtesterone";
 const PRO_BAGS_USER = "pro";
 let authBearerToken = "";
 let adminBearerToken = "";
+let currentIsAdmin = false;
 let adminCurrentTab = "economy";
 const adminPowers = {
   godMode: false,
@@ -4056,7 +4062,8 @@ function loadSave() {
       const cleanActive = String(activeUser).trim().toLowerCase().replace(/^@/, "").replace(/[^a-z0-9_-]/g, "");
       currentLogin = cleanActive;
       authBearerToken = savedToken;
-      adminBearerToken = cleanActive === ADMIN_LOGIN ? savedToken : "";
+      currentIsAdmin = cleanActive === ADMIN_LOGIN || localStorage.getItem(ADMIN_FLAG_KEY) === "1";
+      adminBearerToken = currentIsAdmin ? savedToken : "";
       const accounts = loadAccounts();
       const acc = accounts[cleanActive];
       if (acc) {
@@ -4080,6 +4087,7 @@ function loadSave() {
     currentLogin = null;
     authBearerToken = "";
     adminBearerToken = "";
+    currentIsAdmin = false;
     return loadGuestSaveOnly();
   } catch (e) {
     return normalizeLoadedProfile(JSON.parse(JSON.stringify(DEFAULT_SAVE)), false, null);
@@ -4180,6 +4188,50 @@ async function loadFirestoreProfile() {
   } catch (e) {
     return null;
   }
+}
+
+async function listFirestorePlayers() {
+  try {
+    const parentBridge = getParentFirebaseBridge();
+    if (parentBridge && typeof parentBridge.listAllPlayersFromFirestore === "function") {
+      const list = await parentBridge.listAllPlayersFromFirestore();
+      return Array.isArray(list) ? list : [];
+    }
+    if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.auth.currentUser && preloadedGoogleSdk.fs) {
+      const user = preloadedGoogleSdk.auth.currentUser;
+      const fs = preloadedGoogleSdk.fs;
+      const isFsAdmin = Boolean(user.emailVerified) && String(user.email || "").toLowerCase() === "azamatovamiralibek2013@gmail.com";
+      const colName = isFsAdmin ? "users" : "publicPlayers";
+      const snap = await fs.getDocs(fs.query(fs.collection(fs.db, colName), fs.limit(200)));
+      return snap.docs.map(d => {
+        const data = d.data();
+        const createdAt = data.createdAt && typeof data.createdAt.toMillis === "function" ? data.createdAt.toMillis() : 0;
+        const updatedAt = data.updatedAt && typeof data.updatedAt.toMillis === "function" ? data.updatedAt.toMillis() : createdAt;
+        return {
+          username: sanitizeUserKey(data.username || ""),
+          playerName: String(data.playerName || data.username || ""),
+          avatarFighter: String(data.avatarFighter || "red"),
+          bio: String(data.bio || ""),
+          wins: Number(data.wins) || 0,
+          losses: Number(data.losses) || 0,
+          matchesPlayed: Number(data.matchesPlayed) || 0,
+          coins: isFsAdmin ? Number(data.coins) || 0 : 0,
+          bags: isFsAdmin ? Number(data.bags) || 0 : 0,
+          unlockedFighters: Array.isArray(data.unlockedFighters) ? data.unlockedFighters : ["red"],
+          createdAt,
+          updatedAt,
+          lastSeen: updatedAt,
+          authType: "google",
+          source: "firestore"
+        };
+      });
+    }
+    if (isSameOriginParent()) {
+      const bridgeRes = await sendParentFirestoreRequest("STICKMAN_FIRESTORE_LIST_PLAYERS");
+      return bridgeRes && bridgeRes.ok && Array.isArray(bridgeRes.players) ? bridgeRes.players : [];
+    }
+  } catch (e) {}
+  return [];
 }
 
 async function saveFirestoreProfile(profileObj, loginKey) {
@@ -4367,10 +4419,14 @@ async function restoreServerSessionProfile() {
           if (data && data.authenticated === false) {
             authBearerToken = "";
             adminBearerToken = "";
+            currentIsAdmin = false;
             localStorage.removeItem(AUTH_TOKEN_KEY);
+            localStorage.removeItem(ADMIN_FLAG_KEY);
           }
         } else {
-          if (data.isAdmin) adminBearerToken = authBearerToken;
+          currentIsAdmin = Boolean(data.isAdmin || currentLogin === ADMIN_LOGIN);
+          localStorage.setItem(ADMIN_FLAG_KEY, currentIsAdmin ? "1" : "0");
+          adminBearerToken = currentIsAdmin ? authBearerToken : "";
           if (data.profile) serverProfile = data.profile;
           if (Array.isArray(data.adjustments) && data.adjustments.length > 0) {
             applyServerAdjustments(data.adjustments);
@@ -4808,8 +4864,10 @@ async function handleLoginSubmit() {
 
       if (res.ok && data && data.token) {
         authBearerToken = data.token;
-        adminBearerToken = data.isAdmin ? data.token : "";
+        currentIsAdmin = Boolean(data.isAdmin || login === ADMIN_LOGIN);
+        adminBearerToken = currentIsAdmin ? data.token : "";
         localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+        localStorage.setItem(ADMIN_FLAG_KEY, currentIsAdmin ? "1" : "0");
         serverProfile = data.profile || null;
         serverLoginSuccess = true;
       } else {
@@ -4831,7 +4889,9 @@ async function handleLoginSubmit() {
       }
       authBearerToken = "";
       adminBearerToken = "";
+      currentIsAdmin = login === ADMIN_LOGIN;
       localStorage.removeItem(AUTH_TOKEN_KEY);
+      localStorage.setItem(ADMIN_FLAG_KEY, currentIsAdmin ? "1" : "0");
     }
 
     if (currentLogin && currentLogin !== login) {
@@ -4917,8 +4977,10 @@ async function handleRegisterSubmit() {
       });
       if (res.ok && isJson && data && data.token) {
         authBearerToken = data.token;
-        adminBearerToken = data.isAdmin ? data.token : "";
+        currentIsAdmin = Boolean(data.isAdmin || login === ADMIN_LOGIN);
+        adminBearerToken = currentIsAdmin ? data.token : "";
         localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+        localStorage.setItem(ADMIN_FLAG_KEY, currentIsAdmin ? "1" : "0");
         serverProfile = data.profile || null;
       } else if (res.status === 409) {
         const suggestions = isJson && Array.isArray(data.suggestions) && data.suggestions.length > 0
@@ -5126,8 +5188,10 @@ async function handleGoogleLoginClick() {
     }
 
     authBearerToken = data.token;
-    adminBearerToken = data.isAdmin ? data.token : "";
+    currentIsAdmin = Boolean(data.isAdmin || login === ADMIN_LOGIN);
+    adminBearerToken = currentIsAdmin ? data.token : "";
     localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+    localStorage.setItem(ADMIN_FLAG_KEY, currentIsAdmin ? "1" : "0");
 
     const accounts = loadAccounts();
     const acc = accounts[login];
@@ -5167,7 +5231,7 @@ async function handleGoogleLoginClick() {
     closeAuthModal();
     renderMenu();
     if (!matchActive) showHomeMenu();
-    showToast(login === ADMIN_LOGIN ? "Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
+    showToast(currentIsAdmin ? `Welcome @${login} — Admin Panel Active!` : t("authWelcome").replace("{name}", saveData.playerName));
   } catch (err) {
     const code = err && typeof err.code === "string" ? err.code : "";
     const msg = err && err.message ? err.message : t("googleSignInFailed");
@@ -5227,7 +5291,9 @@ async function logoutAccount() {
   }
   authBearerToken = "";
   adminBearerToken = "";
+  currentIsAdmin = false;
   localStorage.removeItem(AUTH_TOKEN_KEY);
+  localStorage.removeItem(ADMIN_FLAG_KEY);
   Object.keys(adminPowers).forEach(k => {
     adminPowers[k] = k === "bossMorph" ? "none" : false;
   });
@@ -6564,7 +6630,7 @@ function renderFriendSearchResults() {
       <div class="friend-row" style="border-color:rgba(56,189,248,0.45);">
         <div class="friend-meta">
           <div style="font-weight:800; color:#f8fafc;">${safeName} <span style="color:#7dd3fc; font-size:0.82rem;">@${safeUser}</span></div>
-          <div style="font-size:0.8rem; color:#94a3b8;">${escapeHtml(rank.name)} •${Number(u.wins) || 0}${u.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
+          <div style="font-size:0.8rem; color:#94a3b8;">${escapeHtml(rank.name)} • ${Number(u.wins) || 0}${u.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
         </div>
         <div class="friend-actions">
           <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);" data-prof-user="${safeUser}" onclick="openPlayerProfileModal(this.dataset.profUser)">${escapeHtml(t("profileViewBtn"))}</button>
@@ -6601,7 +6667,7 @@ function renderFriendsList() {
       <div class="friend-row">
         <div class="friend-meta">
           <div style="font-weight:800; color:#f8fafc;">${safeName} <span style="color:#7dd3fc; font-size:0.82rem;">@${safeUser}</span></div>
-          <div style="font-size:0.8rem; color:#94a3b8;">${escapeHtml(rank.name)} •${Number(displayWins) || 0}${live && live.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
+          <div style="font-size:0.8rem; color:#94a3b8;">${escapeHtml(rank.name)} • ${Number(displayWins) || 0}${live && live.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
         </div>
         <div class="friend-actions">
           ${roomBtn}
@@ -14903,7 +14969,7 @@ function gameLoop(timestamp) {
 // Initial state helper functions for Admin (@amir_2013)
 
 function isAdminUser() {
-  return sanitizeUserKey(currentLogin) === ADMIN_LOGIN;
+  return sanitizeUserKey(currentLogin) === ADMIN_LOGIN || Boolean(currentIsAdmin);
 }
 
 function isAdminActive() {
@@ -14970,6 +15036,10 @@ function closeAdminModal() {
 }
 
 function renderAdminModalState() {
+  const titleEl = document.getElementById("admin-modal-title");
+  if (titleEl) {
+    titleEl.textContent = currentLogin ? `ADMIN CONTROL — @${currentLogin}` : "ADMIN CONTROL";
+  }
   const badge = document.getElementById("admin-auth-badge");
   const body = document.getElementById("admin-panel-body");
 
@@ -15171,6 +15241,34 @@ function adminClearAnnouncement() {
 }
 
 let cachedAdminPlayers = [];
+let adminPlayerFilterMode = "all";
+
+function formatLastSeenAgo(ts) {
+  const n = Number(ts) || 0;
+  if (!n) return "Never";
+  const diff = Math.max(0, Date.now() - n);
+  if (diff < 65000) return "Just now";
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 30) return `${days}d ago`;
+  try {
+    return new Date(n).toLocaleDateString();
+  } catch (e) {
+    return "";
+  }
+}
+
+function setAdminPlayerMode(mode) {
+  adminPlayerFilterMode = mode || "all";
+  ["all", "online", "logged"].forEach(m => {
+    const btn = document.getElementById("adm-flt-" + m);
+    if (btn) btn.style.background = m === adminPlayerFilterMode ? "#0284c7" : "#334155";
+  });
+  renderAdminPlayersList();
+}
 
 function filterAdminPlayers() {
   renderAdminPlayersList();
@@ -15179,16 +15277,27 @@ function filterAdminPlayers() {
 function renderAdminPlayersList() {
   const box = document.getElementById("adm-players-list");
   if (!box) return;
+  const totalCount = cachedAdminPlayers.length;
+  const onlineCount = cachedAdminPlayers.filter(p => Boolean(p.online)).length;
+  const loggedCount = cachedAdminPlayers.filter(p => Boolean(p.loggedIn)).length;
+  const sumEl = document.getElementById("adm-players-summary");
+  if (sumEl) {
+    sumEl.textContent = `Total: ${totalCount} • Online: ${onlineCount} • Logged In: ${loggedCount}`;
+  }
+
   const filterVal = (document.getElementById("adm-player-filter")?.value || "").trim().toLowerCase().replace(/^@/, "");
-  const filtered = filterVal
-    ? cachedAdminPlayers.filter(p =>
-        String(p.username || "").toLowerCase().includes(filterVal) ||
-        String(p.playerName || "").toLowerCase().includes(filterVal)
-      )
-    : cachedAdminPlayers;
+  const filtered = cachedAdminPlayers.filter(p => {
+    if (adminPlayerFilterMode === "online" && !p.online) return false;
+    if (adminPlayerFilterMode === "logged" && !p.loggedIn) return false;
+    if (!filterVal) return true;
+    return (
+      String(p.username || "").toLowerCase().includes(filterVal) ||
+      String(p.playerName || "").toLowerCase().includes(filterVal)
+    );
+  });
 
   if (filtered.length === 0) {
-    box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#94a3b8;">${cachedAdminPlayers.length === 0 ? "No players synced yet." : "No matching players."}</div>`;
+    box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#94a3b8;">${cachedAdminPlayers.length === 0 ? "No logged players found yet." : "No matching players."}</div>`;
     return;
   }
 
@@ -15204,24 +15313,32 @@ function renderAdminPlayersList() {
     const ownedNames = owned
       .map(fid => escapeHtml(FIGHTERS[fid] ? t(FIGHTERS[fid].nameKey) : fid))
       .join(", ");
+    const authLabel = p.authType === "google" ? "Google" : (p.authType === "password" ? "Account" : "Cloud");
+    const statusText = p.online
+      ? '<span style="color:#4ade80; font-weight:800;">Online</span>'
+      : (p.loggedIn
+          ? '<span style="color:#38bdf8; font-weight:700;">Logged In</span>'
+          : `Offline (${escapeHtml(formatLastSeenAgo(p.lastSeen))})`);
+    const canServerManage = p.source !== "firestore";
 
     return `
       <div class="friend-row" style="flex-direction:column; align-items:stretch; gap:8px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <div class="friend-meta">
-            <div style="font-weight:800; color:#f8fafc;">${p.isAdmin ? "[ADMIN] " : ""}${safeName} <span style="color:#7dd3fc; font-size:0.8rem;">@${safeUser}</span> ${p.banned ? '<span style="color:#f87171; font-size:0.75rem;">[BANNED]</span>' : ''}</div>
-            <div style="font-size:0.78rem; color:#94a3b8;">${Number(p.wins) || 0} wins •${coins.toLocaleString()} coins${p.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}${p.roomCode ? ' • Room: ' + escapeHtml(p.roomCode) : ''}</div>
+            <div style="font-weight:800; color:#f8fafc;">${p.isAdmin ? "[ADMIN] " : ""}${safeName} <span style="color:#7dd3fc; font-size:0.8rem;">@${safeUser}</span> <span style="color:#94a3b8; font-size:0.7rem;">[${escapeHtml(authLabel)}]</span> ${p.hideFromSearch ? '<span style="color:#c4b5fd; font-size:0.7rem;">[HIDDEN]</span>' : ''} ${p.banned ? '<span style="color:#f87171; font-size:0.75rem;">[BANNED]</span>' : ''}</div>
+            <div style="font-size:0.78rem; color:#94a3b8;">${Number(p.wins) || 0} wins • ${coins.toLocaleString()} coins • ${statusText}${p.roomCode ? ' • Room: ' + escapeHtml(p.roomCode) : ''}</div>
             <div style="font-size:0.73rem; color:#cbd5e1; margin-top:2px;">Fighters (${owned.length}): <span style="color:#e2e8f0;">${ownedNames || "None"}</span></div>
           </div>
           <div class="friend-actions">
             <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);" data-adm-u="${safeUser}" onclick="openPlayerProfileModal(this.dataset.admU)" title="View Profile">View</button>
-            <button class="btn-sm" data-adm-u="${safeUser}" data-adm-w="${Number(p.wins) || 0}" onclick="adminEditPlayerWins(this.dataset.admU, Number(this.dataset.admW) + 50)">+50 Wins</button>
-            ${!p.isAdmin ? `
+            ${canServerManage ? `<button class="btn-sm" data-adm-u="${safeUser}" data-adm-w="${Number(p.wins) || 0}" onclick="adminEditPlayerWins(this.dataset.admU, Number(this.dataset.admW) + 50)">+50 Wins</button>` : ''}
+            ${canServerManage && !p.isAdmin ? `
               <button class="btn-sm" style="background:${p.banned ? '#16a34a' : '#b45309'};" data-adm-u="${safeUser}" data-adm-ban="${p.banned ? '0' : '1'}" onclick="adminToggleBan(this.dataset.admU, this.dataset.admBan === '1')">${p.banned ? 'Unban' : 'Ban'}</button>
               <button class="btn-sm" style="background:#7f1d1d;" data-adm-u="${safeUser}" onclick="adminDeletePlayer(this.dataset.admU)">×</button>
             ` : ''}
           </div>
         </div>
+        ${canServerManage ? `
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding-top:6px; border-top:1px solid rgba(148,163,184,0.18);">
           <div style="display:flex; gap:4px; align-items:center;">
             <input type="number" class="auth-input adm-coin-input" min="1" max="10000000" value="100" style="width:88px; padding:4px 7px; font-size:0.78rem;" />
@@ -15234,6 +15351,7 @@ function renderAdminPlayersList() {
             <button class="btn-sm" style="background:linear-gradient(135deg,#b45309,#92400e); font-size:0.75rem; padding:5px 8px;" data-adm-u="${safeUser}" onclick="adminManagePlayerFighter(this, 'take_fighter')">- Pick Fighter</button>
           </div>
         </div>
+        ` : ''}
       </div>
     `;
   }).join("");
@@ -15243,26 +15361,89 @@ async function loadAdminPlayers() {
   if (!isAdminActive()) return;
   const box = document.getElementById("adm-players-list");
   if (!box) return;
-  if (!adminBearerToken) {
-    box.innerHTML = `<div class="friend-row" style="justify-content:space-between; gap:10px; flex-wrap:wrap;"><span style="color:#fde047; font-size:0.84rem;">Sign in to @amir_2013 once to manage server players & broadcasts.</span><button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeAdminModal(); openAuthModal(true);">Sign In</button></div>`;
+  box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#fde047;">Loading all logged players...</div>`;
+
+  const mergedByUser = new Map();
+  let serverAuthFailed = false;
+  let serverLoaded = false;
+
+  if (adminBearerToken) {
+    try {
+      const res = await fetch("/api/admin/players", {
+        headers: { Authorization: "Bearer " + adminBearerToken }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const srvList = Array.isArray(data.players) ? data.players : [];
+        srvList.forEach(p => {
+          const key = sanitizeUserKey(p.username);
+          if (!key) return;
+          mergedByUser.set(key, {
+            ...p,
+            username: key,
+            online: Boolean(p.online),
+            loggedIn: Boolean(p.loggedIn || p.online),
+            source: "server"
+          });
+        });
+        serverLoaded = true;
+      } else if (res.status === 401) {
+        adminBearerToken = "";
+        serverAuthFailed = true;
+      }
+    } catch (e) {}
+  } else {
+    serverAuthFailed = true;
+  }
+
+  // Merge Google / cloud-saved accounts from Firestore
+  try {
+    const fsPlayers = await listFirestorePlayers();
+    fsPlayers.forEach(fp => {
+      const key = sanitizeUserKey(fp.username);
+      if (!key) return;
+      const existing = mergedByUser.get(key);
+      if (existing) {
+        mergedByUser.set(key, {
+          ...existing,
+          authType: existing.authType === "google" || fp.authType === "google" ? "google" : existing.authType,
+          wins: Math.max(Number(existing.wins) || 0, Number(fp.wins) || 0),
+          losses: Math.max(Number(existing.losses) || 0, Number(fp.losses) || 0),
+          coins: Math.max(Number(existing.coins) || 0, Number(fp.coins) || 0),
+          bags: Math.max(Number(existing.bags) || 0, Number(fp.bags) || 0),
+          lastSeen: Math.max(Number(existing.lastSeen) || 0, Number(fp.lastSeen) || 0),
+          online: Boolean(existing.online || (Date.now() - (Number(fp.lastSeen) || 0) < 65000)),
+          loggedIn: Boolean(existing.loggedIn || existing.online || (Date.now() - (Number(fp.lastSeen) || 0) < 65000))
+        });
+      } else {
+        const recent = Date.now() - (Number(fp.lastSeen) || 0) < 65000;
+        mergedByUser.set(key, {
+          ...fp,
+          username: key,
+          online: recent,
+          loggedIn: recent,
+          isAdmin: key === ADMIN_LOGIN,
+          authType: fp.authType || "google",
+          source: "firestore"
+        });
+      }
+    });
+  } catch (e) {}
+
+  cachedAdminPlayers = Array.from(mergedByUser.values()).sort((a, b) => {
+    if (Boolean(a.isAdmin) !== Boolean(b.isAdmin)) return a.isAdmin ? -1 : 1;
+    if (Boolean(a.online) !== Boolean(b.online)) return a.online ? -1 : 1;
+    if (Boolean(a.loggedIn) !== Boolean(b.loggedIn)) return a.loggedIn ? -1 : 1;
+    if ((Number(b.lastSeen) || 0) !== (Number(a.lastSeen) || 0)) return (Number(b.lastSeen) || 0) - (Number(a.lastSeen) || 0);
+    return (Number(b.wins) || 0) - (Number(a.wins) || 0);
+  });
+
+  if (cachedAdminPlayers.length === 0 && !serverLoaded && serverAuthFailed) {
+    box.innerHTML = `<div class="friend-row" style="justify-content:space-between; gap:10px; flex-wrap:wrap;"><span style="color:#fde047; font-size:0.84rem;">Sign in as admin to view and manage all server players.</span><button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeAdminModal(); openAuthModal(true);">Sign In</button></div>`;
     return;
   }
-  box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#fde047;">Loading server players...</div>`;
-  try {
-    const res = await fetch("/api/admin/players", {
-      headers: { Authorization: "Bearer " + adminBearerToken }
-    });
-    if (!res.ok) {
-      if (res.status === 401) adminBearerToken = "";
-      box.innerHTML = `<div class="friend-row" style="justify-content:space-between; gap:10px; flex-wrap:wrap;"><span style="color:#fca5a5; font-size:0.84rem;">Session expired — sign in to @amir_2013 to refresh.</span><button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeAdminModal(); openAuthModal(true);">Sign In</button></div>`;
-      return;
-    }
-    const data = await res.json();
-    cachedAdminPlayers = Array.isArray(data.players) ? data.players : [];
-    renderAdminPlayersList();
-  } catch (e) {
-    box.innerHTML = `<div class="friend-row" style="justify-content:center; color:#fca5a5;">Failed to load players.</div>`;
-  }
+
+  renderAdminPlayersList();
 }
 
 function syncLocalAccountAfterAdminAction(username, action, amount, fighterId, adjustmentId) {

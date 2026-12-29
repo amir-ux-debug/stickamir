@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import {
   deleteCurrentGoogleUserFirestoreData,
+  listAllPlayersFromFirestore,
   loadUserProfileFromFirestore,
   refreshCurrentGoogleIdToken,
   saveUserProfileToFirestore,
@@ -22,7 +23,7 @@ import {
   signOutGoogle,
 } from './firebase';
 
-const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=34';
+const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=35';
 
 const README_CONTENT = `# Stickman Arena — Gravitron & Boss Fight
 
@@ -142,6 +143,7 @@ export default function App() {
           loadUserProfileFromFirestore: typeof loadUserProfileFromFirestore;
           saveUserProfileToFirestore: typeof saveUserProfileToFirestore;
           deleteCurrentGoogleUserFirestoreData: typeof deleteCurrentGoogleUserFirestoreData;
+          listAllPlayersFromFirestore: typeof listAllPlayersFromFirestore;
         };
       }
     ).__stickmanFirebaseBridge = {
@@ -151,6 +153,7 @@ export default function App() {
       loadUserProfileFromFirestore,
       saveUserProfileToFirestore,
       deleteCurrentGoogleUserFirestoreData,
+      listAllPlayersFromFirestore,
     };
 
     const enterFullscreenLandscape = async () => {
@@ -289,6 +292,31 @@ export default function App() {
               requestId: payload.requestId || '',
               ok: false,
               error: err instanceof Error ? err.message : 'Failed to delete Firestore profile',
+            },
+            window.location.origin,
+          );
+        }
+      } else if (payload.type === 'STICKMAN_FIRESTORE_LIST_PLAYERS') {
+        const targetWin = iframeRef.current?.contentWindow || (event.source as Window | null);
+        try {
+          const playersList = await listAllPlayersFromFirestore();
+          targetWin?.postMessage(
+            {
+              type: 'STICKMAN_FIRESTORE_LIST_PLAYERS_RESULT',
+              requestId: payload.requestId || '',
+              ok: true,
+              players: playersList,
+            },
+            window.location.origin,
+          );
+        } catch (err) {
+          targetWin?.postMessage(
+            {
+              type: 'STICKMAN_FIRESTORE_LIST_PLAYERS_RESULT',
+              requestId: payload.requestId || '',
+              ok: false,
+              players: [],
+              error: err instanceof Error ? err.message : 'Failed to list Firestore players',
             },
             window.location.origin,
           );
