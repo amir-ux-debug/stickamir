@@ -1507,6 +1507,273 @@ async function startServer() {
     res.json({invites: list, announcement, adjustments});
   });
 
+  const VALID_ZONE_IDS = new Set(['zone1', 'zone4', 'desert', 'graveyard', 'castle', 'crystal_cave']);
+
+  interface MatchQueueEntry {
+    ticketId: string;
+    username: string;
+    playerName: string;
+    fighter: string;
+    upgrade: number;
+    wins: number;
+    zone: string;
+    createdAt: number;
+    lastHeartbeat: number;
+  }
+
+  interface MatchAssignment {
+    ticketId: string;
+    role: 'host' | 'guest';
+    roomCode: string;
+    zone: string;
+    opponent: {
+      username: string;
+      playerName: string;
+      fighter: string;
+      upgrade: number;
+      wins: number;
+    };
+    matchedAt: number;
+  }
+
+  interface RoomRelayEvent {
+    seq: number;
+    from: string;
+    data: Record<string, unknown>;
+    ts: number;
+  }
+
+  interface RoomRelayChannel {
+    seq: number;
+    events: RoomRelayEvent[];
+    updatedAt: number;
+  }
+
+  const TICKET_RE = /^[a-zA-Z0-9_-]{8,64}$/;
+  const ROOM_CODE_RE = /^[A-Z0-9]{4,8}$/;
+  const matchmakingQueue: MatchQueueEntry[] = [];
+  const matchmakingAssignments = new Map<string, MatchAssignment>();
+  const roomRelays = new Map<string, RoomRelayChannel>();
+
+  function generateServerRoomCode(): string {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for (let attempt = 0; attempt < 12; attempt++) {
+      let code = '';
+      for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      if (!roomRelays.has(code)) return code;
+    }
+    return `R${Date.now().toString(36).slice(-5).toUpperCase()}`;
+  }
+
+  function pruneMatchmakingState(now = Date.now()): void {
+    for (let i = matchmakingQueue.length - 1; i >= 0; i--) {
+      if (now - matchmakingQueue[i].lastHeartbeat > 18_000) {
+        matchmakingQueue.splice(i, 1);
+      }
+    }
+    for (const [ticketId, assign] of matchmakingAssignments.entries()) {
+      if (now - assign.matchedAt > 120_000) {
+        matchmakingAssignments.delete(ticketId);
+      }
+    }
+    for (const [code, ch] of roomRelays.entries()) {
+      if (now - ch.updatedAt > 10 * 60_000) {
+        roomRelays.delete(code);
+      }
+    }
+  }
+
+  function sanitizeDisplayName(raw: unknown, fallback: string): string {
+    if (typeof raw !== 'string') return fallback;
+    const clean = raw.replace(/[\r\n\t<>]+/g, ' ').trim().slice(0, 24);
+    return clean || fallback;
+  }
+
+  app.get('/api/ping', (_req, res) => {
+    res.json({ok: true, serverTime: Date.now()});
+  });
+
+  app.post('/api/matchmaking/join', (req, res) => {
+    const now = Date.now();
+    pruneMatchmakingState(now);
+
+    const ticketId = typeof req.body?.ticketId === 'string' ? req.body.ticketId.trim() : '';
+    if (!TICKET_RE.test(ticketId)) {
+      res.status(400).json({error: 'Invalid matchmaking ticket'});
+      return;
+    }
+
+    const existingAssign = matchmakingAssignments.get(ticketId);
+    if (existingAssign) {
+      res.json({status: 'matched', ...existingAssign});
+      return;
+    }
+
+    const cleanUser = sanitizeUsername(req.body?.username);
+    const username = USERNAME_RE.test(cleanUser) ? cleanUser : '';
+    const fallbackName = username || `Player_${ticketId.slice(-4).toUpperCase()}`;
+    const playerName = sanitizeDisplayName(req.body?.playerName, fallbackName);
+    const rawFighter = typeof req.body?.fighter === 'string' ? req.body.fighter.trim().toLowerCase() : 'red';
+    const fighter = VALID_FIGHTER_IDS.includes(rawFighter) ? rawFighter : 'red';
+    const rawZone = typeof req.body?.zone === 'string' ? req.body.zone.trim().toLowerCase() : 'zone1';
+    const zone = VALID_ZONE_IDS.has(rawZone) ? rawZone : 'zone1';
+    const upgrade = Math.max(0, Math.min(10, Math.floor(Number(req.body?.upgrade) || 0)));
+    const wins = Math.max(0, Math.min(9_999_999, Math.floor(Number(req.body?.wins) || 0)));
+
+    // Refresh if already queued
+    const existingIdx = matchmakingQueue.findIndex(e => e.ticketId === ticketId);
+    if (existingIdx >= 0) {
+      const e = matchmakingQueue[existingIdx];
+      e.username = username;
+      e.playerName = playerName;
+      e.fighter = fighter;
+      e.upgrade = upgrade;
+      e.wins = wins;
+      e.zone = zone;
+      e.lastHeartbeat = now;
+      res.json({status: 'waiting', queueCount: matchmakingQueue.length});
+      return;
+    }
+
+    // Find oldest compatible opponent (different ticket, and different username if both logged in)
+    const oppIdx = matchmakingQueue.findIndex(
+      e => e.ticketId !== ticketId && (!username || !e.username || e.username !== username),
+    );
+    if (oppIdx >= 0) {
+      const opp = matchmakingQueue.splice(oppIdx, 1)[0];
+      const roomCode = generateServerRoomCode();
+      const chosenZone = opp.zone || zone || 'zone1';
+
+      const oppAssign: MatchAssignment = {
+        ticketId: opp.ticketId,
+        role: 'host',
+        roomCode,
+        zone: chosenZone,
+        opponent: {username, playerName, fighter, upgrade, wins},
+        matchedAt: now,
+      };
+      const meAssign: MatchAssignment = {
+        ticketId,
+        role: 'guest',
+        roomCode,
+        zone: chosenZone,
+        opponent: {
+          username: opp.username,
+          playerName: opp.playerName,
+          fighter: opp.fighter,
+          upgrade: opp.upgrade,
+          wins: opp.wins,
+        },
+        matchedAt: now,
+      };
+
+      matchmakingAssignments.set(opp.ticketId, oppAssign);
+      matchmakingAssignments.set(ticketId, meAssign);
+      roomRelays.set(roomCode, {seq: 0, events: [], updatedAt: now});
+
+      res.json({status: 'matched', ...meAssign});
+      return;
+    }
+
+    matchmakingQueue.push({
+      ticketId,
+      username,
+      playerName,
+      fighter,
+      upgrade,
+      wins,
+      zone,
+      createdAt: now,
+      lastHeartbeat: now,
+    });
+    res.json({status: 'waiting', queueCount: matchmakingQueue.length});
+  });
+
+  app.get('/api/matchmaking/status', (req, res) => {
+    const now = Date.now();
+    pruneMatchmakingState(now);
+    const ticketId = typeof req.query.ticketId === 'string' ? req.query.ticketId.trim() : '';
+    if (!TICKET_RE.test(ticketId)) {
+      res.status(400).json({error: 'Invalid matchmaking ticket'});
+      return;
+    }
+
+    const assign = matchmakingAssignments.get(ticketId);
+    if (assign) {
+      res.json({status: 'matched', ...assign});
+      return;
+    }
+
+    const queued = matchmakingQueue.find(e => e.ticketId === ticketId);
+    if (queued) {
+      queued.lastHeartbeat = now;
+      res.json({status: 'waiting', queueCount: matchmakingQueue.length});
+      return;
+    }
+
+    res.json({status: 'idle', queueCount: matchmakingQueue.length});
+  });
+
+  app.post('/api/matchmaking/cancel', (req, res) => {
+    const ticketId = typeof req.body?.ticketId === 'string' ? req.body.ticketId.trim() : '';
+    if (TICKET_RE.test(ticketId)) {
+      const idx = matchmakingQueue.findIndex(e => e.ticketId === ticketId);
+      if (idx >= 0) matchmakingQueue.splice(idx, 1);
+      matchmakingAssignments.delete(ticketId);
+    }
+    res.json({ok: true});
+  });
+
+  app.post('/api/rooms/:code/send', (req, res) => {
+    const code = String(req.params.code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!ROOM_CODE_RE.test(code)) {
+      res.status(400).json({error: 'Invalid room code'});
+      return;
+    }
+    const from = typeof req.body?.from === 'string' ? req.body.from.trim().slice(0, 64) : '';
+    const data = req.body?.data;
+    if (!from || !data || typeof data !== 'object') {
+      res.status(400).json({error: 'Invalid room event'});
+      return;
+    }
+    const serialized = JSON.stringify(data);
+    if (serialized.length > 8192) {
+      res.status(413).json({error: 'Payload too large'});
+      return;
+    }
+    const now = Date.now();
+    let ch = roomRelays.get(code);
+    if (!ch) {
+      ch = {seq: 0, events: [], updatedAt: now};
+      roomRelays.set(code, ch);
+    }
+    ch.seq += 1;
+    ch.updatedAt = now;
+    ch.events.push({seq: ch.seq, from, data: data as Record<string, unknown>, ts: now});
+    if (ch.events.length > 140) {
+      ch.events.splice(0, ch.events.length - 140);
+    }
+    res.json({ok: true, seq: ch.seq});
+  });
+
+  app.get('/api/rooms/:code/poll', (req, res) => {
+    const code = String(req.params.code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!ROOM_CODE_RE.test(code)) {
+      res.status(400).json({error: 'Invalid room code'});
+      return;
+    }
+    const from = typeof req.query.from === 'string' ? req.query.from.trim().slice(0, 64) : '';
+    const since = Math.max(0, Math.floor(Number(req.query.since) || 0));
+    const ch = roomRelays.get(code);
+    if (!ch) {
+      res.json({seq: since, events: [], serverTime: Date.now()});
+      return;
+    }
+    ch.updatedAt = Date.now();
+    const events = ch.events.filter(ev => ev.seq > since && (!from || ev.from !== from));
+    res.json({seq: ch.seq, events, serverTime: Date.now()});
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: {middlewareMode: true},
