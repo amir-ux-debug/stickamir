@@ -23,7 +23,7 @@ import {
   signOutGoogle,
 } from './firebase';
 
-const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=36';
+const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=37';
 
 const README_CONTENT = `# Stickman Arena — Gravitron & Boss Fight
 

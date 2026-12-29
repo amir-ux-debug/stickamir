@@ -2784,7 +2784,7 @@
       </div>
 
       <div class="friend-search-row">
-        <input type="text" id="friend-search-input" class="auth-input" maxlength="20" placeholder="Search by username..." onkeydown="if(event.key==='Enter') searchFriendsByUsername();" />
+        <input type="text" id="friend-search-input" class="auth-input" maxlength="24" placeholder="Search by username..." onkeydown="if(event.key==='Enter') searchFriendsByUsername();" />
         <button class="btn-sm" id="btn-friend-search" style="padding:0 16px; white-space:nowrap;" onclick="searchFriendsByUsername()">Search</button>
       </div>
 
@@ -4313,7 +4313,7 @@ async function saveFirestoreProfile(profileObj, loginKey) {
         username: payload.username,
         playerName: payload.playerName,
         avatarFighter: payload.avatarFighter,
-        bio: payload.bio,
+        bio: profileObj.hideFromSearch ? "" : payload.bio,
         wins: payload.wins,
         losses: payload.losses,
         matchesPlayed: payload.matchesPlayed,
@@ -4623,7 +4623,7 @@ function preloadGoogleAuthSdk() {
           signInWithPopup,
           browserPopupRedirectResolver
         },
-        { getFirestore, doc, getDoc, setDoc, deleteDoc, updateDoc, serverTimestamp }
+        { getFirestore, doc, getDoc, setDoc, deleteDoc, updateDoc, serverTimestamp, collection, query, limit, getDocs }
       ] = await Promise.all([
         import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
         import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
@@ -4652,7 +4652,7 @@ function preloadGoogleAuthSdk() {
         provider,
         signInWithPopup,
         popupResolver: browserPopupRedirectResolver,
-        fs: { db, doc, getDoc, setDoc, deleteDoc, updateDoc, serverTimestamp }
+        fs: { db, doc, getDoc, setDoc, deleteDoc, updateDoc, serverTimestamp, collection, query, limit, getDocs }
       };
       return preloadedGoogleSdk;
     } catch (e) {
@@ -6337,6 +6337,8 @@ let friendPresenceLogin = null;
 let lastFriendSearchResults = [];
 let lastFriendSearchQuery = "";
 let hasSearchedFriends = false;
+let friendSearchSeq = 0;
+let lastFriendSearchError = "";
 let friendHeartbeatTimer = null;
 let syncedLocalAccountsDone = false;
 const liveOnlineUsers = {};
@@ -6550,31 +6552,59 @@ function ensureFriendPresence() {
     friendsDirectoryChannel.onmessage = ev => {
       const msg = ev.data;
       if (!msg || typeof msg !== "object") return;
-      if (msg.type === "friend_lookup" && currentLogin && msg.requester !== currentLogin) {
-        const q = sanitizeUserKey(msg.query);
+      if (msg.type === "friend_lookup" && currentLogin && sanitizeUserKey(msg.requester) !== sanitizeUserKey(currentLogin)) {
+        if (saveData.hideFromSearch) return;
+        const rawQ = String(msg.query || "").trim().toLowerCase().replace(/^@+/, "");
+        const q = sanitizeUserKey(rawQ);
         const myKey = sanitizeUserKey(currentLogin);
-        if (!q || myKey.includes(q) || (saveData.playerName || "").toLowerCase().includes(q)) {
+        const myName = String(saveData.playerName || "").toLowerCase();
+        const myNameCompact = myName.replace(/[^a-z0-9_-]/g, "");
+        if (
+          (!rawQ && !q) ||
+          (q && myKey.includes(q)) ||
+          (rawQ && myKey.includes(rawQ)) ||
+          (rawQ && myName.includes(rawQ)) ||
+          (q.length >= 2 && myNameCompact.includes(q))
+        ) {
           friendsDirectoryChannel.postMessage({
             type: "friend_lookup_reply",
-            targetRequester: msg.requester,
+            targetRequester: currentLogin ? msg.requester : "guest",
             user: {
-              username: currentLogin,
-              playerName: saveData.playerName || currentLogin,
-              wins: saveData.wins || 0,
+              username: myKey,
+              playerName: saveData.playerName || myKey,
+              avatarFighter: saveData.avatarFighter || "red",
+              wins: Number(saveData.wins) || 0,
               roomCode: activeRoomCode || "",
               online: true
             }
           });
         }
-      } else if (msg.type === "friend_lookup_reply" && msg.user && msg.user.username !== currentLogin) {
-        liveOnlineUsers[msg.user.username] = msg.user;
-        if (hasSearchedFriends) {
-          const exists = lastFriendSearchResults.some(u => u.username === msg.user.username);
-          if (!exists) lastFriendSearchResults.push(msg.user);
+      } else if (msg.type === "friend_lookup_reply" && msg.user && msg.user.username) {
+        const replyKey = sanitizeUserKey(msg.user.username);
+        const myKey = sanitizeUserKey(currentLogin);
+        if (!replyKey || replyKey === myKey) return;
+        const normalizedReply = { ...msg.user, username: replyKey };
+        liveOnlineUsers[replyKey] = { ...(liveOnlineUsers[replyKey] || {}), ...normalizedReply };
+        const reqOk = !msg.targetRequester || msg.targetRequester === (currentLogin || "guest");
+        const curRaw = String(lastFriendSearchQuery || "").trim().toLowerCase().replace(/^@+/, "");
+        const curClean = sanitizeUserKey(curRaw);
+        const replyName = String(normalizedReply.playerName || "").toLowerCase();
+        const matchesQuery =
+          !curRaw ||
+          (curClean && replyKey.includes(curClean)) ||
+          replyKey.includes(curRaw) ||
+          replyName.includes(curRaw);
+        if (hasSearchedFriends && reqOk && matchesQuery) {
+          const idx = lastFriendSearchResults.findIndex(u => sanitizeUserKey(u.username) === replyKey);
+          if (idx >= 0) {
+            lastFriendSearchResults[idx] = { ...lastFriendSearchResults[idx], ...normalizedReply };
+          } else {
+            lastFriendSearchResults.push(normalizedReply);
+          }
           renderFriendSearchResults();
         }
         renderFriendsList();
-      } else if (msg.type === "duel_invite" && currentLogin && msg.toUser === currentLogin && msg.roomCode) {
+      } else if (msg.type === "duel_invite" && currentLogin && sanitizeUserKey(msg.toUser) === sanitizeUserKey(currentLogin) && msg.roomCode) {
         const input = document.getElementById("join-code-input");
         if (input) input.value = msg.roomCode;
         showToast(t("friendsInviteRecv").replace("{user}", msg.fromUser).replace("{code}", msg.roomCode));
@@ -6620,15 +6650,18 @@ function ensureFriendPresence() {
 async function refreshSavedFriendsStatus() {
   const friends = Array.isArray(saveData.friends) ? saveData.friends : [];
   if (friends.length === 0) return;
+  const myKey = sanitizeUserKey(currentLogin || "");
   try {
     await Promise.all(friends.map(async f => {
-      const res = await fetch(`/api/players/search?q=${encodeURIComponent(f.username)}&exclude=${encodeURIComponent(currentLogin || "")}`);
+      const fKey = sanitizeUserKey(f && f.username);
+      if (!fKey) return;
+      const res = await fetch(`/api/players/search?q=${encodeURIComponent(fKey)}&exclude=${encodeURIComponent(myKey)}`);
       if (!res.ok) return;
       const data = await res.json();
       if (data && Array.isArray(data.players)) {
-        const exact = data.players.find(p => p.username === f.username);
+        const exact = data.players.find(p => sanitizeUserKey(p && p.username) === fKey);
         if (exact) {
-          liveOnlineUsers[f.username] = exact;
+          liveOnlineUsers[fKey] = { ...(liveOnlineUsers[fKey] || {}), ...exact, username: fKey };
         }
       }
     }));
@@ -6652,6 +6685,7 @@ function openFriendsModal() {
   hasSearchedFriends = false;
   lastFriendSearchResults = [];
   lastFriendSearchQuery = "";
+  lastFriendSearchError = "";
   document.getElementById("friend-search-results").style.display = "none";
   document.getElementById("friend-search-input").value = "";
   renderFriendsList();
@@ -6672,30 +6706,35 @@ function renderFriendSearchResults() {
     return;
   }
   box.style.display = "flex";
-  const existing = new Set((saveData.friends || []).map(f => f.username));
+  const myKey = sanitizeUserKey(currentLogin);
+  const existing = new Set((saveData.friends || []).map(f => sanitizeUserKey(f && f.username)));
   if (lastFriendSearchResults.length === 0) {
     const cleanQ = sanitizeUserKey(lastFriendSearchQuery);
     const safeQ = escapeHtml(cleanQ);
-    const canDirectAdd = cleanQ.length >= 2 && cleanQ !== sanitizeUserKey(currentLogin) && !existing.has(cleanQ);
+    const canDirectAdd = cleanQ.length >= 2 && cleanQ !== myKey && !existing.has(cleanQ);
     const directLabel = escapeHtml((t("friendsAddDirect") || "+ Add @{user}").replace("{user}", cleanQ));
+    const msg = lastFriendSearchError ? escapeHtml(lastFriendSearchError) : escapeHtml(t("friendsNotFound"));
     box.innerHTML = `
       <div class="friend-row" style="flex-direction:column; align-items:center; gap:8px; text-align:center;">
-        <span style="color:#94a3b8; font-weight:700;">${escapeHtml(t("friendsNotFound"))}</span>
+        <span style="color:${lastFriendSearchError ? "#fca5a5" : "#94a3b8"}; font-weight:700;">${msg}</span>
+        ${lastFriendSearchError ? `<button class="btn-sm" style="background:#334155;" onclick="searchFriendsByUsername()">Retry</button>` : ""}
         ${canDirectAdd ? `<button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#2563eb);" data-add-user="${safeQ}" onclick="addFriendFromSearch(this.dataset.addUser)">${directLabel}</button>` : ""}
       </div>
     `;
     return;
   }
+  const winsLabel = escapeHtml(t("wins").toLowerCase());
   box.innerHTML = lastFriendSearchResults.map(u => {
+    const uKey = sanitizeUserKey(u.username);
     const rank = getRankForWins(u.wins || 0);
-    const isAdded = existing.has(u.username);
-    const safeUser = escapeHtml(u.username);
-    const safeName = escapeHtml(u.playerName || u.username);
+    const isAdded = existing.has(uKey);
+    const safeUser = escapeHtml(uKey);
+    const safeName = escapeHtml(u.playerName || uKey);
     return `
       <div class="friend-row" style="border-color:rgba(56,189,248,0.45);">
         <div class="friend-meta">
           <div style="font-weight:800; color:#f8fafc;">${safeName} <span style="color:#7dd3fc; font-size:0.82rem;">@${safeUser}</span></div>
-          <div style="font-size:0.8rem; color:#94a3b8;">${escapeHtml(rank.name)} • ${Number(u.wins) || 0}${u.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
+          <div style="font-size:0.8rem; color:#94a3b8;">${escapeHtml(rank.name)} • ${Number(u.wins) || 0} ${winsLabel}${u.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
         </div>
         <div class="friend-actions">
           <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);" data-prof-user="${safeUser}" onclick="openPlayerProfileModal(this.dataset.profUser)">${escapeHtml(t("profileViewBtn"))}</button>
@@ -6717,13 +6756,15 @@ function renderFriendsList() {
     return;
   }
   const accounts = loadAccounts();
+  const winsLabel = escapeHtml(t("wins").toLowerCase());
   box.innerHTML = friends.map(f => {
-    const acc = accounts[f.username];
-    const live = liveOnlineUsers[f.username];
+    const fKey = sanitizeUserKey(f && f.username);
+    const acc = accounts[fKey] || accounts[f.username];
+    const live = liveOnlineUsers[fKey] || liveOnlineUsers[f.username];
     const displayWins = live ? live.wins : (acc && acc.profile ? acc.profile.wins : (f.wins || 0));
-    const displayName = live ? live.playerName : (acc ? acc.playerName : (f.playerName || f.username));
+    const displayName = live ? live.playerName : (acc ? acc.playerName : (f.playerName || fKey));
     const rank = getRankForWins(displayWins);
-    const safeUser = escapeHtml(f.username);
+    const safeUser = escapeHtml(fKey);
     const safeName = escapeHtml(displayName);
     const roomBtn = live && live.roomCode
       ? `<button class="btn-sm" style="background:linear-gradient(135deg,#16a34a,#15803d);" data-join-code="${escapeHtml(live.roomCode)}" onclick="joinFriendRoomCode(this.dataset.joinCode)">Join ${escapeHtml(live.roomCode)}</button>`
@@ -6732,7 +6773,7 @@ function renderFriendsList() {
       <div class="friend-row">
         <div class="friend-meta">
           <div style="font-weight:800; color:#f8fafc;">${safeName} <span style="color:#7dd3fc; font-size:0.82rem;">@${safeUser}</span></div>
-          <div style="font-size:0.8rem; color:#94a3b8;">${escapeHtml(rank.name)} • ${Number(displayWins) || 0}${live && live.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
+          <div style="font-size:0.8rem; color:#94a3b8;">${escapeHtml(rank.name)} • ${Number(displayWins) || 0} ${winsLabel}${live && live.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
         </div>
         <div class="friend-actions">
           ${roomBtn}
@@ -6754,37 +6795,76 @@ function joinFriendRoomCode(code) {
   joinOnlineRoom();
 }
 
+function playerMatchesSearch(u, raw, clean) {
+  if (!u || !u.username) return false;
+  const uKey = sanitizeUserKey(u.username);
+  const nameLower = String(u.playerName || "").toLowerCase();
+  const nameCompact = nameLower.replace(/[^a-z0-9_-]/g, "");
+  return Boolean(
+    (clean && uKey.includes(clean)) ||
+    (raw && uKey.includes(raw)) ||
+    (raw && nameLower.includes(raw)) ||
+    (clean && clean.length >= 2 && nameCompact.includes(clean))
+  );
+}
+
+function sortPlayerSearchResults(list, raw, clean) {
+  const score = u => {
+    const uKey = sanitizeUserKey(u.username);
+    const nameLower = String(u.playerName || uKey).toLowerCase();
+    if (clean && uKey === clean) return 0;
+    if (raw && nameLower === raw) return 1;
+    if (clean && uKey.startsWith(clean)) return 2;
+    if (raw && nameLower.startsWith(raw)) return 3;
+    if (clean && uKey.includes(clean)) return 4;
+    return 5;
+  };
+  return list.sort((a, b) => {
+    const sa = score(a);
+    const sb = score(b);
+    if (sa !== sb) return sa - sb;
+    if (Boolean(a.online) !== Boolean(b.online)) return a.online ? -1 : 1;
+    return (Number(b.wins) || 0) - (Number(a.wins) || 0);
+  });
+}
+
 async function searchFriendsByUsername() {
-  const raw = document.getElementById("friend-search-input").value.trim().toLowerCase().replace(/^@/, "");
+  const raw = document.getElementById("friend-search-input").value.trim().toLowerCase().replace(/^@+/, "");
   const clean = sanitizeUserKey(raw);
-  if (raw.length < 2) {
+  const myKey = sanitizeUserKey(currentLogin);
+  if (raw.length < 2 && clean.length < 2) {
     showToast(t("friendsSearchPh"));
     return;
   }
-  if (currentLogin && raw === currentLogin) {
+  if (myKey && ((clean && clean === myKey) || raw === myKey)) {
     showToast(t("friendsSelfErr"));
     return;
   }
 
+  const mySeq = ++friendSearchSeq;
   ensureFriendPresence();
   hasSearchedFriends = true;
   lastFriendSearchQuery = raw;
+  lastFriendSearchError = "";
   const resultsBox = document.getElementById("friend-search-results");
   resultsBox.style.display = "flex";
   resultsBox.innerHTML = `<div class="friend-row" style="justify-content:center; color:#7dd3fc; font-weight:700;">${escapeHtml(t("friendsSearching"))}</div>`;
 
   const foundMap = {};
   const accounts = loadAccounts();
-  Object.entries(accounts).forEach(([loginKey, acc]) => {
-    if (loginKey === currentLogin) return;
-    const nick = (acc.playerName || "").toLowerCase();
-    if (loginKey.includes(raw) || nick.includes(raw)) {
-      foundMap[loginKey] = {
-        username: loginKey,
-        playerName: acc.playerName || loginKey,
-        wins: (acc.profile && acc.profile.wins) || 0,
-        online: !!(liveOnlineUsers[loginKey] && liveOnlineUsers[loginKey].online)
-      };
+  Object.entries(accounts).forEach(([rawLoginKey, acc]) => {
+    const loginKey = sanitizeUserKey(rawLoginKey);
+    if (!loginKey || loginKey === myKey) return;
+    if (acc && acc.profile && acc.profile.hideFromSearch) return;
+    const candidate = {
+      username: loginKey,
+      playerName: (acc && acc.playerName) || loginKey,
+      avatarFighter: (acc && acc.profile && acc.profile.avatarFighter) || "red",
+      wins: (acc && acc.profile && acc.profile.wins) || 0,
+      online: Boolean(liveOnlineUsers[loginKey] && liveOnlineUsers[loginKey].online)
+    };
+    if (playerMatchesSearch(candidate, raw, clean)) {
+      foundMap[loginKey] = candidate;
     }
   });
 
@@ -6794,36 +6874,80 @@ async function searchFriendsByUsername() {
     } catch (e) {}
   }
 
-  // 1) Shared server directory lookup across all devices & browsers
-  try {
-    const controller = new AbortController();
-    const abortTimer = setTimeout(() => controller.abort(), 2500);
-    const res = await fetch(
-      `/api/players/search?q=${encodeURIComponent(raw)}&exclude=${encodeURIComponent(currentLogin || "")}`,
-      { signal: controller.signal }
-    );
-    clearTimeout(abortTimer);
-    if (res.ok) {
+  // 1) Run server directory search and Firestore publicPlayers lookup in parallel
+  let serverSearchFailed = false;
+  let serverSearchOk = false;
+  const serverPromise = (async () => {
+    try {
+      const controller = new AbortController();
+      const abortTimer = setTimeout(() => controller.abort(), 6500);
+      const res = await fetch(
+        `/api/players/search?q=${encodeURIComponent(raw)}&exclude=${encodeURIComponent(myKey)}`,
+        { signal: controller.signal }
+      );
+      clearTimeout(abortTimer);
+      if (!res.ok) {
+        serverSearchFailed = true;
+        return;
+      }
       const data = await res.json();
+      serverSearchOk = true;
       if (data && Array.isArray(data.players)) {
         data.players.forEach(p => {
-          if (p && p.username && p.username !== currentLogin) {
-            liveOnlineUsers[p.username] = p;
-            foundMap[p.username] = p;
-          }
+          const pKey = sanitizeUserKey(p && p.username);
+          if (!pKey || pKey === myKey) return;
+          const normalized = { ...p, username: pKey };
+          liveOnlineUsers[pKey] = { ...(liveOnlineUsers[pKey] || {}), ...normalized };
+          foundMap[pKey] = normalized;
         });
       }
+    } catch (e) {
+      serverSearchFailed = true;
     }
-  } catch (e) {}
+  })();
 
-  lastFriendSearchResults = Object.values(foundMap);
+  const firestorePromise = (async () => {
+    try {
+      const fsPlayers = await listFirestorePlayers();
+      if (!Array.isArray(fsPlayers)) return;
+      fsPlayers.forEach(p => {
+        const pKey = sanitizeUserKey(p && p.username);
+        if (!pKey || pKey === myKey) return;
+        if (p.hideFromSearch) return;
+        if (!playerMatchesSearch({ username: pKey, playerName: p.playerName }, raw, clean)) return;
+        if (!foundMap[pKey]) {
+          const fsEntry = {
+            username: pKey,
+            playerName: String(p.playerName || pKey),
+            avatarFighter: String(p.avatarFighter || "red"),
+            bio: String(p.bio || ""),
+            wins: Number(p.wins) || 0,
+            losses: Number(p.losses) || 0,
+            matchesPlayed: Number(p.matchesPlayed) || 0,
+            unlockedFighters: Array.isArray(p.unlockedFighters) ? p.unlockedFighters : ["red"],
+            createdAt: Number(p.createdAt) || 0,
+            online: Boolean(liveOnlineUsers[pKey] && liveOnlineUsers[pKey].online),
+            roomCode: (liveOnlineUsers[pKey] && liveOnlineUsers[pKey].roomCode) || ""
+          };
+          foundMap[pKey] = fsEntry;
+          liveOnlineUsers[pKey] = { ...(liveOnlineUsers[pKey] || {}), ...fsEntry };
+        }
+      });
+    } catch (e) {}
+  })();
+
+  await Promise.all([serverPromise, firestorePromise]);
+  if (mySeq !== friendSearchSeq) return;
+
+  lastFriendSearchResults = sortPlayerSearchResults(Object.values(foundMap), raw, clean);
   if (lastFriendSearchResults.length > 0) {
     renderFriendSearchResults();
   }
 
-  // 2) Fallback live PeerJS presence check by exact username (for static hosting)
+  // 2) Fallback live PeerJS presence check by exact username (for static hosting / peer-only players)
   if (navigator.onLine !== false && clean.length >= 2 && !foundMap[clean]) {
     const ok = await ensurePeerJsLoaded();
+    if (mySeq !== friendSearchSeq) return;
     if (ok) {
       await new Promise(resolve => {
         let done = false;
@@ -6843,16 +6967,18 @@ async function searchFriendsByUsername() {
             c.on("data", d => {
               if (d && d.type === "who_reply" && d.username) {
                 clearTimeout(timer);
-                const uObj = {
-                  username: d.username,
-                  playerName: d.playerName || d.username,
-                  wins: d.wins || 0,
-                  roomCode: d.roomCode || "",
-                  online: true
-                };
-                liveOnlineUsers[uObj.username] = uObj;
-                foundMap[uObj.username] = uObj;
-                lastFriendSearchResults = Object.values(foundMap);
+                const uKey = sanitizeUserKey(d.username);
+                if (uKey && uKey !== myKey) {
+                  const uObj = {
+                    username: uKey,
+                    playerName: d.playerName || uKey,
+                    wins: Number(d.wins) || 0,
+                    roomCode: d.roomCode || "",
+                    online: true
+                  };
+                  liveOnlineUsers[uKey] = { ...(liveOnlineUsers[uKey] || {}), ...uObj };
+                  foundMap[uKey] = uObj;
+                }
                 finish();
               }
             });
@@ -6867,28 +6993,39 @@ async function searchFriendsByUsername() {
     }
   }
 
+  if (mySeq !== friendSearchSeq) return;
+
   Object.values(liveOnlineUsers).forEach(u => {
-    if (u.username !== currentLogin && (u.username.includes(raw) || (u.playerName || "").toLowerCase().includes(raw))) {
-      foundMap[u.username] = u;
+    const uKey = sanitizeUserKey(u && u.username);
+    if (!uKey || uKey === myKey) return;
+    if (u.hideFromSearch) return;
+    if (!foundMap[uKey] && playerMatchesSearch({ username: uKey, playerName: u.playerName }, raw, clean)) {
+      foundMap[uKey] = { ...u, username: uKey };
     }
   });
 
-  lastFriendSearchResults = Object.values(foundMap);
+  lastFriendSearchResults = sortPlayerSearchResults(Object.values(foundMap), raw, clean);
+  if (lastFriendSearchResults.length === 0 && serverSearchFailed && !serverSearchOk) {
+    lastFriendSearchError = "Could not reach player directory right now. Please try again.";
+  } else {
+    lastFriendSearchError = "";
+  }
   renderFriendSearchResults();
 }
 
 function addFriendFromSearch(username) {
-  if (!username || username === currentLogin) return;
+  const clean = sanitizeUserKey(username);
+  if (!clean || clean === sanitizeUserKey(currentLogin)) return;
   if (!Array.isArray(saveData.friends)) saveData.friends = [];
-  if (saveData.friends.some(f => f.username === username)) return;
+  if (saveData.friends.some(f => sanitizeUserKey(f && f.username) === clean)) return;
 
-  const match = lastFriendSearchResults.find(u => u.username === username) || liveOnlineUsers[username];
+  const match = lastFriendSearchResults.find(u => sanitizeUserKey(u.username) === clean) || liveOnlineUsers[clean];
   const accounts = loadAccounts();
-  const acc = accounts[username];
+  const acc = accounts[clean];
   const friendObj = {
-    username,
-    playerName: (match && match.playerName) || (acc && acc.playerName) || username,
-    wins: (match && match.wins) || (acc && acc.profile && acc.profile.wins) || 0
+    username: clean,
+    playerName: (match && match.playerName) || (acc && acc.playerName) || clean,
+    wins: Number((match && match.wins) || (acc && acc.profile && acc.profile.wins) || 0)
   };
   saveData.friends.push(friendObj);
   persistSave();
@@ -6896,7 +7033,7 @@ function addFriendFromSearch(username) {
   renderFriendSearchResults();
   renderFriendsList();
   renderMenu();
-  showToast(t("friendsAddedMsg").replace("{user}", username));
+  showToast(t("friendsAddedMsg").replace("{user}", clean));
 }
 
 function removeFriend(username) {
@@ -7310,6 +7447,34 @@ async function openPlayerProfileModal(username) {
       }
     }
   } catch (e) {}
+
+  if (!profile) {
+    try {
+      const fsPlayers = await listFirestorePlayers();
+      const fsMatch = Array.isArray(fsPlayers)
+        ? fsPlayers.find(p => sanitizeUserKey(p && p.username) === clean)
+        : null;
+      if (fsMatch) {
+        profile = {
+          username: clean,
+          playerName: fsMatch.playerName || clean,
+          avatarFighter: fsMatch.avatarFighter || "red",
+          bio: fsMatch.bio || "",
+          wins: Number(fsMatch.wins) || 0,
+          losses: Number(fsMatch.losses) || 0,
+          matchesPlayed: Number(fsMatch.matchesPlayed) || 0,
+          unlockedFighters: Array.isArray(fsMatch.unlockedFighters) ? fsMatch.unlockedFighters : ["red"],
+          unlockedZones: ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"],
+          upgrades: {},
+          createdAt: Number(fsMatch.createdAt) || 0,
+          online: Boolean(liveOnlineUsers[clean] && liveOnlineUsers[clean].online),
+          roomCode: (liveOnlineUsers[clean] && liveOnlineUsers[clean].roomCode) || "",
+          isAdmin: clean === ADMIN_LOGIN
+        };
+        liveOnlineUsers[clean] = { ...(liveOnlineUsers[clean] || {}), ...profile };
+      }
+    } catch (e) {}
+  }
 
   if (!profile) {
     const accounts = loadAccounts();
@@ -15355,14 +15520,20 @@ function renderAdminPlayersList() {
     sumEl.textContent = `Total: ${totalCount} • Online: ${onlineCount} • Logged In: ${loggedCount}`;
   }
 
-  const filterVal = (document.getElementById("adm-player-filter")?.value || "").trim().toLowerCase().replace(/^@/, "");
+  const filterVal = (document.getElementById("adm-player-filter")?.value || "").trim().toLowerCase().replace(/^@+/, "");
+  const filterClean = sanitizeUserKey(filterVal);
   const filtered = cachedAdminPlayers.filter(p => {
     if (adminPlayerFilterMode === "online" && !p.online) return false;
     if (adminPlayerFilterMode === "logged" && !p.loggedIn) return false;
-    if (!filterVal) return true;
+    if (!filterVal && !filterClean) return true;
+    const uLower = String(p.username || "").toLowerCase();
+    const nLower = String(p.playerName || "").toLowerCase();
+    const nCompact = nLower.replace(/[^a-z0-9_-]/g, "");
     return (
-      String(p.username || "").toLowerCase().includes(filterVal) ||
-      String(p.playerName || "").toLowerCase().includes(filterVal)
+      (filterClean && uLower.includes(filterClean)) ||
+      (filterVal && uLower.includes(filterVal)) ||
+      (filterVal && nLower.includes(filterVal)) ||
+      (filterClean.length >= 2 && nCompact.includes(filterClean))
     );
   });
 

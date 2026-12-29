@@ -1373,7 +1373,14 @@ async function startServer() {
       res.status(400).json({error: 'Invalid username'});
       return;
     }
-    const rec = players.get(username);
+    let rec = players.get(username);
+    if (!rec) {
+      const authAcc = authAccounts.get(username);
+      const isGoogleUser = Array.from(googleLinks.values()).includes(username);
+      if (authAcc || isGoogleUser) {
+        rec = createDefaultPlayerRecord(username, username, authAcc?.createdAt || Date.now());
+      }
+    }
     if (!rec || rec.banned) {
       res.status(404).json({error: 'Player profile not found'});
       return;
@@ -1385,35 +1392,71 @@ async function startServer() {
   });
 
   app.get('/api/players/search', (req, res) => {
-    const q = sanitizeUsername(req.query.q);
+    const rawQ = String(req.query.q ?? '')
+      .trim()
+      .toLowerCase()
+      .replace(/^@+/, '')
+      .slice(0, 48);
+    const cleanQ = sanitizeUsername(rawQ);
     const exclude = sanitizeUsername(req.query.exclude);
-    if (q.length < 1) {
+    if (rawQ.length < 1 && cleanQ.length < 1) {
       res.json({players: []});
       return;
     }
 
     const now = Date.now();
-    const matches: Array<ReturnType<typeof buildPublicProfilePayload> & {exact: boolean}> = [];
-    for (const rec of players.values()) {
-      if (rec.banned || rec.hideFromSearch) continue;
-      if (exclude && rec.username === exclude) continue;
-      const nameLower = rec.playerName.toLowerCase();
-      if (rec.username.includes(q) || nameLower.includes(q)) {
-        matches.push({
-          ...buildPublicProfilePayload(rec, now),
-          exact: rec.username === q,
-        });
+    const knownUsernames = new Set<string>();
+    for (const u of players.keys()) knownUsernames.add(u);
+    for (const u of authAccounts.keys()) knownUsernames.add(u);
+    for (const u of googleLinks.values()) knownUsernames.add(u);
+
+    const matches: Array<
+      ReturnType<typeof buildPublicProfilePayload> & {
+        rank: number;
       }
+    > = [];
+
+    for (const uname of knownUsernames) {
+      if (exclude && uname === exclude) continue;
+      const existing = players.get(uname);
+      if (existing?.banned || existing?.hideFromSearch) continue;
+      const authAcc = authAccounts.get(uname);
+      const rec = existing || createDefaultPlayerRecord(uname, uname, authAcc?.createdAt || now);
+      const nameLower = String(rec.playerName || uname).toLowerCase();
+      const nameCompact = nameLower.replace(/[^a-z0-9_-]/g, '');
+
+      const exactUser = Boolean(cleanQ && rec.username === cleanQ);
+      const exactName = Boolean(rawQ && nameLower === rawQ);
+      const userPrefix = Boolean(cleanQ && rec.username.startsWith(cleanQ));
+      const namePrefix = Boolean(rawQ && nameLower.startsWith(rawQ));
+      const userContains = Boolean((cleanQ && rec.username.includes(cleanQ)) || (rawQ && rec.username.includes(rawQ)));
+      const nameContains = Boolean(
+        (rawQ && nameLower.includes(rawQ)) || (cleanQ.length >= 2 && nameCompact.includes(cleanQ)),
+      );
+
+      if (!exactUser && !exactName && !userContains && !nameContains) continue;
+
+      let rank = 5;
+      if (exactUser) rank = 0;
+      else if (exactName) rank = 1;
+      else if (userPrefix) rank = 2;
+      else if (namePrefix) rank = 3;
+      else if (userContains) rank = 4;
+
+      matches.push({
+        ...buildPublicProfilePayload(rec, now),
+        rank,
+      });
     }
 
     matches.sort((a, b) => {
-      if (a.exact !== b.exact) return a.exact ? -1 : 1;
+      if (a.rank !== b.rank) return a.rank - b.rank;
       if (a.online !== b.online) return a.online ? -1 : 1;
       return b.wins - a.wins;
     });
 
     res.json({
-      players: matches.slice(0, 15).map(({exact: _exact, ...rest}) => rest),
+      players: matches.slice(0, 20).map(({rank: _rank, ...rest}) => rest),
     });
   });
 
