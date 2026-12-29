@@ -2221,6 +2221,37 @@
       border: 1px solid rgba(148, 163, 184, 0.28);
       color: #e2e8f0;
     }
+    .ui-pic {
+      display: inline-block;
+      object-fit: cover;
+      border-radius: 22%;
+      flex-shrink: 0;
+      vertical-align: middle;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+    }
+    .ui-pic-xs { width: 15px; height: 15px; border-radius: 24%; }
+    .ui-pic-sm { width: 18px; height: 18px; }
+    .ui-pic-md { width: 28px; height: 28px; }
+    .ui-pic-lg { width: 38px; height: 38px; }
+    .ui-pic-xl { width: 100%; height: 100%; border-radius: 22px; }
+    .ui-svg {
+      display: inline-block;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .bag-visual {
+      padding: 4px;
+      overflow: hidden;
+    }
+    .icon-btn, .pill, .btn-fight, .hud-sound-btn, .forfeit-btn, .setting-row strong, #bag-modal-title, #friends-modal-title, #admin-modal-title {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .home-nav-btn, .mode-btn, .device-choice {
+      align-items: center;
+    }
   </style>
 </head>
 <body>
@@ -2230,10 +2261,12 @@
     <p class="device-select-sub">Choose your device to load the best controls and menu layout.</p>
     <div class="device-choice-grid">
       <button class="device-choice" onclick="chooseDevice('phone')">
+        <svg class="ui-svg" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18h3"/><path d="M9 6h6"/></svg>
         <strong>Phone</strong>
         <small>Touch arrows and action buttons</small>
       </button>
       <button class="device-choice" onclick="chooseDevice('pc')">
+        <svg class="ui-svg" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
         <strong>PC</strong>
         <small>Keyboard and mouse controls</small>
       </button>
@@ -2250,39 +2283,45 @@
 
     <div class="stats-strip">
       <div class="pill pill-player" id="player-name-pill" onclick="currentLogin ? openProfileModal() : openAuthModal(true)" style="cursor:pointer;" title="Profile & Account">
+        <svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
         <span id="player-name-val">Player1</span>
       </div>
       <div class="pill pill-rank" id="rank-pill">
+        <svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l7 3v6c0 5-3.5 9-7 11-3.5-2-7-6-7-11V5l7-3z"/></svg>
         <span id="rank-text">Iron 1</span>
       </div>
       <div class="pill">
+        <img class="ui-pic ui-pic-sm" src="../icons/trophy.jpg" alt="Wins" referrerpolicy="no-referrer" />
         <span id="lbl-wins">Wins</span>: <span id="wins-val">0</span>
       </div>
       <div class="pill" style="border-color: rgba(250, 204, 21, 0.4); color: #fde047;">
-        <span style="font-size:0.74rem; opacity:0.85;">COINS:</span>
+        <img class="ui-pic ui-pic-sm" src="../icons/coin.jpg" alt="Coins" referrerpolicy="no-referrer" />
         <span id="coins-val">0</span>
       </div>
       <button class="pill pill-bag" id="open-bag-top-btn" onclick="openBagModal()">
+        <img class="ui-pic ui-pic-sm" src="../icons/bag.jpg" alt="Bags" referrerpolicy="no-referrer" />
         <span id="lbl-bags">Bags</span>: <span id="bags-val">1</span>
       </button>
       <button class="pill" id="open-friends-top-btn" onclick="openFriendsModal()" style="cursor:pointer; border-color:rgba(56,189,248,0.45); color:#bae6fd;">
+        <svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1.2-3.5 3.8-5.5 7-5.5s5.8 2 7 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.2.4 4.2 2 5 5"/></svg>
         <span id="lbl-friends-top">Friends</span>: <span id="friends-count-top">0</span>
       </button>
       <button class="pill pill-admin" id="open-admin-top-btn" onclick="openAdminModal()" style="display:none;">
+        <img class="ui-pic ui-pic-sm" src="../icons/crown.jpg" alt="Admin" referrerpolicy="no-referrer" />
         <span>ADMIN</span>
       </button>
       <select id="lang-select" class="lang-select" aria-label="Language">
-        <option value="en"> English</option>
-        <option value="ru"> Русский</option>
-        <option value="uz"> O'zbek</option>
-        <option value="fr"> Français</option>
-        <option value="es"> Español</option>
-        <option value="pt"> Português</option>
+        <option value="en">English</option>
+        <option value="ru">Русский</option>
+        <option value="uz">O'zbek</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+        <option value="pt">Português</option>
       </select>
-      <button id="music-btn" class="icon-btn audio-on" onclick="toggleMusic()" title="Cozy Synth Music">Music</button>
-      <button id="mute-btn" class="icon-btn audio-on" onclick="toggleMute()" title="Toggle Sound Off/On (M)">Sound ON</button>
-      <button id="fs-top-btn" class="icon-btn" onclick="togglePhoneFullscreen()" title="Fullscreen">⛶</button>
-      <button id="logout-btn" class="icon-btn" onclick="logoutAccount()" title="Logout">Logout</button>
+      <button id="music-btn" class="icon-btn audio-on" onclick="toggleMusic()" title="Background Music"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Music</span></button>
+      <button id="mute-btn" class="icon-btn audio-on" onclick="toggleMute()" title="Toggle Sound Off/On (M)"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg><span>Sound ON</span></button>
+      <button id="fs-top-btn" class="icon-btn" onclick="togglePhoneFullscreen()" title="Fullscreen"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+      <button id="logout-btn" class="icon-btn" onclick="logoutAccount()" title="Logout"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></button>
     </div>
   </header>
   <div id="global-announcement-banner"></div>
@@ -2295,43 +2334,51 @@
 
       <div class="home-menu-grid">
         <button class="home-nav-btn" onclick="goToMatchSetup('bot')">
+          <svg class="ui-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="13" r="1.3" fill="#38bdf8"/><circle cx="15" cy="13" r="1.3" fill="#38bdf8"/><path d="M9 16h6"/></svg>
           <span id="home-btn-bot">1vBot</span>
           <span class="nav-sub" id="home-sub-bot">Offline & Online AI</span>
         </button>
 
         <button class="home-nav-btn" id="home-btn-online-wrap" onclick="goToMatchSetup('online')">
+          <svg class="ui-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
           <span id="home-btn-1v1">1v1</span>
           <span class="nav-sub" id="home-sub-1v1">Online Room Duel</span>
         </button>
 
         <button class="home-nav-btn" onclick="goToMatchSetup('2v2')">
+          <img class="ui-pic ui-pic-lg" src="../icons/swords.jpg" alt="Team Brawls" referrerpolicy="no-referrer" />
           <span id="home-btn-teams">Team Brawls</span>
           <span class="nav-sub" id="home-sub-teams">2v1 • 2v2 • 3v3 • 4v4</span>
         </button>
 
         <button class="home-nav-btn" style="border-color:rgba(244,63,94,0.45);" onclick="goToMatchSetup('boss')">
+          <img class="ui-pic ui-pic-lg" src="../icons/boss.jpg" alt="Boss Fight" referrerpolicy="no-referrer" />
           <span id="home-btn-boss">Boss Fight</span>
           <span class="nav-sub" id="home-sub-boss">Co-op Raid (Max 5)</span>
         </button>
 
         <button class="home-nav-btn" style="border-color:rgba(56,189,248,0.45);" onclick="openFriendsModal()">
+          <svg class="ui-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1.2-3.5 3.8-5.5 7-5.5s5.8 2 7 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.2.4 4.2 2 5 5"/></svg>
           <span id="home-btn-friends">Friends</span>
           <span class="nav-sub" id="home-sub-friends">Find by username</span>
         </button>
 
         <button class="home-nav-btn" onclick="openProfileModal()">
+          <svg class="ui-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#bae6fd" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
           <span id="home-btn-profile">Profile</span>
           <span class="nav-sub" id="home-sub-profile">Stats, Rank & Account</span>
         </button>
 
         <button class="home-nav-btn" onclick="openSettingsModal()">
+          <svg class="ui-svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span id="home-btn-setting">Setting</span>
           <span class="nav-sub" id="home-sub-setting">Music, SFX & Language</span>
         </button>
 
         <button class="home-nav-btn" id="home-btn-admin-wrap" onclick="openAdminModal()" style="display:none; border-color:rgba(250,204,21,0.85); background:linear-gradient(155deg, rgba(161,98,7,0.35), rgba(15,23,42,0.92));">
+          <img class="ui-pic ui-pic-lg" src="../icons/crown.jpg" alt="Admin Panel" referrerpolicy="no-referrer" />
           <span style="color:#fde047;">Admin Panel</span>
-          <span class="nav-sub" style="color:#fef08a;">@amir_2013 Full Control</span>
+          <span class="nav-sub" style="color:#fef08a;">Full Admin Control</span>
         </button>
       </div>
     </div>
@@ -2349,36 +2396,43 @@
 
         <div class="mode-options">
           <button class="mode-btn active" id="mode-bot-btn" onclick="selectMode('bot')">
+            <svg class="ui-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4"/><circle cx="9" cy="13" r="1.2" fill="#38bdf8"/><circle cx="15" cy="13" r="1.2" fill="#38bdf8"/></svg>
             <strong id="lbl-vs-bot">vs Bot</strong>
             <span class="net-badge net-online" id="lbl-always-ready">Ready</span>
           </button>
 
           <button class="mode-btn" id="mode-online-btn" onclick="selectMode('online')">
+            <svg class="ui-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
             <strong id="lbl-online">Online 1v1</strong>
             <span class="net-badge net-online" id="net-status-badge">Online</span>
           </button>
 
           <button class="mode-btn" id="mode-2v1-btn" onclick="selectMode('2v1')">
+            <svg class="ui-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l7 3v6c0 5-3.5 9-7 11-3.5-2-7-6-7-11V5l7-3z"/></svg>
             <strong id="lbl-2v1">2v1</strong>
             <span class="net-badge net-online" style="font-size:0.66rem;">2 vs 1</span>
           </button>
 
           <button class="mode-btn" id="mode-2v2-btn" onclick="selectMode('2v2')">
+            <img class="ui-pic ui-pic-md" src="../icons/swords.jpg" alt="2v2" referrerpolicy="no-referrer" />
             <strong id="lbl-2v2">2v2</strong>
             <span class="net-badge net-online" style="font-size:0.66rem;">2 vs 2</span>
           </button>
 
           <button class="mode-btn" id="mode-3v3-btn" onclick="selectMode('3v3')">
+            <svg class="ui-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c2.5 3.5 6 6.2 6 11a6 6 0 1 1-12 0c0-2.5 1.2-4.7 2.8-6.4.1 2.2 1.2 3.2 2.2 3.4-.2-2.6.5-5.6 1-8z"/></svg>
             <strong id="lbl-3v3">3v3</strong>
             <span class="net-badge net-online" style="font-size:0.66rem;">Max 5 Active</span>
           </button>
 
           <button class="mode-btn" id="mode-4v4-btn" onclick="selectMode('4v4')">
+            <svg class="ui-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             <strong id="lbl-4v4">4v4</strong>
             <span class="net-badge net-online" style="font-size:0.66rem;">Max 5 Active</span>
           </button>
 
           <button class="mode-btn" id="mode-boss-btn" style="grid-column: span 2; border-color: rgba(244, 63, 94, 0.45);" onclick="selectMode('boss')">
+            <img class="ui-pic ui-pic-lg" src="../icons/boss.jpg" alt="Boss Fight" referrerpolicy="no-referrer" />
             <strong id="lbl-boss-mode" style="color:#fda4af;">Boss Fight (Max 5)</strong>
             <span class="net-badge" style="background:rgba(244,63,94,0.2); color:#fda4af; border:1px solid #f43f5e;" id="lbl-boss-sub">Squad vs Colossal Boss</span>
           </button>
@@ -2398,7 +2452,7 @@
               <span style="font-size:0.78rem; color:#94a3b8;" id="lbl-share-code">Room Code:</span>
               <strong id="my-room-code" style="font-family:'Orbitron',sans-serif; font-size:1.15rem; color:#facc15; letter-spacing:3px; margin-left:6px;">-----</strong>
             </div>
-            <button class="btn-sm" id="btn-copy-code" style="padding:4px 9px; font-size:0.8rem; background:#334155;" onclick="copyRoomCode()" title="Copy">Copy</button>
+            <button class="btn-sm" id="btn-copy-code" style="padding:4px 9px; font-size:0.8rem; background:#334155; display:inline-flex; align-items:center; gap:4px;" onclick="copyRoomCode()" title="Copy"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>
           </div>
           <div class="room-row">
             <input type="text" id="join-code-input" class="room-input" maxlength="6" placeholder="CODE" />
@@ -2442,7 +2496,7 @@
         <span><span class="kbd">C</span> Sp.2</span>
         <span><span class="kbd">F</span> Sp.3</span>
       </div>
-      <button class="btn-fight" id="start-fight-btn" onclick="startMatch()">FIGHT!</button>
+      <button class="btn-fight" id="start-fight-btn" onclick="startMatch()"><img class="ui-pic ui-pic-sm" src="../icons/swords.jpg" alt="" referrerpolicy="no-referrer" /><span id="start-fight-btn-text">FIGHT!</span></button>
     </div>
   </main>
 
@@ -2479,9 +2533,9 @@
         <div style="background:rgba(8,12,24,0.85); border:1px solid rgba(148,163,184,0.3); padding:4px 12px; border-radius:999px; font-family:'Orbitron',sans-serif; font-weight:800; font-size:0.85rem;" id="hud-zone-label">ZONE 1</div>
         <div id="hud-team-count" style="display:none; background:rgba(15,23,42,0.88); border:1px solid rgba(250,204,21,0.4); padding:2px 10px; border-radius:999px; font-family:'Orbitron',sans-serif; font-size:0.72rem; color:#fde047;">2 vs 2</div>
         <div class="hud-center-actions">
-          <button class="hud-sound-btn" id="hud-sound-btn" onclick="toggleMute()" title="Toggle Sound Off/On (M)">ON</button>
-          <button class="hud-sound-btn" id="hud-fs-btn" onclick="togglePhoneFullscreen()" title="Toggle Fullscreen" style="border-color:rgba(56,189,248,0.55); color:#7dd3fc;">⛶</button>
-          <button class="forfeit-btn" id="btn-exit-match" onclick="exitMatchEarly()">EXIT</button>
+          <button class="hud-sound-btn" id="hud-sound-btn" onclick="toggleMute()" title="Toggle Sound Off/On (M)"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span>ON</span></button>
+          <button class="hud-sound-btn" id="hud-fs-btn" onclick="togglePhoneFullscreen()" title="Toggle Fullscreen" style="border-color:rgba(56,189,248,0.55); color:#7dd3fc;"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+          <button class="forfeit-btn" id="btn-exit-match" onclick="exitMatchEarly()"><svg class="ui-svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span id="btn-exit-match-text">EXIT</span></button>
         </div>
       </div>
 
@@ -2577,7 +2631,7 @@
         <button class="t-btn" id="t-c"><div class="ab-cd-mask" id="t-mask-c"></div><span class="t-cd" id="t-cd-c"></span><span class="t-lbl">C</span><span class="t-sub" id="t-sub-c">SP2</span></button>
         <button class="t-btn" id="t-f"><div class="ab-cd-mask" id="t-mask-f"></div><span class="t-cd" id="t-cd-f"></span><span class="t-lbl">F</span><span class="t-sub" id="t-sub-f">SP3</span></button>
         <button class="t-btn t-ult-btn" id="t-q"><div class="ab-cd-mask" id="t-mask-q"></div><span class="t-cd" id="t-cd-q"></span><span class="t-lbl">Q</span><span class="t-sub" id="t-sub-q">SEC</span></button>
-        <button class="t-btn t-dash-btn" id="t-dash"><div class="ab-cd-mask" id="t-mask-dash"></div><span class="t-cd" id="t-cd-dash"></span><span class="t-lbl">SH</span><span class="t-sub" id="t-sub-dash">DASH</span></button>
+        <button class="t-btn t-dash-btn" id="t-dash"><div class="ab-cd-mask" id="t-mask-dash"></div><span class="t-cd" id="t-cd-dash"></span><span class="t-lbl"><svg class="ui-svg" width="20" height="20" viewBox="0 0 24 24" fill="#fde047" stroke="#facc15" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span class="t-sub" id="t-sub-dash">DASH</span></button>
       </div>
     </div>
   </section>
@@ -2585,9 +2639,9 @@
   <!-- BAG OPENING MODAL -->
   <div class="modal-backdrop" id="bag-modal">
     <div class="modal-card">
-      <h2 id="bag-modal-title" style="color:#e9d5ff;">MYSTERY BAG</h2>
+      <h2 id="bag-modal-title" style="color:#e9d5ff;"><img class="ui-pic ui-pic-md" src="../icons/bag.jpg" alt="" referrerpolicy="no-referrer" /><span id="bag-modal-title-text">MYSTERY BAG</span></h2>
       <p id="bag-modal-count" style="color:#cbd5e1; font-weight:700;">Available Bags: 1</p>
-      <div class="bag-visual" id="bag-visual-icon">BAG</div>
+      <div class="bag-visual" id="bag-visual-icon"><img class="ui-pic-xl" src="../icons/bag.jpg" alt="Mystery Bag" referrerpolicy="no-referrer" /></div>
       <div id="bag-reward-box" class="reward-reveal" style="display:none;">
         <div id="bag-reward-title" style="font-family:'Orbitron',sans-serif; font-weight:900; font-size:1.15rem; color:#facc15;">+20 COINS</div>
         <div id="bag-reward-sub" style="font-size:0.88rem; color:#e2e8f0; margin-top:4px;">Added to your balance!</div>
@@ -2645,7 +2699,7 @@
         <label id="lbl-auth-password" for="auth-pass-input">Password</label>
         <div class="auth-pass-wrap">
           <input type="password" id="auth-pass-input" class="auth-input" maxlength="64" placeholder="••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleLoginSubmit(); }" />
-          <button type="button" class="auth-pass-toggle" id="btn-toggle-pass" onclick="toggleAuthPasswordVisibility()" title="Show / Hide Password" aria-label="Show or hide password">Show</button>
+          <button type="button" class="auth-pass-toggle" id="btn-toggle-pass" onclick="toggleAuthPasswordVisibility()" title="Show / Hide Password" aria-label="Show or hide password"><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
       </div>
 
@@ -2671,7 +2725,7 @@
   <div class="modal-backdrop" id="privacy-modal" style="z-index: 65;" onclick="if(event.target===this) closePrivacyModal();">
     <div class="modal-card privacy-modal-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <h2 style="color:#7dd3fc; font-size:1.25rem; margin:0;">PRIVACY POLICY</h2>
+        <h2 style="color:#7dd3fc; font-size:1.25rem; margin:0; display:inline-flex; align-items:center; gap:8px;"><svg class="ui-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l7 3v6c0 5-3.5 9-7 11-3.5-2-7-6-7-11V5l7-3z"/></svg><span>PRIVACY POLICY</span></h2>
         <span style="font-size:0.74rem; font-weight:700; color:#94a3b8;">Updated Dec 2026</span>
       </div>
       <div class="privacy-section">
@@ -2721,7 +2775,7 @@
   <div class="modal-backdrop" id="friends-modal">
     <div class="modal-card friends-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <h2 id="friends-modal-title" style="color:#7dd3fc; font-size:1.3rem;">FRIENDS</h2>
+        <h2 id="friends-modal-title" style="color:#7dd3fc; font-size:1.3rem;"><svg class="ui-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1.2-3.5 3.8-5.5 7-5.5s5.8 2 7 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.2.4 4.2 2 5 5"/></svg><span id="friends-modal-title-text">FRIENDS</span></h2>
         <span id="friends-self-badge" style="font-size:0.82rem; font-weight:700; color:#bae6fd; background:rgba(15,23,42,0.9); border:1px solid rgba(56,189,248,0.4); padding:4px 10px; border-radius:999px;">Guest</span>
       </div>
 
@@ -2749,7 +2803,7 @@
   <div class="modal-backdrop" id="admin-modal">
     <div class="modal-card admin-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <h2 id="admin-modal-title" style="color:#fde047; font-size:1.25rem;">ADMIN CONTROL</h2>
+        <h2 id="admin-modal-title" style="color:#fde047; font-size:1.25rem;"><img class="ui-pic ui-pic-md" src="../icons/crown.jpg" alt="" referrerpolicy="no-referrer" /><span id="admin-modal-title-text">ADMIN CONTROL</span></h2>
         <span id="admin-auth-badge" style="font-size:0.78rem; font-weight:800; color:#86efac; background:rgba(22,163,74,0.28); border:1px solid rgba(74,222,128,0.55); padding:4px 10px; border-radius:999px;">ACTIVE</span>
       </div>
 
@@ -4490,7 +4544,11 @@ function toggleAuthPasswordVisibility() {
   if (!passInput) return;
   const show = passInput.type === "password";
   passInput.type = show ? "text" : "password";
-  if (btn) btn.textContent = show ? "Hide" : "Show";
+  if (btn) {
+    btn.innerHTML = show
+      ? '<svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a21.8 21.8 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-3.17 4.49"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+      : '<svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+  }
 }
 
 function setAuthSubmitting(busy) {
@@ -4708,7 +4766,7 @@ function openAuthModal(prefillCurrent = false) {
   }
   passInput.value = "";
   passInput.type = "password";
-  if (toggleBtn) toggleBtn.textContent = "Show";
+  if (toggleBtn) toggleBtn.innerHTML = '<svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
   document.getElementById("auth-modal").classList.add("open");
 }
 
@@ -5445,22 +5503,26 @@ function toggleSfx() {
 function updateAudioButtonsUI() {
   const soundActive = !saveData.muted;
   const musicActive = !!saveData.musicEnabled && soundActive;
+  const musicIcon = '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+  const sndIcon = soundActive
+    ? '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>'
+    : '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
   const mBtn = document.getElementById("music-btn");
   if (mBtn) {
-    mBtn.textContent = musicActive ? "Music ON" : "Music OFF";
+    mBtn.innerHTML = `${musicIcon}<span>${musicActive ? "Music ON" : "Music OFF"}</span>`;
     mBtn.classList.toggle("audio-on", musicActive);
     mBtn.classList.toggle("audio-off", !musicActive);
     mBtn.style.opacity = musicActive ? "1" : "0.75";
   }
   const muteBtn = document.getElementById("mute-btn");
   if (muteBtn) {
-    muteBtn.textContent = soundActive ? `${t("soundOn")}` : `${t("soundOff")}`;
+    muteBtn.innerHTML = `${sndIcon}<span>${escapeHtml(soundActive ? t("soundOn") : t("soundOff"))}</span>`;
     muteBtn.classList.toggle("audio-on", soundActive);
     muteBtn.classList.toggle("audio-off", !soundActive);
   }
   const hudSoundBtn = document.getElementById("hud-sound-btn");
   if (hudSoundBtn) {
-    hudSoundBtn.textContent = soundActive ? "ON" : "OFF";
+    hudSoundBtn.innerHTML = `${sndIcon}<span>${soundActive ? "ON" : "OFF"}</span>`;
     hudSoundBtn.classList.toggle("audio-off", !soundActive);
   }
 }
@@ -6003,7 +6065,8 @@ function renderMenu() {
   document.getElementById("btn-join-room").textContent = t("join");
   document.getElementById("lbl-bag-info-title").textContent = t("bagInfoTitle");
   document.getElementById("lbl-bag-info-desc").textContent = t("bagInfoDesc");
-  document.getElementById("start-fight-btn").textContent = t("fight");
+  const fightTxt = document.getElementById("start-fight-btn-text");
+  if (fightTxt) fightTxt.textContent = t("fight"); else document.getElementById("start-fight-btn").textContent = t("fight");
 
   if (isProBagsUser()) {
     let proGranted = false;
@@ -6100,9 +6163,10 @@ function renderMenu() {
     card.innerHTML = `
       ${!unlocked ? `
         <div class="lock-overlay" onclick="event.stopPropagation();">
+          <svg class="ui-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
           <span>${t(f.nameKey)}</span>
           ${buyPrice > 0
-            ? `<button class="buy-fighter-btn" ${!canAffordBuy ? "disabled" : ""} onclick="event.stopPropagation(); buyFighter('${f.id}')">${t("buyBtn")} — ${buyPrice} Coins</button>`
+            ? `<button class="buy-fighter-btn" style="display:inline-flex;align-items:center;gap:5px;" ${!canAffordBuy ? "disabled" : ""} onclick="event.stopPropagation(); buyFighter('${f.id}')">${t("buyBtn")} — ${buyPrice} <img class="ui-pic ui-pic-xs" src="../icons/coin.jpg" alt="" referrerpolicy="no-referrer" /></button>`
             : `<span style="font-size:0.78rem; color:#d8b4fe;">${t("lockedBag")}</span>`
           }
         </div>
@@ -6127,7 +6191,7 @@ function renderMenu() {
       <div class="fighter-desc">${t(f.descKey)}</div>
       <button class="upgrade-btn" ${(!unlocked || nextCost === null || saveData.coins < nextCost) ? "disabled" : ""} onclick="event.stopPropagation(); upgradeFighter('${f.id}')">
         <span>${nextCost === null ? t("maxLv") : `${t("upgrade")} (Lv.${lv + 1})`}</span>
-        <span>${nextCost === null ? "★" : `${nextCost} Coins`}</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;">${nextCost === null ? "MAX" : `${nextCost} <img class="ui-pic ui-pic-xs" src="../icons/coin.jpg" alt="" referrerpolicy="no-referrer" />`}</span>
       </button>
     `;
 
@@ -6575,7 +6639,8 @@ async function refreshSavedFriendsStatus() {
 function openFriendsModal() {
   if (!Array.isArray(saveData.friends)) saveData.friends = [];
   ensureFriendPresence();
-  document.getElementById("friends-modal-title").textContent = t("friendsTitle");
+  const fTitleTxt = document.getElementById("friends-modal-title-text");
+  if (fTitleTxt) fTitleTxt.textContent = t("friendsTitle"); else document.getElementById("friends-modal-title").textContent = t("friendsTitle");
   document.getElementById("friend-search-input").placeholder = t("friendsSearchPh");
   document.getElementById("btn-friend-search").textContent = t("friendsSearchBtn");
   document.getElementById("btn-close-friends-modal").textContent = t("close");
@@ -7104,12 +7169,12 @@ function openProfileModal() {
     ` : ""}
 
     <div class="profile-stats-grid">
-      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("wins"))}</span><span class="profile-stat-val">${wins}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("wins"))}</span><span class="profile-stat-val" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;"><img class="ui-pic ui-pic-xs" src="../icons/trophy.jpg" alt="" referrerpolicy="no-referrer" />${wins}</span></div>
       <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileLosses"))}</span><span class="profile-stat-val">${losses}</span></div>
-      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileMatches"))}</span><span class="profile-stat-val">${matches}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileMatches"))}</span><span class="profile-stat-val" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;"><img class="ui-pic ui-pic-xs" src="../icons/swords.jpg" alt="" referrerpolicy="no-referrer" />${matches}</span></div>
       <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileWinRate"))}</span><span class="profile-stat-val" style="color:#4ade80;">${winRate}%</span></div>
-      <div class="profile-stat-box"><span class="profile-stat-label">Coins</span><span class="profile-stat-val" style="color:#fde047;">${Number(saveData.coins) || 0}</span></div>
-      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("bags"))}</span><span class="profile-stat-val" style="color:#d8b4fe;">${Number(saveData.bags) || 0}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">Coins</span><span class="profile-stat-val" style="color:#fde047;display:inline-flex;align-items:center;justify-content:center;gap:5px;"><img class="ui-pic ui-pic-xs" src="../icons/coin.jpg" alt="" referrerpolicy="no-referrer" />${Number(saveData.coins) || 0}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("bags"))}</span><span class="profile-stat-val" style="color:#d8b4fe;display:inline-flex;align-items:center;justify-content:center;gap:5px;"><img class="ui-pic ui-pic-xs" src="../icons/bag.jpg" alt="" referrerpolicy="no-referrer" />${Number(saveData.bags) || 0}</span></div>
       <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileFightersOwned"))}</span><span class="profile-stat-val">${unlockedFighters.length}/${totalFighters}</span></div>
       <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileZonesOwned"))}</span><span class="profile-stat-val">${unlockedZones.length}/${totalZones}</span></div>
     </div>
@@ -7283,35 +7348,35 @@ function openSettingsModal() {
   document.getElementById("hub-modal-title").textContent = `${t("homeSetting")}`;
   document.getElementById("hub-modal-body").innerHTML = `
     <div class="setting-row">
-      <strong>${t("soundLabel")}</strong>
+      <strong><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>${t("soundLabel")}</strong>
       <button class="btn-sm" style="background:${!saveData.muted ? "linear-gradient(135deg,#16a34a,#15803d)" : "#7f1d1d"};" onclick="toggleMute(); openSettingsModal();">${!saveData.muted ? "ON" : "OFF"}</button>
     </div>
     <div class="setting-row">
-      <strong>${t("musicLabel")}</strong>
+      <strong><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>${t("musicLabel")}</strong>
       <button class="btn-sm" style="background:${saveData.musicEnabled ? "linear-gradient(135deg,#0284c7,#2563eb)" : "#334155"};" onclick="toggleMusic(); openSettingsModal();">${saveData.musicEnabled ? "ON" : "OFF"}</button>
     </div>
     <div class="setting-row">
-      <strong>${t("sfxLabel")}</strong>
+      <strong><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>${t("sfxLabel")}</strong>
       <button class="btn-sm" style="background:${saveData.sfxEnabled !== false ? "linear-gradient(135deg,#0284c7,#2563eb)" : "#334155"};" onclick="toggleSfx(); openSettingsModal();">${saveData.sfxEnabled !== false ? "ON" : "OFF"}</button>
     </div>
     <div class="setting-row">
-      <strong>${t("langLabel")}</strong>
+      <strong><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>${t("langLabel")}</strong>
       <span style="font-weight:800; color:#7dd3fc;">${saveData.lang.toUpperCase()}</span>
     </div>
     <div class="setting-row">
-      <strong>Controls / Device</strong>
+      <strong><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18h3"/></svg>Controls / Device</strong>
       <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#2563eb);" onclick="chooseDevice('${selectedDeviceMode === "phone" ? "pc" : "phone"}'); openSettingsModal();">${selectedDeviceMode === "phone" ? "PHONE" : "PC"}</button>
     </div>
     <div class="setting-row">
-      <strong>⛶ Fullscreen (16:9)</strong>
+      <strong><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>Fullscreen (16:9)</strong>
       <button class="btn-sm" style="background:linear-gradient(135deg,#0f766e,#0d9488);" onclick="togglePhoneFullscreen()">TOGGLE</button>
     </div>
     <div class="setting-row">
-      <strong>Privacy Policy</strong>
+      <strong><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l7 3v6c0 5-3.5 9-7 11-3.5-2-7-6-7-11V5l7-3z"/></svg>Privacy Policy</strong>
       <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#0369a1);" onclick="openPrivacyModal()">OPEN</button>
     </div>
     <div class="setting-row" style="border-color:rgba(250,204,21,0.45);">
-      <strong>Admin (@amir_2013)</strong>
+      <strong><img class="ui-pic ui-pic-sm" src="../icons/crown.jpg" alt="" referrerpolicy="no-referrer" />Admin</strong>
       <button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeHubModal(); openAdminModal();">${isAdminUser() ? "OPEN" : "SIGN IN"}</button>
     </div>
   `;
@@ -7472,7 +7537,8 @@ function closeHubModal() {
 let isRollingBag = false;
 
 function openBagModal() {
-  document.getElementById("bag-modal-title").textContent = t("mysteryBag");
+  const bagTitleTxt = document.getElementById("bag-modal-title-text");
+  if (bagTitleTxt) bagTitleTxt.textContent = t("mysteryBag"); else document.getElementById("bag-modal-title").textContent = t("mysteryBag");
   document.getElementById("bag-modal-count").textContent = `${t("availBags")}: ${saveData.bags}`;
   document.getElementById("btn-roll-bag").textContent = t("openBag");
   document.getElementById("btn-close-bag").textContent = t("close");
@@ -8242,7 +8308,8 @@ function setupCombatHud(p1, p2) {
     : `Lv.${p2.upgradeLv} • ${matchMode === "online" ? t("p2") : t("bot")}`;
 
   document.getElementById("hud-zone-label").textContent = t(ZONES[selectedZone].nameKey);
-  document.getElementById("btn-exit-match").textContent = t("exit");
+  const exitTxt = document.getElementById("btn-exit-match-text");
+  if (exitTxt) exitTxt.textContent = t("exit"); else document.getElementById("btn-exit-match").textContent = t("exit");
   updateAudioButtonsUI();
   updateAdminVisibility();
   const timerEl = document.getElementById("hud-match-timer");
@@ -15036,9 +15103,12 @@ function closeAdminModal() {
 }
 
 function renderAdminModalState() {
-  const titleEl = document.getElementById("admin-modal-title");
-  if (titleEl) {
-    titleEl.textContent = currentLogin ? `ADMIN CONTROL — @${currentLogin}` : "ADMIN CONTROL";
+  const titleTxt = document.getElementById("admin-modal-title-text");
+  if (titleTxt) {
+    titleTxt.textContent = currentLogin ? `ADMIN CONTROL — @${currentLogin}` : "ADMIN CONTROL";
+  } else {
+    const titleEl = document.getElementById("admin-modal-title");
+    if (titleEl) titleEl.textContent = currentLogin ? `ADMIN CONTROL — @${currentLogin}` : "ADMIN CONTROL";
   }
   const badge = document.getElementById("admin-auth-badge");
   const body = document.getElementById("admin-panel-body");
