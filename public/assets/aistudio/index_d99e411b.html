@@ -1472,11 +1472,111 @@
       color: #fca5a5;
       background: rgba(127, 29, 29, 0.4);
       border: 1px solid rgba(239, 68, 68, 0.45);
-      padding: 7px 10px;
+      padding: 8px 10px;
       border-radius: 9px;
       font-size: 0.84rem;
       font-weight: 700;
       display: none;
+      line-height: 1.35;
+    }
+
+    .auth-err-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .auth-err-chip,
+    .auth-err-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      background: rgba(15, 23, 42, 0.92);
+      color: #bae6fd;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .auth-err-chip:hover,
+    .auth-err-link:hover {
+      background: rgba(2, 132, 199, 0.35);
+      color: #ffffff;
+    }
+
+    .auth-err-chip.primary {
+      border-color: rgba(56, 189, 248, 0.8);
+      background: rgba(2, 132, 199, 0.45);
+      color: #f8fafc;
+    }
+
+    .auth-privacy-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .auth-privacy-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #38bdf8;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .auth-privacy-link:hover {
+      color: #7dd3fc;
+    }
+
+    .privacy-modal-card {
+      width: min(94vw, 540px);
+      max-height: 86vh;
+      text-align: left;
+      align-items: stretch;
+      gap: 10px;
+      overflow-y: auto;
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .privacy-section {
+      background: rgba(8, 13, 26, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+
+    .privacy-section h3 {
+      margin: 0 0 4px 0;
+      font-size: 0.9rem;
+      color: #7dd3fc;
+      font-weight: 800;
+    }
+
+    .privacy-controls-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .privacy-danger-btn {
+      background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+      color: #fee2e2;
     }
 
     .auth-google-btn {
@@ -2577,6 +2677,48 @@
         <button type="button" class="btn-sm" id="btn-auth-register" style="flex:1; padding:10px; font-size:0.98rem; background:linear-gradient(135deg,#16a34a,#15803d);" onclick="handleRegisterSubmit()">Register</button>
       </div>
       <button type="button" class="btn-sm" id="btn-auth-guest" style="width:100%; padding:9px; font-size:0.9rem; background:#334155;" onclick="continueAsGuest()">Play as Guest</button>
+      <div class="auth-privacy-note">
+        By signing in or registering, you agree to our <button type="button" class="auth-privacy-link" onclick="openPrivacyModal()">Privacy Policy</button>.
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIVACY POLICY & CONTROLS MODAL -->
+  <div class="modal-backdrop" id="privacy-modal" style="z-index: 65;" onclick="if(event.target===this) closePrivacyModal();">
+    <div class="modal-card privacy-modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <h2 style="color:#7dd3fc; font-size:1.25rem; margin:0;">🛡️ PRIVACY POLICY</h2>
+        <span style="font-size:0.74rem; font-weight:700; color:#94a3b8;">Updated Dec 2026</span>
+      </div>
+      <div class="privacy-section">
+        <h3>1. Information We Collect</h3>
+        <div>
+          With <strong>Google Sign-In</strong>, we receive your unique account ID, verified email address, and display name. With <strong>Username &amp; Password</strong> accounts, we store your username, nickname, and a salted password hash (never your plain password). We also save your match stats, coins, bags, unlocked fighters, upgrades, friends, bio, avatar, and language/audio settings.
+        </div>
+      </div>
+      <div class="privacy-section">
+        <h3>2. How Your Data Is Used</h3>
+        <div>
+          Your data saves your progress across sessions, verifies your login, and powers player search, friends, and multiplayer rooms. Public profiles only show your username, nickname, bio, avatar, wins/losses, and unlocked fighters — <strong>never your email or password hash</strong>.
+        </div>
+      </div>
+      <div class="privacy-section">
+        <h3>3. Storage &amp; Security</h3>
+        <div>
+          Account progress is saved in your browser (local storage and IndexedDB backup), on the app server, and — for Google accounts — in Firebase Firestore protected by per-user access rules. <strong>Guest Mode</strong> keeps all data locally on your device only.
+        </div>
+      </div>
+      <div class="privacy-section">
+        <h3>4. Your Privacy Controls</h3>
+        <div class="privacy-controls-grid" id="privacy-controls-box"></div>
+      </div>
+      <div class="privacy-section">
+        <h3>5. Data Sharing</h3>
+        <div>
+          We do not sell personal data or share it with advertisers. Google Sign-In and cloud storage run on Google Firebase under Google&apos;s privacy terms.
+        </div>
+      </div>
+      <button type="button" class="btn-sm" style="width:100%; padding:10px; font-size:0.95rem; background:#334155;" onclick="closePrivacyModal()">CLOSE</button>
     </div>
   </div>
 
@@ -3710,6 +3852,7 @@ const DEFAULT_SAVE = {
   friends: [],
   createdAt: 0,
   profileUpdatedAt: 0,
+  hideFromSearch: false,
   lang: "uz",
   muted: false,
   musicEnabled: true,
@@ -4147,7 +4290,8 @@ async function flushAccountCloudSync(keepalive = false) {
         fatmanFreeGranted: Boolean(profileSnap.fatmanFreeGranted),
         clownFreeGranted: Boolean(profileSnap.clownFreeGranted),
         proBags50Granted: Boolean(profileSnap.proBags50Granted),
-        proCoins1000Granted: Boolean(profileSnap.proCoins1000Granted)
+        proCoins1000Granted: Boolean(profileSnap.proCoins1000Granted),
+        hideFromSearch: Boolean(profileSnap.hideFromSearch)
       }
     };
     fetch("/api/players/sync", {
@@ -4328,23 +4472,29 @@ function formatClientGoogleAuthError(err) {
   const code = err && typeof err.code === "string" ? err.code : "";
   switch (code) {
     case "auth/popup-closed-by-user":
-      return "Google sign-in popup was closed before completing.";
+      return "Google sign-in popup was closed before completing. Try again or open the game in a new tab.";
     case "auth/cancelled-popup-request":
       return "Another Google sign-in popup was opened. Please try again.";
     case "auth/popup-blocked":
-      return "Popup was blocked by your browser. Please allow popups for this site and try again.";
+      return "Popup was blocked by your browser. Allow popups for this site or open the game in a new tab to sign in.";
     case "auth/unauthorized-domain":
-      return `Domain (${window.location.hostname}) is not authorized for Google Sign-In.`;
+      return `Domain (${window.location.hostname}) is not authorized for Google Sign-In. Add it in Firebase Console → Authentication → Settings → Authorized domains.`;
     case "auth/operation-not-allowed":
       return "Google Sign-In is not enabled in Firebase Authentication.";
     case "auth/account-exists-with-different-credential":
       return "An account already exists with this email using a different sign-in method.";
     case "auth/user-disabled":
       return "This Google account has been disabled.";
+    case "auth/invalid-credential":
+      return "Google sign-in credential was rejected. Please try again.";
+    case "auth/too-many-requests":
+      return "Too many sign-in attempts. Please wait a moment and try again.";
+    case "auth/web-storage-unsupported":
+      return "Browser storage is blocked in this embedded view. Open the game in a new tab and try again.";
     case "auth/network-request-failed":
       return "Network error while connecting to Google Sign-In. Please check your connection.";
     case "auth/internal-error":
-      return "Google sign-in encountered a temporary browser error. Allow popups/cookies for this site and try again.";
+      return "Google sign-in encountered a browser restriction. Allow popups/cookies or open the game in a new tab and try again.";
     default: {
       const msg = err && err.message ? err.message : t("googleSignInFailed");
       return code ? `${msg} (${code})` : msg;
@@ -4364,27 +4514,47 @@ function preloadGoogleAuthSdk() {
       if (!cfg || !cfg.apiKey || !cfg.projectId) return null;
       const [
         { initializeApp, getApps, getApp },
-        { getAuth, GoogleAuthProvider, signInWithPopup, browserPopupRedirectResolver },
-        { getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp }
+        {
+          getAuth,
+          initializeAuth,
+          indexedDBLocalPersistence,
+          browserLocalPersistence,
+          browserSessionPersistence,
+          inMemoryPersistence,
+          GoogleAuthProvider,
+          signInWithPopup,
+          browserPopupRedirectResolver
+        },
+        { getFirestore, doc, getDoc, setDoc, deleteDoc, updateDoc, serverTimestamp }
       ] = await Promise.all([
         import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
         import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
         import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js")
       ]);
       const fbApp = getApps().length ? getApp() : initializeApp(cfg);
-      const fbAuth = getAuth(fbApp);
+      let fbAuth;
+      try {
+        fbAuth = initializeAuth(fbApp, {
+          persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence],
+          popupRedirectResolver: browserPopupRedirectResolver
+        });
+      } catch (e) {
+        fbAuth = getAuth(fbApp);
+      }
       if (typeof fbAuth.authStateReady === "function") {
         await fbAuth.authStateReady().catch(() => {});
       }
       const db = cfg.firestoreDatabaseId ? getFirestore(fbApp, cfg.firestoreDatabaseId) : getFirestore(fbApp);
       const provider = new GoogleAuthProvider();
+      provider.addScope("email");
+      provider.addScope("profile");
       provider.setCustomParameters({ prompt: "select_account" });
       preloadedGoogleSdk = {
         auth: fbAuth,
         provider,
         signInWithPopup,
         popupResolver: browserPopupRedirectResolver,
-        fs: { db, doc, getDoc, setDoc, updateDoc, serverTimestamp }
+        fs: { db, doc, getDoc, setDoc, deleteDoc, updateDoc, serverTimestamp }
       };
       return preloadedGoogleSdk;
     } catch (e) {
@@ -4506,10 +4676,86 @@ function closeAuthModal() {
   document.getElementById("auth-modal").classList.remove("open");
 }
 
-function showAuthError(msg) {
+function getTopLevelOpenUrl() {
+  try {
+    if (isSameOriginParent() && window.parent.location && window.parent.location.href) {
+      return window.parent.location.href;
+    }
+  } catch (e) {}
+  return window.location.href;
+}
+
+function showAuthError(msg, options = {}) {
   const errEl = document.getElementById("auth-error-msg");
-  errEl.textContent = msg;
+  if (!errEl) return;
+  errEl.textContent = "";
+  const msgNode = document.createElement("div");
+  msgNode.textContent = msg;
+  errEl.appendChild(msgNode);
+
+  const actions = [];
+  if (options.showSwitchToLogin) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "auth-err-chip primary";
+    btn.textContent = "Switch to Login";
+    btn.onclick = () => {
+      const passInput = document.getElementById("auth-pass-input");
+      if (passInput && passInput.value.trim().length >= 3) {
+        void handleLoginSubmit();
+      } else if (passInput) {
+        passInput.focus();
+      }
+    };
+    actions.push(btn);
+  }
+  if (Array.isArray(options.suggestions)) {
+    options.suggestions.slice(0, 3).forEach(s => {
+      const clean = String(s || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      if (!clean) return;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "auth-err-chip";
+      chip.textContent = `Use @${clean}`;
+      chip.onclick = () => {
+        const loginInput = document.getElementById("auth-login-input");
+        if (loginInput) {
+          loginInput.value = clean;
+          loginInput.focus();
+        }
+        errEl.style.display = "none";
+        errEl.textContent = "";
+      };
+      actions.push(chip);
+    });
+  }
+  if (options.showOpenInNewTab) {
+    const link = document.createElement("a");
+    link.href = getTopLevelOpenUrl();
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.className = "auth-err-link";
+    link.textContent = "Open in New Tab ↗";
+    actions.push(link);
+  }
+  if (actions.length > 0) {
+    const bar = document.createElement("div");
+    bar.className = "auth-err-actions";
+    actions.forEach(el => bar.appendChild(el));
+    errEl.appendChild(bar);
+  }
   errEl.style.display = "block";
+}
+
+function buildLocalUsernameSuggestions(base) {
+  const accounts = loadAccounts();
+  const cleanBase = String(base || "player").slice(0, 18) || "player";
+  const out = [];
+  for (let i = 2; i < 100 && out.length < 3; i++) {
+    const candidate = `${cleanBase}_${i}`.slice(0, 24);
+    if (!accounts[candidate]) out.push(candidate);
+  }
+  return out;
 }
 
 async function postJsonWithRetry(url, payload) {
@@ -4525,8 +4771,12 @@ async function postJsonWithRetry(url, payload) {
   }
   const rawText = await res.text();
   let data = null;
-  try { data = rawText ? JSON.parse(rawText) : null; } catch (e) {}
-  return { res, data };
+  let isJson = false;
+  try {
+    data = rawText ? JSON.parse(rawText) : null;
+    isJson = Boolean(data && typeof data === "object");
+  } catch (e) {}
+  return { res, data, isJson };
 }
 
 async function handleLoginSubmit() {
@@ -4673,30 +4923,48 @@ async function handleRegisterSubmit() {
     const accounts = loadAccounts();
     const displayPlayerName = (nick || login).slice(0, 24);
     let serverProfile = null;
-    let networkFailed = false;
+    let offlineLocalOnly = false;
 
     try {
-      const { res, data } = await postJsonWithRetry("/api/auth/register", {
+      const { res, data, isJson } = await postJsonWithRetry("/api/auth/register", {
         username: login,
         password: pass,
         playerName: displayPlayerName
       });
-      if (res.ok && data && data.token) {
+      if (res.ok && isJson && data && data.token) {
         authBearerToken = data.token;
         adminBearerToken = data.isAdmin ? data.token : "";
         localStorage.setItem(AUTH_TOKEN_KEY, data.token);
         serverProfile = data.profile || null;
+      } else if (res.status === 409) {
+        const suggestions = isJson && Array.isArray(data.suggestions) && data.suggestions.length > 0
+          ? data.suggestions
+          : buildLocalUsernameSuggestions(login);
+        showAuthError(
+          (isJson && data.error) || `The username @${login} is already taken. Try Login or pick another username.`,
+          { showSwitchToLogin: true, suggestions }
+        );
+        return;
+      } else if (res.status === 400) {
+        showAuthError((isJson && data.error) || t("authFillFields"));
+        return;
+      } else if (!isJson && (res.status === 404 || res.status === 405)) {
+        // Static hosting with no backend auth API — allow local account creation
+        offlineLocalOnly = true;
       } else {
-        showAuthError((data && data.error) || t("authExists"));
+        showAuthError((isJson && data.error) || "Registration service is temporarily unavailable. Please try again.");
         return;
       }
     } catch (e) {
-      networkFailed = true;
+      offlineLocalOnly = true;
     }
 
-    if (networkFailed) {
+    if (offlineLocalOnly) {
       if (accounts[login] && accounts[login].passHash) {
-        showAuthError(t("authExists"));
+        showAuthError(
+          `The username @${login} is already saved on this device. Try Login or pick another username.`,
+          { showSwitchToLogin: true, suggestions: buildLocalUsernameSuggestions(login) }
+        );
         return;
       }
       authBearerToken = "";
@@ -4756,7 +5024,9 @@ function requestGoogleTokenViaParent() {
       if (payload.ok && payload.idToken) {
         resolve(payload);
       } else {
-        reject(new Error(payload.error || t("googleSignInFailed")));
+        const err = new Error(payload.error || t("googleSignInFailed"));
+        if (payload.code) err.code = payload.code;
+        reject(err);
       }
     }
     window.addEventListener("message", onMsg);
@@ -4831,7 +5101,7 @@ async function handleGoogleLoginClick() {
     const nickInput = document.getElementById("auth-nick-input")?.value.trim() || "";
     const rawLoginInput = document.getElementById("auth-login-input")?.value || "";
     const preferredUsername = normalizeAuthUsername(rawLoginInput).clean;
-    let { res, data } = await postJsonWithRetry("/api/auth/google", {
+    let { res, data, isJson } = await postJsonWithRetry("/api/auth/google", {
       idToken: popupRes.idToken,
       preferredUsername,
       playerName: nickInput,
@@ -4854,11 +5124,15 @@ async function handleGoogleLoginClick() {
         });
         res = retryRes.res;
         data = retryRes.data;
+        isJson = retryRes.isJson;
       }
     }
 
-    if (!res.ok || !data || !data.token || !data.username) {
-      showAuthError((data && data.error) || t("googleSignInFailed"));
+    if (!res.ok || !isJson || !data || !data.token || !data.username) {
+      showAuthError(
+        (isJson && data && data.error) || "Could not complete Google sign-in with the server. Please try again.",
+        { showOpenInNewTab: false }
+      );
       return;
     }
 
@@ -4911,8 +5185,15 @@ async function handleGoogleLoginClick() {
     if (!matchActive) showHomeMenu();
     showToast(login === ADMIN_LOGIN ? "👑 Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
   } catch (err) {
+    const code = err && typeof err.code === "string" ? err.code : "";
     const msg = err && err.message ? err.message : t("googleSignInFailed");
-    showAuthError(msg);
+    const needsNewTab =
+      code === "auth/popup-blocked" ||
+      code === "auth/popup-closed-by-user" ||
+      code === "auth/internal-error" ||
+      code === "auth/web-storage-unsupported" ||
+      /popup|new tab|blocked|storage|restriction/i.test(msg);
+    showAuthError(msg, { showOpenInNewTab: needsNewTab });
   } finally {
     setAuthSubmitting(false);
     if (btnText) btnText.textContent = t("btnGoogleLogin");
@@ -6972,12 +7253,163 @@ function openSettingsModal() {
       <strong>⛶ Fullscreen (16:9)</strong>
       <button class="btn-sm" style="background:linear-gradient(135deg,#0f766e,#0d9488);" onclick="togglePhoneFullscreen()">TOGGLE</button>
     </div>
+    <div class="setting-row">
+      <strong>🛡️ Privacy Policy</strong>
+      <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#0369a1);" onclick="openPrivacyModal()">OPEN</button>
+    </div>
     <div class="setting-row" style="border-color:rgba(250,204,21,0.45);">
       <strong>👑 Admin (@amir_2013)</strong>
       <button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeHubModal(); openAdminModal();">${isAdminUser() ? "OPEN" : "SIGN IN"}</button>
     </div>
   `;
   document.getElementById("hub-info-modal").classList.add("open");
+}
+
+let privacyDeleteConfirming = false;
+
+function renderPrivacyControls() {
+  const box = document.getElementById("privacy-controls-box");
+  if (!box) return;
+  const hidden = Boolean(saveData.hideFromSearch);
+  const canDeleteAccount = Boolean(currentLogin && currentLogin !== ADMIN_LOGIN);
+  box.innerHTML = `
+    <div class="setting-row" style="padding:8px 10px;">
+      <div>
+        <strong style="display:block; font-size:0.86rem;">Hide me from Player Search</strong>
+        <span style="font-size:0.75rem; color:#94a3b8;">Hides your bio and keeps you out of search results.</span>
+      </div>
+      <button type="button" class="btn-sm" style="background:${hidden ? "linear-gradient(135deg,#16a34a,#15803d)" : "#334155"};" onclick="toggleHideFromSearch()">${hidden ? "ON" : "OFF"}</button>
+    </div>
+    <div class="setting-row" style="padding:8px 10px;">
+      <div>
+        <strong style="display:block; font-size:0.86rem;">Download My Data</strong>
+        <span style="font-size:0.75rem; color:#94a3b8;">Export a JSON copy of your profile &amp; progress.</span>
+      </div>
+      <button type="button" class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#2563eb);" onclick="exportMyProfileData()">EXPORT</button>
+    </div>
+    ${canDeleteAccount ? `
+    <div class="setting-row" style="padding:8px 10px; border-color:rgba(239,68,68,0.45); flex-wrap:wrap; gap:8px;">
+      <div>
+        <strong style="display:block; font-size:0.86rem; color:#fca5a5;">Delete Account (@${escapeHtml(currentLogin)})</strong>
+        <span style="font-size:0.75rem; color:#94a3b8;">Permanently removes your profile from server, cloud &amp; this device.</span>
+      </div>
+      ${privacyDeleteConfirming
+        ? `<div style="display:flex; gap:6px;">
+             <button type="button" class="btn-sm privacy-danger-btn" onclick="deleteMyAccountNow()">CONFIRM DELETE</button>
+             <button type="button" class="btn-sm" style="background:#334155;" onclick="privacyDeleteConfirming=false; renderPrivacyControls();">CANCEL</button>
+           </div>`
+        : `<button type="button" class="btn-sm privacy-danger-btn" onclick="privacyDeleteConfirming=true; renderPrivacyControls();">DELETE</button>`
+      }
+    </div>` : `
+    <div class="setting-row" style="padding:8px 10px;">
+      <div>
+        <strong style="display:block; font-size:0.86rem;">Clear Guest Data</strong>
+        <span style="font-size:0.75rem; color:#94a3b8;">Resets local guest progress stored on this device.</span>
+      </div>
+      <button type="button" class="btn-sm privacy-danger-btn" onclick="clearGuestLocalData()">CLEAR</button>
+    </div>`}
+  `;
+}
+
+function openPrivacyModal() {
+  privacyDeleteConfirming = false;
+  renderPrivacyControls();
+  const modal = document.getElementById("privacy-modal");
+  if (modal) modal.classList.add("open");
+}
+
+function closePrivacyModal() {
+  privacyDeleteConfirming = false;
+  const modal = document.getElementById("privacy-modal");
+  if (modal) modal.classList.remove("open");
+}
+
+function toggleHideFromSearch() {
+  saveData.hideFromSearch = !saveData.hideFromSearch;
+  persistSave();
+  if (currentLogin) void flushAccountCloudSync(false);
+  renderPrivacyControls();
+  showToast(saveData.hideFromSearch ? "🛡️ Hidden from player search" : "🛡️ Visible in player search");
+}
+
+function exportMyProfileData() {
+  try {
+    const exportObj = {
+      exportedAt: new Date().toISOString(),
+      username: currentLogin || "guest",
+      profile: saveData
+    };
+    const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `stickman-arena-${currentLogin || "guest"}-data.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("📥 Profile data exported");
+  } catch (e) {
+    showToast("Could not export data");
+  }
+}
+
+function clearGuestLocalData() {
+  try {
+    localStorage.removeItem(GUEST_SAVE_KEY);
+    localStorage.removeItem(SAVE_KEY);
+    if (!currentLogin) {
+      saveData = normalizeLoadedProfile(JSON.parse(JSON.stringify(DEFAULT_SAVE)), false, null);
+      renderMenu();
+    }
+    showToast("🧹 Local guest data cleared");
+    closePrivacyModal();
+  } catch (e) {}
+}
+
+async function deleteMyAccountNow() {
+  if (!currentLogin || currentLogin === ADMIN_LOGIN) return;
+  const targetUser = currentLogin;
+  const tok = authBearerToken;
+  try {
+    if (tok) {
+      await fetch("/api/auth/me", {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + tok }
+      }).catch(() => {});
+    }
+    const parentBridge = getParentFirebaseBridge();
+    if (parentBridge && typeof parentBridge.deleteCurrentGoogleUserFirestoreData === "function") {
+      await parentBridge.deleteCurrentGoogleUserFirestoreData().catch(() => {});
+    } else if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.auth.currentUser && preloadedGoogleSdk.fs?.deleteDoc) {
+      const uid = preloadedGoogleSdk.auth.currentUser.uid;
+      await preloadedGoogleSdk.fs.deleteDoc(preloadedGoogleSdk.fs.doc(preloadedGoogleSdk.fs.db, "users", uid)).catch(() => {});
+      await preloadedGoogleSdk.fs.deleteDoc(preloadedGoogleSdk.fs.doc(preloadedGoogleSdk.fs.db, "publicPlayers", uid)).catch(() => {});
+    } else if (isSameOriginParent()) {
+      await sendParentFirestoreRequest("STICKMAN_FIRESTORE_DELETE").catch(() => {});
+    }
+    const accounts = loadAccounts();
+    delete accounts[targetUser];
+    saveAccounts(accounts);
+    if (parentBridge && typeof parentBridge.signOutGoogle === "function") {
+      await parentBridge.signOutGoogle().catch(() => {});
+    }
+    authBearerToken = "";
+    adminBearerToken = "";
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    localStorage.removeItem(SESSION_KEY);
+    currentLogin = null;
+    saveData = loadGuestSaveOnly();
+    privacyDeleteConfirming = false;
+    closePrivacyModal();
+    closeHubModal();
+    renderMenu();
+    if (typeof updateAdminVisibility === "function") updateAdminVisibility();
+    showToast("🗑️ Account deleted");
+    openAuthModal(false);
+  } catch (e) {
+    showToast("Could not delete account right now");
+  }
 }
 
 function closeHubModal() {

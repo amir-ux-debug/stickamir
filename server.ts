@@ -43,6 +43,7 @@ interface PlayerRecord {
   proBags50Granted: boolean;
   proCoins1000Granted: boolean;
   roomCode: string;
+  hideFromSearch?: boolean;
   createdAt: number;
   updatedAt: number;
   lastSeen: number;
@@ -331,6 +332,7 @@ function createDefaultPlayerRecord(username: string, playerName: string, created
     proBags50Granted: false,
     proCoins1000Granted: false,
     roomCode: '',
+    hideFromSearch: false,
     createdAt,
     updatedAt: createdAt,
     lastSeen: Date.now(),
@@ -361,6 +363,7 @@ function buildClientProfilePayload(rec: PlayerRecord) {
     clownFreeGranted: rec.clownFreeGranted,
     proBags50Granted: rec.proBags50Granted,
     proCoins1000Granted: rec.proCoins1000Granted,
+    hideFromSearch: Boolean(rec.hideFromSearch),
     createdAt: rec.createdAt,
     profileUpdatedAt: rec.updatedAt,
   };
@@ -371,7 +374,7 @@ function buildPublicProfilePayload(rec: PlayerRecord, now = Date.now()) {
     username: rec.username,
     playerName: rec.playerName,
     avatarFighter: rec.avatarFighter,
-    bio: rec.bio,
+    bio: rec.hideFromSearch ? '' : rec.bio,
     wins: rec.wins,
     losses: rec.losses,
     matchesPlayed: rec.matchesPlayed,
@@ -380,7 +383,7 @@ function buildPublicProfilePayload(rec: PlayerRecord, now = Date.now()) {
     upgrades: {...rec.upgrades},
     createdAt: rec.createdAt,
     online: now - rec.lastSeen < 65_000,
-    roomCode: rec.roomCode,
+    roomCode: rec.hideFromSearch ? '' : rec.roomCode,
     isAdmin: rec.username === ADMIN_USERNAME,
   };
 }
@@ -560,6 +563,7 @@ function loadPlayersFromDisk(): void {
             proBags50Granted: Boolean(item.proBags50Granted),
             proCoins1000Granted: Boolean(item.proCoins1000Granted),
             roomCode: typeof item.roomCode === 'string' ? item.roomCode.slice(0, 10) : '',
+            hideFromSearch: Boolean(item.hideFromSearch),
             createdAt,
             updatedAt: Number(item.updatedAt) || createdAt,
             lastSeen: Number(item.lastSeen) || 0,
@@ -609,9 +613,39 @@ function saveGoogleLinksToDisk(): void {
   }
 }
 
+function isUsernameLinkedToGoogle(username: string): boolean {
+  for (const linked of googleLinks.values()) {
+    if (linked === username) return true;
+  }
+  return false;
+}
+
+function isUsernameTaken(username: string): boolean {
+  return authAccounts.has(username) || isUsernameLinkedToGoogle(username);
+}
+
+function getAvailableUsernameSuggestions(rawBase: string): string[] {
+  const base = sanitizeUsername(rawBase).slice(0, 18) || 'player';
+  const suggestions: string[] = [];
+  for (let i = 2; i < 100 && suggestions.length < 2; i++) {
+    const candidate = `${base}_${i}`.slice(0, 24);
+    if (USERNAME_RE.test(candidate) && candidate.length >= 3 && !isUsernameTaken(candidate) && !players.has(candidate)) {
+      suggestions.push(candidate);
+    }
+  }
+  for (let attempt = 0; attempt < 20 && suggestions.length < 3; attempt++) {
+    const num = 100 + Math.floor(Math.random() * 899);
+    const candidate = `${base.slice(0, 19)}_${num}`;
+    if (USERNAME_RE.test(candidate) && !suggestions.includes(candidate) && !isUsernameTaken(candidate) && !players.has(candidate)) {
+      suggestions.push(candidate);
+    }
+  }
+  return suggestions;
+}
+
 function deriveGoogleUsername(email: string, displayName: string, uid: string, preferredRaw?: string): string {
   const preferred = sanitizeUsername(preferredRaw);
-  if (USERNAME_RE.test(preferred) && preferred.length >= 3 && !players.has(preferred) && !authAccounts.has(preferred)) {
+  if (USERNAME_RE.test(preferred) && preferred.length >= 3 && !players.has(preferred) && !isUsernameTaken(preferred)) {
     return preferred;
   }
   const emailLocal = email.includes('@') ? email.split('@')[0] : '';
@@ -620,12 +654,12 @@ function deriveGoogleUsername(email: string, displayName: string, uid: string, p
     base = `player_${uid.slice(0, 5).toLowerCase()}`;
   }
   base = base.slice(0, 20);
-  if (!players.has(base) && !authAccounts.has(base)) {
+  if (!players.has(base) && !isUsernameTaken(base)) {
     return base;
   }
   for (let i = 2; i < 500; i++) {
     const candidate = `${base.slice(0, 18)}_${i}`;
-    if (!players.has(candidate) && !authAccounts.has(candidate)) {
+    if (!players.has(candidate) && !isUsernameTaken(candidate)) {
       return candidate;
     }
   }
@@ -671,8 +705,14 @@ async function startServer() {
       res.status(400).json({error: 'Password must be 3-64 characters'});
       return;
     }
-    if (authAccounts.has(username)) {
-      res.status(409).json({error: 'This username already exists. Please use Login.'});
+    if (isUsernameTaken(username)) {
+      res.status(409).json({
+        error: isUsernameLinkedToGoogle(username)
+          ? 'This username is linked to a Google account. Sign in with Google or choose another username.'
+          : 'This username is already taken. Use Login if it is yours, or choose another username.',
+        code: 'USERNAME_EXISTS',
+        suggestions: getAvailableUsernameSuggestions(username),
+      });
       return;
     }
 
@@ -772,7 +812,7 @@ async function startServer() {
 
     try {
       const adminAuth = getFirebaseAdminAuth(firebaseAdminApp);
-      let decoded;
+      let decoded: {uid: string; email?: string; name?: string} | null = null;
       try {
         decoded = await adminAuth.verifyIdToken(idToken);
       } catch (firstErr) {
@@ -788,7 +828,34 @@ async function startServer() {
           throw firstErr;
         }
         await new Promise(resolve => setTimeout(resolve, 350));
-        decoded = await adminAuth.verifyIdToken(idToken);
+        try {
+          decoded = await adminAuth.verifyIdToken(idToken);
+        } catch (secondErr) {
+          // Verified server-side fallback via Firebase Auth Identity Toolkit REST API
+          // when certificate metadata fetch is temporarily blocked or unavailable
+          if (!publicFirebaseConfig?.apiKey) throw secondErr;
+          const lookupRes = await fetch(
+            `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(publicFirebaseConfig.apiKey)}`,
+            {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({idToken}),
+            },
+          );
+          if (!lookupRes.ok) throw secondErr;
+          const lookupData = (await lookupRes.json()) as {
+            users?: Array<{localId?: string; email?: string; displayName?: string; disabled?: boolean}>;
+          };
+          const userObj = lookupData?.users?.[0];
+          if (!userObj || !userObj.localId || userObj.disabled) {
+            throw secondErr;
+          }
+          decoded = {
+            uid: userObj.localId,
+            email: userObj.email,
+            name: userObj.displayName,
+          };
+        }
       }
 
       const uid = decoded.uid;
@@ -861,6 +928,37 @@ async function startServer() {
       saveSessionsToDisk();
     }
     res.json({ok: true});
+  });
+
+  app.delete('/api/auth/me', (req, res) => {
+    const sess = getAuthenticatedSession(req);
+    if (!sess) {
+      res.status(401).json({error: 'Sign in required to delete your account.'});
+      return;
+    }
+    const username = sess.username;
+    if (username === ADMIN_USERNAME) {
+      res.status(400).json({error: 'Admin account cannot be deleted from here.'});
+      return;
+    }
+    players.delete(username);
+    authAccounts.delete(username);
+    pendingInvites.delete(username);
+    let removedGoogleLink = false;
+    for (const [uid, linkedUser] of googleLinks.entries()) {
+      if (linkedUser === username) {
+        googleLinks.delete(uid);
+        removedGoogleLink = true;
+      }
+    }
+    for (const [tok, s] of sessions.entries()) {
+      if (s.username === username) sessions.delete(tok);
+    }
+    savePlayersToDisk();
+    saveAuthAccountsToDisk();
+    saveSessionsToDisk();
+    if (removedGoogleLink) saveGoogleLinksToDisk();
+    res.json({ok: true, deletedUsername: username});
   });
 
   app.get('/api/admin/players', requireAdmin, (_req, res) => {
@@ -1195,6 +1293,10 @@ async function startServer() {
       proBags50Granted: Boolean(base.proBags50Granted || profileObj?.proBags50Granted),
       proCoins1000Granted: Boolean(base.proCoins1000Granted || profileObj?.proCoins1000Granted),
       roomCode,
+      hideFromSearch:
+        typeof profileObj?.hideFromSearch === 'boolean'
+          ? profileObj.hideFromSearch
+          : Boolean(base.hideFromSearch),
       updatedAt: now,
       lastSeen: touchLastSeen ? now : base.lastSeen,
       banned: Boolean(base.banned),
@@ -1237,7 +1339,7 @@ async function startServer() {
     const now = Date.now();
     const matches: Array<ReturnType<typeof buildPublicProfilePayload> & {exact: boolean}> = [];
     for (const rec of players.values()) {
-      if (rec.banned) continue;
+      if (rec.banned || rec.hideFromSearch) continue;
       if (exclude && rec.username === exclude) continue;
       const nameLower = rec.playerName.toLowerCase();
       if (rec.username.includes(q) || nameLower.includes(q)) {

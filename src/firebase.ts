@@ -1,13 +1,20 @@
 import { initializeApp } from 'firebase/app';
 import {
+  browserLocalPersistence,
   browserPopupRedirectResolver,
+  browserSessionPersistence,
   getAuth,
   GoogleAuthProvider,
+  indexedDBLocalPersistence,
+  initializeAuth,
+  inMemoryPersistence,
   signInWithPopup,
   signOut,
+  type Auth,
   type User,
 } from 'firebase/auth';
 import {
+  deleteDoc,
   doc,
   getDoc,
   getDocFromServer,
@@ -21,9 +28,26 @@ import firebaseConfig from '../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
+
+let resolvedAuth: Auth;
+try {
+  resolvedAuth = initializeAuth(app, {
+    persistence: [
+      indexedDBLocalPersistence,
+      browserLocalPersistence,
+      browserSessionPersistence,
+      inMemoryPersistence,
+    ],
+    popupRedirectResolver: browserPopupRedirectResolver,
+  });
+} catch {
+  resolvedAuth = getAuth(app);
+}
+export const auth = resolvedAuth;
 
 const googleProvider = new GoogleAuthProvider();
+googleProvider.addScope('email');
+googleProvider.addScope('profile');
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 // Pre-warm Firebase Auth initialization so signInWithPopup executes synchronously on click
@@ -104,23 +128,29 @@ export function formatFirebaseAuthError(err: unknown): string {
   const code = typeof (err as { code?: unknown })?.code === 'string' ? (err as { code: string }).code : '';
   switch (code) {
     case 'auth/popup-closed-by-user':
-      return 'Google sign-in popup was closed before finishing.';
+      return 'Google sign-in popup was closed before finishing. Try again or open the game in a new tab.';
     case 'auth/cancelled-popup-request':
       return 'Another sign-in popup was opened. Please try again.';
     case 'auth/popup-blocked':
-      return 'Popup was blocked by your browser. Please allow popups for this site and try again.';
+      return 'Popup was blocked by your browser. Allow popups for this site or open the game in a new tab to sign in.';
     case 'auth/unauthorized-domain':
-      return `Domain (${window.location.hostname}) is not authorized for Google Sign-In.`;
+      return `Domain (${window.location.hostname}) is not authorized for Google Sign-In. Add it in Firebase Console → Authentication → Settings → Authorized domains.`;
     case 'auth/operation-not-allowed':
       return 'Google Sign-In is not enabled in Firebase Authentication.';
     case 'auth/account-exists-with-different-credential':
       return 'An account already exists with this email using a different sign-in method.';
     case 'auth/user-disabled':
       return 'This Google account has been disabled.';
+    case 'auth/invalid-credential':
+      return 'Google sign-in credential was rejected. Please try again.';
+    case 'auth/too-many-requests':
+      return 'Too many sign-in attempts. Please wait a moment and try again.';
+    case 'auth/web-storage-unsupported':
+      return 'Browser storage is blocked in this embedded view. Open the game in a new tab and try again.';
     case 'auth/network-request-failed':
       return 'Network error while connecting to Google Sign-In. Please check your connection.';
     case 'auth/internal-error':
-      return 'Google sign-in encountered a temporary browser error. Allow popups/cookies for this site and try again.';
+      return 'Google sign-in encountered a browser restriction. Allow popups/cookies or open the game in a new tab and try again.';
     default: {
       const msg = err instanceof Error && err.message ? err.message : 'Google sign-in failed';
       return code ? `${msg} (${code})` : msg;
@@ -140,7 +170,10 @@ export async function signInWithGooglePopup(): Promise<GooglePopupResult> {
       user: credential.user,
     };
   } catch (err) {
-    throw new Error(formatFirebaseAuthError(err));
+    const code = typeof (err as { code?: unknown })?.code === 'string' ? (err as { code: string }).code : '';
+    const wrapped = new Error(formatFirebaseAuthError(err)) as Error & { code?: string };
+    if (code) wrapped.code = code;
+    throw wrapped;
   }
 }
 
@@ -307,7 +340,7 @@ export async function saveUserProfileToFirestore(rawProfile: Record<string, unkn
     username: payload.username,
     playerName: payload.playerName,
     avatarFighter: payload.avatarFighter,
-    bio: payload.bio,
+    bio: rawProfile.hideFromSearch ? '' : payload.bio,
     wins: payload.wins,
     losses: payload.losses,
     matchesPlayed: payload.matchesPlayed,
@@ -339,5 +372,26 @@ export async function saveUserProfileToFirestore(rawProfile: Record<string, unkn
     handleFirestoreError(err, OperationType.WRITE, publicDocPath);
   }
 
+  return true;
+}
+
+export async function deleteCurrentGoogleUserFirestoreData(): Promise<boolean> {
+  await auth.authStateReady().catch(() => {});
+  const user = auth.currentUser;
+  if (!user) return false;
+  const userDocPath = `users/${user.uid}`;
+  const publicDocPath = `publicPlayers/${user.uid}`;
+  try {
+    await deleteDoc(doc(db, 'users', user.uid));
+    knownUserDocs.delete(user.uid);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, userDocPath);
+  }
+  try {
+    await deleteDoc(doc(db, 'publicPlayers', user.uid));
+    knownPublicDocs.delete(user.uid);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, publicDocPath);
+  }
   return true;
 }

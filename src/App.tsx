@@ -9,9 +9,12 @@ import {
   Gamepad2,
   Github,
   Globe,
+  ShieldCheck,
   Terminal,
+  X,
 } from 'lucide-react';
 import {
+  deleteCurrentGoogleUserFirestoreData,
   loadUserProfileFromFirestore,
   refreshCurrentGoogleIdToken,
   saveUserProfileToFirestore,
@@ -19,7 +22,7 @@ import {
   signOutGoogle,
 } from './firebase';
 
-const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=32';
+const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=33';
 
 const README_CONTENT = `# Stickman Arena — Gravitron & Boss Fight
 
@@ -121,6 +124,7 @@ jobs:
 export default function App() {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [activeTab, setActiveTab] = useState<'play' | 'github'>('play');
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [phoneMode, setPhoneMode] = useState(false);
   const [inMatch, setInMatch] = useState(false);
   const [githubUser, setGithubUser] = useState('your-username');
@@ -137,6 +141,7 @@ export default function App() {
           signOutGoogle: typeof signOutGoogle;
           loadUserProfileFromFirestore: typeof loadUserProfileFromFirestore;
           saveUserProfileToFirestore: typeof saveUserProfileToFirestore;
+          deleteCurrentGoogleUserFirestoreData: typeof deleteCurrentGoogleUserFirestoreData;
         };
       }
     ).__stickmanFirebaseBridge = {
@@ -145,6 +150,7 @@ export default function App() {
       signOutGoogle,
       loadUserProfileFromFirestore,
       saveUserProfileToFirestore,
+      deleteCurrentGoogleUserFirestoreData,
     };
 
     const enterFullscreenLandscape = async () => {
@@ -202,11 +208,13 @@ export default function App() {
           );
         } catch (err) {
           const message = err instanceof Error ? err.message : 'Google sign-in failed';
+          const code = typeof (err as { code?: unknown })?.code === 'string' ? (err as { code: string }).code : '';
           targetWin?.postMessage(
             {
               type: 'STICKMAN_GOOGLE_LOGIN_RESULT',
               ok: false,
               error: message,
+              code,
             },
             window.location.origin,
           );
@@ -262,6 +270,31 @@ export default function App() {
             window.location.origin,
           );
         }
+      } else if (payload.type === 'STICKMAN_FIRESTORE_DELETE') {
+        const targetWin = iframeRef.current?.contentWindow || (event.source as Window | null);
+        try {
+          const deleted = await deleteCurrentGoogleUserFirestoreData();
+          targetWin?.postMessage(
+            {
+              type: 'STICKMAN_FIRESTORE_DELETE_RESULT',
+              requestId: payload.requestId || '',
+              ok: deleted,
+            },
+            window.location.origin,
+          );
+        } catch (err) {
+          targetWin?.postMessage(
+            {
+              type: 'STICKMAN_FIRESTORE_DELETE_RESULT',
+              requestId: payload.requestId || '',
+              ok: false,
+              error: err instanceof Error ? err.message : 'Failed to delete Firestore profile',
+            },
+            window.location.origin,
+          );
+        }
+      } else if (payload.type === 'STICKMAN_OPEN_PRIVACY') {
+        setPrivacyOpen(true);
       } else if (payload.type === 'STICKMAN_GOOGLE_LOGOUT') {
         signOutGoogle().catch(() => {});
       } else if (payload.type === 'STICKMAN_DEVICE_MODE') {
@@ -374,6 +407,15 @@ export default function App() {
             >
               <Github className="h-3.5 w-3.5" />
               <span>GitHub Repo</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPrivacyOpen(true)}
+              className="flex items-center gap-1.5 rounded-lg bg-slate-800/80 px-3 py-1 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-sky-400" />
+              <span>Privacy</span>
             </button>
           </nav>
         </header>
@@ -584,6 +626,80 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {privacyOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="app-privacy-title"
+          onClick={() => setPrivacyOpen(false)}
+        >
+          <div
+            className="flex max-h-[85dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-sky-500/35 bg-slate-900 text-slate-200 shadow-2xl"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-sky-400" />
+                <h2 id="app-privacy-title" className="text-base font-bold text-white">
+                  Privacy Policy — Stickman Arena
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label="Close privacy policy"
+                onClick={() => setPrivacyOpen(false)}
+                className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="space-y-4 overflow-y-auto px-5 py-4 text-sm leading-relaxed text-slate-300">
+              <p className="text-xs text-slate-400">Effective Date: December 2026</p>
+              <section className="space-y-1">
+                <h3 className="font-bold text-sky-300">1. Information We Collect</h3>
+                <p>
+                  When you sign in with Google, we receive your unique account ID, verified email address, and display name. When you register with a username and password, we store your username, nickname, and a salted password hash (never your plain password). We also save your game stats, coins, bags, unlocked fighters, upgrades, friends list, avatar, bio, and audio/language settings.
+                </p>
+              </section>
+              <section className="space-y-1">
+                <h3 className="font-bold text-sky-300">2. How We Use Your Data</h3>
+                <p>
+                  Your data is used only to save your progress across sessions, authenticate your account, support friend search and multiplayer invites, and display public player profiles (username, nickname, bio, avatar, wins/losses, and unlocked fighters). Your email address and password hash are never shown to other players.
+                </p>
+              </section>
+              <section className="space-y-1">
+                <h3 className="font-bold text-sky-300">3. Storage &amp; Security</h3>
+                <p>
+                  Progress is saved in your browser (local storage and IndexedDB backup), on the app server, and — for Google accounts — in Firebase Firestore protected by per-user access rules. Guest mode stores data strictly on your device.
+                </p>
+              </section>
+              <section className="space-y-1">
+                <h3 className="font-bold text-sky-300">4. Your Privacy Controls</h3>
+                <p>
+                  Inside the game&apos;s Settings → Privacy menu, you can hide yourself from player search, export a copy of your profile data, clear your local device data, or permanently delete your account.
+                </p>
+              </section>
+              <section className="space-y-1">
+                <h3 className="font-bold text-sky-300">5. Data Sharing</h3>
+                <p>
+                  We do not sell your personal information or share it with advertisers. Authentication and cloud storage are processed through Google Firebase under Google&apos;s privacy terms.
+                </p>
+              </section>
+            </div>
+            <div className="flex justify-end border-t border-slate-800 px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setPrivacyOpen(false)}
+                className="rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-sky-400"
+              >
+                Got It
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
