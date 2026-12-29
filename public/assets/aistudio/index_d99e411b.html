@@ -1329,7 +1329,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 3.4rem;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #f3e8ff;
+      font-size: 1.5rem;
       box-shadow: 0 0 30px rgba(168, 85, 247, 0.6);
       transition: transform 0.2s ease;
     }
@@ -1438,7 +1442,10 @@
       background: transparent;
       border: none;
       color: #94a3b8;
-      font-size: 1rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
       line-height: 1;
       padding: 6px 8px;
       cursor: pointer;
@@ -2223,12 +2230,10 @@
     <p class="device-select-sub">Choose your device to load the best controls and menu layout.</p>
     <div class="device-choice-grid">
       <button class="device-choice" onclick="chooseDevice('phone')">
-        <span class="device-icon">📱</span>
         <strong>Phone</strong>
         <small>Touch arrows and action buttons</small>
       </button>
       <button class="device-choice" onclick="chooseDevice('pc')">
-        <span class="device-icon">🖥️</span>
         <strong>PC</strong>
         <small>Keyboard and mouse controls</small>
       </button>
@@ -2245,45 +2250,39 @@
 
     <div class="stats-strip">
       <div class="pill pill-player" id="player-name-pill" onclick="currentLogin ? openProfileModal() : openAuthModal(true)" style="cursor:pointer;" title="Profile & Account">
-        <span id="player-pill-icon">👤</span>
         <span id="player-name-val">Player1</span>
       </div>
       <div class="pill pill-rank" id="rank-pill">
-        <span id="rank-icon">🛡️</span>
         <span id="rank-text">Iron 1</span>
       </div>
       <div class="pill">
-        <span>🏆</span>
         <span id="lbl-wins">Wins</span>: <span id="wins-val">0</span>
       </div>
       <div class="pill" style="border-color: rgba(250, 204, 21, 0.4); color: #fde047;">
-        <span>🪙</span>
+        <span style="font-size:0.74rem; opacity:0.85;">COINS:</span>
         <span id="coins-val">0</span>
       </div>
       <button class="pill pill-bag" id="open-bag-top-btn" onclick="openBagModal()">
-        <span>🎒</span>
         <span id="lbl-bags">Bags</span>: <span id="bags-val">1</span>
       </button>
       <button class="pill" id="open-friends-top-btn" onclick="openFriendsModal()" style="cursor:pointer; border-color:rgba(56,189,248,0.45); color:#bae6fd;">
-        <span>👥</span>
         <span id="lbl-friends-top">Friends</span>: <span id="friends-count-top">0</span>
       </button>
       <button class="pill pill-admin" id="open-admin-top-btn" onclick="openAdminModal()" style="display:none;">
-        <span>👑</span>
         <span>ADMIN</span>
       </button>
       <select id="lang-select" class="lang-select" aria-label="Language">
-        <option value="en">🇬🇧 English</option>
-        <option value="ru">🇷🇺 Русский</option>
-        <option value="uz">🇺🇿 O'zbek</option>
-        <option value="fr">🇫🇷 Français</option>
-        <option value="es">🇪🇸 Español</option>
-        <option value="pt">🇵🇹 Português</option>
+        <option value="en"> English</option>
+        <option value="ru"> Русский</option>
+        <option value="uz"> O'zbek</option>
+        <option value="fr"> Français</option>
+        <option value="es"> Español</option>
+        <option value="pt"> Português</option>
       </select>
-      <button id="music-btn" class="icon-btn audio-on" onclick="toggleMusic()" title="Cozy Synth Music">🎵 Music</button>
-      <button id="mute-btn" class="icon-btn audio-on" onclick="toggleMute()" title="Toggle Sound Off/On (M)">🔊 Sound ON</button>
+      <button id="music-btn" class="icon-btn audio-on" onclick="toggleMusic()" title="Cozy Synth Music">Music</button>
+      <button id="mute-btn" class="icon-btn audio-on" onclick="toggleMute()" title="Toggle Sound Off/On (M)">Sound ON</button>
       <button id="fs-top-btn" class="icon-btn" onclick="togglePhoneFullscreen()" title="Fullscreen">⛶</button>
-      <button id="logout-btn" class="icon-btn" onclick="logoutAccount()" title="Logout">🚪</button>
+      <button id="logout-btn" class="icon-btn" onclick="logoutAccount()" title="Logout">Logout</button>
     </div>
   </header>
   <div id="global-announcement-banner"></div>
@@ -2296,49 +2295,41 @@
 
       <div class="home-menu-grid">
         <button class="home-nav-btn" onclick="goToMatchSetup('bot')">
-          <span class="nav-icon">🤖</span>
           <span id="home-btn-bot">1vBot</span>
           <span class="nav-sub" id="home-sub-bot">Offline & Online AI</span>
         </button>
 
         <button class="home-nav-btn" id="home-btn-online-wrap" onclick="goToMatchSetup('online')">
-          <span class="nav-icon">🌐</span>
           <span id="home-btn-1v1">1v1</span>
           <span class="nav-sub" id="home-sub-1v1">Online Room Duel</span>
         </button>
 
         <button class="home-nav-btn" onclick="goToMatchSetup('2v2')">
-          <span class="nav-icon">⚔️</span>
           <span id="home-btn-teams">Team Brawls</span>
           <span class="nav-sub" id="home-sub-teams">2v1 • 2v2 • 3v3 • 4v4</span>
         </button>
 
         <button class="home-nav-btn" style="border-color:rgba(244,63,94,0.45);" onclick="goToMatchSetup('boss')">
-          <span class="nav-icon">👹</span>
           <span id="home-btn-boss">Boss Fight</span>
           <span class="nav-sub" id="home-sub-boss">Co-op Raid (Max 5)</span>
         </button>
 
         <button class="home-nav-btn" style="border-color:rgba(56,189,248,0.45);" onclick="openFriendsModal()">
-          <span class="nav-icon">👥</span>
           <span id="home-btn-friends">Friends</span>
           <span class="nav-sub" id="home-sub-friends">Find by username</span>
         </button>
 
         <button class="home-nav-btn" onclick="openProfileModal()">
-          <span class="nav-icon">👤</span>
           <span id="home-btn-profile">Profile</span>
           <span class="nav-sub" id="home-sub-profile">Stats, Rank & Account</span>
         </button>
 
         <button class="home-nav-btn" onclick="openSettingsModal()">
-          <span class="nav-icon">⚙️</span>
           <span id="home-btn-setting">Setting</span>
           <span class="nav-sub" id="home-sub-setting">Music, SFX & Language</span>
         </button>
 
         <button class="home-nav-btn" id="home-btn-admin-wrap" onclick="openAdminModal()" style="display:none; border-color:rgba(250,204,21,0.85); background:linear-gradient(155deg, rgba(161,98,7,0.35), rgba(15,23,42,0.92));">
-          <span class="nav-icon">👑</span>
           <span style="color:#fde047;">Admin Panel</span>
           <span class="nav-sub" style="color:#fef08a;">@amir_2013 Full Control</span>
         </button>
@@ -2358,43 +2349,36 @@
 
         <div class="mode-options">
           <button class="mode-btn active" id="mode-bot-btn" onclick="selectMode('bot')">
-            <span style="font-size:1.45rem;">🤖</span>
             <strong id="lbl-vs-bot">vs Bot</strong>
             <span class="net-badge net-online" id="lbl-always-ready">Ready</span>
           </button>
 
           <button class="mode-btn" id="mode-online-btn" onclick="selectMode('online')">
-            <span style="font-size:1.45rem;">🌐</span>
             <strong id="lbl-online">Online 1v1</strong>
             <span class="net-badge net-online" id="net-status-badge">Online</span>
           </button>
 
           <button class="mode-btn" id="mode-2v1-btn" onclick="selectMode('2v1')">
-            <span style="font-size:1.35rem;">🛡️</span>
             <strong id="lbl-2v1">2v1</strong>
             <span class="net-badge net-online" style="font-size:0.66rem;">2 vs 1</span>
           </button>
 
           <button class="mode-btn" id="mode-2v2-btn" onclick="selectMode('2v2')">
-            <span style="font-size:1.35rem;">⚔️</span>
             <strong id="lbl-2v2">2v2</strong>
             <span class="net-badge net-online" style="font-size:0.66rem;">2 vs 2</span>
           </button>
 
           <button class="mode-btn" id="mode-3v3-btn" onclick="selectMode('3v3')">
-            <span style="font-size:1.35rem;">🔥</span>
             <strong id="lbl-3v3">3v3</strong>
             <span class="net-badge net-online" style="font-size:0.66rem;">Max 5 Active</span>
           </button>
 
           <button class="mode-btn" id="mode-4v4-btn" onclick="selectMode('4v4')">
-            <span style="font-size:1.35rem;">⚡</span>
             <strong id="lbl-4v4">4v4</strong>
             <span class="net-badge net-online" style="font-size:0.66rem;">Max 5 Active</span>
           </button>
 
           <button class="mode-btn" id="mode-boss-btn" style="grid-column: span 2; border-color: rgba(244, 63, 94, 0.45);" onclick="selectMode('boss')">
-            <span style="font-size:1.55rem;">👹</span>
             <strong id="lbl-boss-mode" style="color:#fda4af;">Boss Fight (Max 5)</strong>
             <span class="net-badge" style="background:rgba(244,63,94,0.2); color:#fda4af; border:1px solid #f43f5e;" id="lbl-boss-sub">Squad vs Colossal Boss</span>
           </button>
@@ -2414,7 +2398,7 @@
               <span style="font-size:0.78rem; color:#94a3b8;" id="lbl-share-code">Room Code:</span>
               <strong id="my-room-code" style="font-family:'Orbitron',sans-serif; font-size:1.15rem; color:#facc15; letter-spacing:3px; margin-left:6px;">-----</strong>
             </div>
-            <button class="btn-sm" id="btn-copy-code" style="padding:4px 9px; font-size:0.8rem; background:#334155;" onclick="copyRoomCode()" title="Copy">📋</button>
+            <button class="btn-sm" id="btn-copy-code" style="padding:4px 9px; font-size:0.8rem; background:#334155;" onclick="copyRoomCode()" title="Copy">Copy</button>
           </div>
           <div class="room-row">
             <input type="text" id="join-code-input" class="room-input" maxlength="6" placeholder="CODE" />
@@ -2424,7 +2408,7 @@
         </div>
 
         <div style="margin-top:auto; background:rgba(9,13,26,0.72); border:1px solid rgba(148,163,184,0.16); border-radius:12px; padding:10px; font-size:0.82rem; color:#94a3b8;">
-          <div style="font-weight:700; color:#e2e8f0; margin-bottom:4px;" id="lbl-bag-info-title">🎒 Victory Loot Bags</div>
+          <div style="font-weight:700; color:#e2e8f0; margin-bottom:4px;" id="lbl-bag-info-title">Victory Loot Bags</div>
           <div id="lbl-bag-info-desc">Win any match to earn +1 Bag & coins. Unlock fighters with coins or bags!</div>
         </div>
       </section>
@@ -2458,7 +2442,7 @@
         <span><span class="kbd">C</span> Sp.2</span>
         <span><span class="kbd">F</span> Sp.3</span>
       </div>
-      <button class="btn-fight" id="start-fight-btn" onclick="startMatch()">⚔️ FIGHT!</button>
+      <button class="btn-fight" id="start-fight-btn" onclick="startMatch()">FIGHT!</button>
     </div>
   </main>
 
@@ -2495,9 +2479,9 @@
         <div style="background:rgba(8,12,24,0.85); border:1px solid rgba(148,163,184,0.3); padding:4px 12px; border-radius:999px; font-family:'Orbitron',sans-serif; font-weight:800; font-size:0.85rem;" id="hud-zone-label">ZONE 1</div>
         <div id="hud-team-count" style="display:none; background:rgba(15,23,42,0.88); border:1px solid rgba(250,204,21,0.4); padding:2px 10px; border-radius:999px; font-family:'Orbitron',sans-serif; font-size:0.72rem; color:#fde047;">2 vs 2</div>
         <div class="hud-center-actions">
-          <button class="hud-sound-btn" id="hud-sound-btn" onclick="toggleMute()" title="Toggle Sound Off/On (M)">🔊 ON</button>
+          <button class="hud-sound-btn" id="hud-sound-btn" onclick="toggleMute()" title="Toggle Sound Off/On (M)">ON</button>
           <button class="hud-sound-btn" id="hud-fs-btn" onclick="togglePhoneFullscreen()" title="Toggle Fullscreen" style="border-color:rgba(56,189,248,0.55); color:#7dd3fc;">⛶</button>
-          <button class="forfeit-btn" id="btn-exit-match" onclick="exitMatchEarly()">✖ EXIT</button>
+          <button class="forfeit-btn" id="btn-exit-match" onclick="exitMatchEarly()">EXIT</button>
         </div>
       </div>
 
@@ -2526,15 +2510,15 @@
     </div>
 
     <div class="hud-admin-bar" id="hud-admin-bar">
-      <button class="hud-admin-btn" id="hud-adm-god" onclick="toggleAdminPower('godMode')">🛡️ GOD</button>
-      <button class="hud-admin-btn" id="hud-adm-ohk" onclick="toggleAdminPower('oneHit')">💥 1-HIT</button>
-      <button class="hud-admin-btn" id="hud-adm-cd" onclick="toggleAdminPower('noCooldowns')">⚡ NO CD</button>
-      <button class="hud-admin-btn" id="hud-adm-freeze" onclick="toggleAdminPower('freezeBots')">❄️ FREEZE AI</button>
-      <button class="hud-admin-btn" onclick="adminHealTeam()">❤️ HEAL</button>
-      <button class="hud-admin-btn" onclick="adminSpawnAlly()">🤖 +ALLY</button>
-      <button class="hud-admin-btn" onclick="adminKillEnemies()">💀 WIPE</button>
-      <button class="hud-admin-btn" onclick="adminForceWin()">🏆 WIN</button>
-      <button class="hud-admin-btn" onclick="openAdminModal()">👑 PANEL</button>
+      <button class="hud-admin-btn" id="hud-adm-god" onclick="toggleAdminPower('godMode')">GOD</button>
+      <button class="hud-admin-btn" id="hud-adm-ohk" onclick="toggleAdminPower('oneHit')">1-HIT</button>
+      <button class="hud-admin-btn" id="hud-adm-cd" onclick="toggleAdminPower('noCooldowns')">NO CD</button>
+      <button class="hud-admin-btn" id="hud-adm-freeze" onclick="toggleAdminPower('freezeBots')">FREEZE AI</button>
+      <button class="hud-admin-btn" onclick="adminHealTeam()">HEAL</button>
+      <button class="hud-admin-btn" onclick="adminSpawnAlly()">+ALLY</button>
+      <button class="hud-admin-btn" onclick="adminKillEnemies()">WIPE</button>
+      <button class="hud-admin-btn" onclick="adminForceWin()">WIN</button>
+      <button class="hud-admin-btn" onclick="openAdminModal()">PANEL</button>
     </div>
 
     <div class="ability-bar" id="desktop-ability-bar">
@@ -2583,8 +2567,8 @@
           <button class="t-btn t-down-btn" id="t-down"><span class="t-lbl">▼</span><span class="t-sub">DOWN</span></button>
         </div>
         <div class="touch-move-row" id="touch-move-pad">
-          <button class="t-btn t-move-btn" id="t-left"><span class="t-lbl">◀</span></button>
-          <button class="t-btn t-move-btn" id="t-right"><span class="t-lbl">▶</span></button>
+          <button class="t-btn t-move-btn" id="t-left"><span class="t-lbl">←</span></button>
+          <button class="t-btn t-move-btn" id="t-right"><span class="t-lbl">→</span></button>
         </div>
       </div>
       <div class="touch-grid-actions">
@@ -2593,7 +2577,7 @@
         <button class="t-btn" id="t-c"><div class="ab-cd-mask" id="t-mask-c"></div><span class="t-cd" id="t-cd-c"></span><span class="t-lbl">C</span><span class="t-sub" id="t-sub-c">SP2</span></button>
         <button class="t-btn" id="t-f"><div class="ab-cd-mask" id="t-mask-f"></div><span class="t-cd" id="t-cd-f"></span><span class="t-lbl">F</span><span class="t-sub" id="t-sub-f">SP3</span></button>
         <button class="t-btn t-ult-btn" id="t-q"><div class="ab-cd-mask" id="t-mask-q"></div><span class="t-cd" id="t-cd-q"></span><span class="t-lbl">Q</span><span class="t-sub" id="t-sub-q">SEC</span></button>
-        <button class="t-btn t-dash-btn" id="t-dash"><div class="ab-cd-mask" id="t-mask-dash"></div><span class="t-cd" id="t-cd-dash"></span><span class="t-lbl">⚡</span><span class="t-sub" id="t-sub-dash">DASH</span></button>
+        <button class="t-btn t-dash-btn" id="t-dash"><div class="ab-cd-mask" id="t-mask-dash"></div><span class="t-cd" id="t-cd-dash"></span><span class="t-lbl">SH</span><span class="t-sub" id="t-sub-dash">DASH</span></button>
       </div>
     </div>
   </section>
@@ -2601,9 +2585,9 @@
   <!-- BAG OPENING MODAL -->
   <div class="modal-backdrop" id="bag-modal">
     <div class="modal-card">
-      <h2 id="bag-modal-title" style="color:#e9d5ff;">🎒 MYSTERY BAG</h2>
+      <h2 id="bag-modal-title" style="color:#e9d5ff;">MYSTERY BAG</h2>
       <p id="bag-modal-count" style="color:#cbd5e1; font-weight:700;">Available Bags: 1</p>
-      <div class="bag-visual" id="bag-visual-icon">🎒</div>
+      <div class="bag-visual" id="bag-visual-icon">BAG</div>
       <div id="bag-reward-box" class="reward-reveal" style="display:none;">
         <div id="bag-reward-title" style="font-family:'Orbitron',sans-serif; font-weight:900; font-size:1.15rem; color:#facc15;">+20 COINS</div>
         <div id="bag-reward-sub" style="font-size:0.88rem; color:#e2e8f0; margin-top:4px;">Added to your balance!</div>
@@ -2621,7 +2605,7 @@
       <h2 id="result-title" style="font-size:1.6rem; color:#facc15;">VICTORY!</h2>
       <p id="result-desc" style="color:#e2e8f0; font-size:1rem;">You defeated the opponent!</p>
       <div id="result-rewards" style="background:rgba(15,23,42,0.9); border:1px solid rgba(250,204,21,0.4); border-radius:12px; padding:12px; width:100%; font-weight:700;">
-        +1 🎒 Bag • +15 🪙 Coins
+        +1 Bag • +15 Coins
       </div>
       <button class="btn-fight" style="width:100%; padding:11px;" id="btn-result-continue" onclick="closeResultModal()">CONTINUE</button>
     </div>
@@ -2661,7 +2645,7 @@
         <label id="lbl-auth-password" for="auth-pass-input">Password</label>
         <div class="auth-pass-wrap">
           <input type="password" id="auth-pass-input" class="auth-input" maxlength="64" placeholder="••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleLoginSubmit(); }" />
-          <button type="button" class="auth-pass-toggle" id="btn-toggle-pass" onclick="toggleAuthPasswordVisibility()" title="Show / Hide Password" aria-label="Show or hide password">👁️</button>
+          <button type="button" class="auth-pass-toggle" id="btn-toggle-pass" onclick="toggleAuthPasswordVisibility()" title="Show / Hide Password" aria-label="Show or hide password">Show</button>
         </div>
       </div>
 
@@ -2687,7 +2671,7 @@
   <div class="modal-backdrop" id="privacy-modal" style="z-index: 65;" onclick="if(event.target===this) closePrivacyModal();">
     <div class="modal-card privacy-modal-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <h2 style="color:#7dd3fc; font-size:1.25rem; margin:0;">🛡️ PRIVACY POLICY</h2>
+        <h2 style="color:#7dd3fc; font-size:1.25rem; margin:0;">PRIVACY POLICY</h2>
         <span style="font-size:0.74rem; font-weight:700; color:#94a3b8;">Updated Dec 2026</span>
       </div>
       <div class="privacy-section">
@@ -2737,7 +2721,7 @@
   <div class="modal-backdrop" id="friends-modal">
     <div class="modal-card friends-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <h2 id="friends-modal-title" style="color:#7dd3fc; font-size:1.3rem;">👥 FRIENDS</h2>
+        <h2 id="friends-modal-title" style="color:#7dd3fc; font-size:1.3rem;">FRIENDS</h2>
         <span id="friends-self-badge" style="font-size:0.82rem; font-weight:700; color:#bae6fd; background:rgba(15,23,42,0.9); border:1px solid rgba(56,189,248,0.4); padding:4px 10px; border-radius:999px;">Guest</span>
       </div>
 
@@ -2765,26 +2749,26 @@
   <div class="modal-backdrop" id="admin-modal">
     <div class="modal-card admin-card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <h2 style="color:#fde047; font-size:1.25rem;">👑 ADMIN CONTROL — @amir_2013</h2>
-        <span id="admin-auth-badge" style="font-size:0.78rem; font-weight:800; color:#86efac; background:rgba(22,163,74,0.28); border:1px solid rgba(74,222,128,0.55); padding:4px 10px; border-radius:999px;">ACTIVE ✔</span>
+        <h2 style="color:#fde047; font-size:1.25rem;">ADMIN CONTROL — @amir_2013</h2>
+        <span id="admin-auth-badge" style="font-size:0.78rem; font-weight:800; color:#86efac; background:rgba(22,163,74,0.28); border:1px solid rgba(74,222,128,0.55); padding:4px 10px; border-radius:999px;">ACTIVE</span>
       </div>
 
       <div id="admin-panel-body" style="display:flex; flex-direction:column; gap:12px;">
         <div class="admin-tabs">
-          <button class="admin-tab-btn active" id="adm-tab-economy" onclick="switchAdminTab('economy')">💰 Account & Unlocks</button>
-          <button class="admin-tab-btn" id="adm-tab-combat" onclick="switchAdminTab('combat')">⚔️ Combat God Powers</button>
-          <button class="admin-tab-btn" id="adm-tab-server" onclick="switchAdminTab('server')">🌐 Players & Broadcast</button>
+          <button class="admin-tab-btn active" id="adm-tab-economy" onclick="switchAdminTab('economy')">Account & Unlocks</button>
+          <button class="admin-tab-btn" id="adm-tab-combat" onclick="switchAdminTab('combat')">Combat God Powers</button>
+          <button class="admin-tab-btn" id="adm-tab-server" onclick="switchAdminTab('server')">Players & Broadcast</button>
         </div>
 
         <div id="adm-pane-economy" class="admin-section">
           <div style="font-family:'Orbitron',sans-serif; font-size:0.82rem; color:#fde047;">RESOURCES & RANK</div>
           <div class="admin-grid-btns">
-            <button class="btn-sm" onclick="adminAddCoins(1000)">+1,000 🪙</button>
-            <button class="btn-sm" onclick="adminAddCoins(100000)">+100,000 🪙</button>
-            <button class="btn-sm" style="background:linear-gradient(135deg,#9333ea,#6b21a8);" onclick="adminAddBags(10)">+10 🎒 Bags</button>
-            <button class="btn-sm" style="background:linear-gradient(135deg,#9333ea,#6b21a8);" onclick="adminAddBags(100)">+100 🎒 Bags</button>
-            <button class="btn-sm" style="background:linear-gradient(135deg,#16a34a,#15803d);" onclick="adminAddWins(10)">+10 🏆 Wins</button>
-            <button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="adminUnlockEverything()">👑 UNLOCK ALL & MAX LV.10</button>
+            <button class="btn-sm" onclick="adminAddCoins(1000)">+1,000 Coins</button>
+            <button class="btn-sm" onclick="adminAddCoins(100000)">+100,000 Coins</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#9333ea,#6b21a8);" onclick="adminAddBags(10)">+10 Bags</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#9333ea,#6b21a8);" onclick="adminAddBags(100)">+100 Bags</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#16a34a,#15803d);" onclick="adminAddWins(10)">+10 Wins</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="adminUnlockEverything()">UNLOCK ALL & MAX LV.10</button>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:6px; align-items:end; margin-top:4px;">
             <div>
@@ -2810,29 +2794,29 @@
         <div id="adm-pane-combat" class="admin-section" style="display:none;">
           <div style="font-family:'Orbitron',sans-serif; font-size:0.82rem; color:#fde047;">GOD POWERS (ANY MATCH)</div>
           <div class="admin-grid-btns">
-            <button class="admin-toggle-btn" id="adm-tgl-godMode" onclick="toggleAdminPower('godMode')"><span>🛡️ God Mode</span><span id="adm-val-godMode">OFF</span></button>
-            <button class="admin-toggle-btn" id="adm-tgl-oneHit" onclick="toggleAdminPower('oneHit')"><span>💥 1-Hit KO</span><span id="adm-val-oneHit">OFF</span></button>
-            <button class="admin-toggle-btn" id="adm-tgl-noCooldowns" onclick="toggleAdminPower('noCooldowns')"><span>⚡ Zero Cooldowns</span><span id="adm-val-noCooldowns">OFF</span></button>
-            <button class="admin-toggle-btn" id="adm-tgl-speedBoost" onclick="toggleAdminPower('speedBoost')"><span>🚀 Super Speed</span><span id="adm-val-speedBoost">OFF</span></button>
-            <button class="admin-toggle-btn" id="adm-tgl-freezeBots" onclick="toggleAdminPower('freezeBots')"><span>❄️ Freeze Enemies</span><span id="adm-val-freezeBots">OFF</span></button>
-            <button class="admin-toggle-btn" id="adm-tgl-freezeTimer" onclick="toggleAdminPower('freezeTimer')"><span>⏱️ Freeze Timer</span><span id="adm-val-freezeTimer">OFF</span></button>
+            <button class="admin-toggle-btn" id="adm-tgl-godMode" onclick="toggleAdminPower('godMode')"><span>God Mode</span><span id="adm-val-godMode">OFF</span></button>
+            <button class="admin-toggle-btn" id="adm-tgl-oneHit" onclick="toggleAdminPower('oneHit')"><span>1-Hit KO</span><span id="adm-val-oneHit">OFF</span></button>
+            <button class="admin-toggle-btn" id="adm-tgl-noCooldowns" onclick="toggleAdminPower('noCooldowns')"><span>Zero Cooldowns</span><span id="adm-val-noCooldowns">OFF</span></button>
+            <button class="admin-toggle-btn" id="adm-tgl-speedBoost" onclick="toggleAdminPower('speedBoost')"><span>Super Speed</span><span id="adm-val-speedBoost">OFF</span></button>
+            <button class="admin-toggle-btn" id="adm-tgl-freezeBots" onclick="toggleAdminPower('freezeBots')"><span>Freeze Enemies</span><span id="adm-val-freezeBots">OFF</span></button>
+            <button class="admin-toggle-btn" id="adm-tgl-freezeTimer" onclick="toggleAdminPower('freezeTimer')"><span>Freeze Timer</span><span id="adm-val-freezeTimer">OFF</span></button>
           </div>
           <div style="display:flex; gap:8px; align-items:center; margin-top:4px;">
             <span style="font-size:0.82rem; font-weight:700; color:#bae6fd; white-space:nowrap;">Morph Into Boss:</span>
             <select id="adm-boss-morph" class="auth-input" onchange="setAdminBossMorph(this.value)">
               <option value="none">Normal Fighter</option>
-              <option value="magma">🔥 MAGMA TITAN (Colossal Boss)</option>
-              <option value="thunder">⚡ THUNDER EMPEROR (Colossal Boss)</option>
-              <option value="void">🌀 VOID GRAVITRON (Colossal Boss)</option>
+              <option value="magma">MAGMA TITAN (Colossal Boss)</option>
+              <option value="thunder">THUNDER EMPEROR (Colossal Boss)</option>
+              <option value="void">VOID GRAVITRON (Colossal Boss)</option>
             </select>
           </div>
           <div class="admin-grid-btns" style="margin-top:4px;">
-            <button class="btn-sm" style="background:linear-gradient(135deg,#16a34a,#15803d);" onclick="adminHealTeam()">❤️ Full Heal Team</button>
-            <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#2563eb);" onclick="adminSpawnAlly()">🤖 Spawn Ally Bot</button>
-            <button class="btn-sm" style="background:linear-gradient(135deg,#9333ea,#6b21a8);" onclick="adminSpawnEnemyBoss()">👹 Spawn Enemy Boss</button>
-            <button class="btn-sm" style="background:linear-gradient(135deg,#ca8a04,#a16207);" onclick="adminAddMatchTime(60)">⏱️ +60s Match Time</button>
-            <button class="btn-sm" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="adminKillEnemies()">💀 Kill All Enemies</button>
-            <button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="adminForceWin()">🏆 Instant Victory</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#16a34a,#15803d);" onclick="adminHealTeam()">Full Heal Team</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#2563eb);" onclick="adminSpawnAlly()">Spawn Ally Bot</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#9333ea,#6b21a8);" onclick="adminSpawnEnemyBoss()">Spawn Enemy Boss</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#ca8a04,#a16207);" onclick="adminAddMatchTime(60)">+60s Match Time</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="adminKillEnemies()">Kill All Enemies</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="adminForceWin()">Instant Victory</button>
           </div>
         </div>
 
@@ -2869,14 +2853,14 @@ const I18N = {
     bossMode: "Boss Fight (Max 5)", bossSub: "Squad vs Colossal Boss",
     offlineWarn: "Offline detected — Online PvP disabled. Playing vs Bot is ready!",
     roomTitle: "Multiplayer Room (Max 5)", createRoom: "Create Room", shareCode: "Room Code:", join: "Join",
-    bagInfoTitle: "🎒 Victory Loot Bags",
+    bagInfoTitle: "Victory Loot Bags",
     bagInfoDesc: "Win matches for +1 Bag & coins. Buy Hydro (150), Bolt (500), Gravitron (750), Flora (1000) or open Bags!",
-    fight: "⚔️ FIGHT!", lockedBag: "Unlock in Bags", buyBtn: "Buy", unlockedMsg: "{name} unlocked!",
+    fight: "FIGHT!", lockedBag: "Unlock in Bags", buyBtn: "Buy", unlockedMsg: "{name} unlocked!",
     unlockedNew: "Unlocked!", dupConvert: "Already owned! Converted to +{coins} Coins.",
-    wonRewards: "+1 🎒 Bag • +15 🪙 Coins", bossWonRewards: "+3 🎒 Bags • +45 🪙 Coins", lostRewards: "+5 🪙 Participation Coins",
+    wonRewards: "+1 Bag • +15 Coins", bossWonRewards: "+3 Bags • +45 Coins", lostRewards: "+5 Participation Coins",
     notEnoughCoins: "Not enough coins!", noStamina: "Low Stamina!", reqLv: "Req Lv.{lv}",
     chargingSecret: "AWAKENING...", upgrade: "Upgrade", maxLv: "MAX LV.10",
-    jon: "Jon", stamina: "Stamina", exit: "✖ EXIT", you: "YOU", bot: "BOT", p2: "RIVAL", ally: "ALLY",
+    jon: "Jon", stamina: "Stamina", exit: "EXIT", you: "YOU", bot: "BOT", p2: "RIVAL", ally: "ALLY",
     zone1: "Zone 1: Iron Foundry", zone2: "Zone 2: Cyber Neon", zone3: "Zone 3: Astral Void", zone4: "Zone 4: Cozy Synth", zoneDesert: "DESERT", zoneGraveyard: "THE FORGOTTEN GRAVEYARD", zoneCastle: "THE FALLEN CASTLE", zoneCrystalCave: "CRYSTAL CAVE",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     surgeonName: "Surgeon",
@@ -2931,8 +2915,8 @@ const I18N = {
     homeSetting: "Setting", homeSettingSub: "Cozy music, SFX & language",
     musicLabel: "Cozy Futuristic Music", sfxLabel: "Combat SFX", soundLabel: "Master Sound", soundOn: "Sound ON", soundOff: "Sound OFF", langLabel: "Language",
     editAccount: "Edit Account / Switch",
-    rankGiftTitle: "🎁 RANK UP GIFT!",
-    rankGiftDesc: "Reached {rank}! +{coins} 🪙 & +{bags} 🎒 Bag!",
+    rankGiftTitle: "RANK UP GIFT!",
+    rankGiftDesc: "Reached {rank}! +{coins} Coins & +{bags} Bags Bag!",
     ranks: [
       "Iron 1", "Iron 2", "Iron 3",
       "Gold 1", "Gold 2", "Gold 3",
@@ -2958,7 +2942,7 @@ const I18N = {
     authInvalidCreds: "Invalid login or password.",
     authExists: "This login already exists.",
     authWelcome: "Welcome, {name}!",
-    mysteryBag: "🎒 MYSTERY BAG",
+    mysteryBag: "MYSTERY BAG",
     availBags: "Available Bags",
     openBag: "OPEN BAG",
     noBags: "No bags available!",
@@ -2966,22 +2950,22 @@ const I18N = {
     victory: "VICTORY!",
     defeat: "DEFEAT",
     draw: "DRAW!",
-    timeUp: "⏱ TIME UP!",
-    drawRewards: "+10 🪙 Draw Coins",
+    timeUp: "TIME UP!",
+    drawRewards: "+10 Draw Coins",
     continueBtn: "CONTINUE",
     homeFriends: "Friends",
     homeFriendsSub: "Find by username",
-    friendsTitle: "👥 FRIENDS",
+    friendsTitle: "FRIENDS",
     friendsYourUser: "Your Username: @{user}",
     friendsSearchPh: "Search by username...",
     friendsSearchBtn: "Search",
     friendsAdd: "+ Add",
-    friendsAdded: "Added ✔",
+    friendsAdded: "Added",
     friendsRemove: "Remove",
     friendsEmpty: "No friends yet. Search by username above!",
     friendsNotFound: "No player found with that username.",
     friendsSearching: "Searching by username...",
-    friendsChallenge: "⚔️ 1v1",
+    friendsChallenge: "1v1",
     friendsSelfErr: "You cannot add yourself!",
     friendsGuestHint: "Login or register a username so friends can find you!",
     friendsListTitle: "My Friends ({count})",
@@ -3019,14 +3003,14 @@ const I18N = {
     bossMode: "Битва с Боссом (Макс 5)", bossSub: "Отряд против Босса",
     offlineWarn: "Нет интернета — онлайн режим отключён. Доступна игра против Бота!",
     roomTitle: "Комната (Макс 5)", createRoom: "Создать", shareCode: "Код комнаты:", join: "Войти",
-    bagInfoTitle: "🎒 Победные сумки",
+    bagInfoTitle: "Победные сумки",
     bagInfoDesc: "Побеждайте в боях за сумки и монеты! Покупайте Hydro (150), Bolt (500), Gravitron (750), Flora (1000) или выбивайте из сумок.",
-    fight: "⚔️ В БОЙ!", lockedBag: "Выбить из сумки", buyBtn: "Купить", unlockedMsg: "Открыт: {name}!",
+    fight: "В БОЙ!", lockedBag: "Выбить из сумки", buyBtn: "Купить", unlockedMsg: "Открыт: {name}!",
     unlockedNew: "Разблокировано!", dupConvert: "Уже есть! Получено +{coins} монет.",
-    wonRewards: "+1 🎒 Сумка • +15 🪙 Монет", bossWonRewards: "+3 🎒 Сумки • +45 🪙 Монет", lostRewards: "+5 🪙 Монет за участие",
+    wonRewards: "+1 Сумка • +15 Монет", bossWonRewards: "+3 Сумки • +45 Монет", lostRewards: "+5 Монет за участие",
     notEnoughCoins: "Недостаточно монет!", noStamina: "Мало выносливости!", reqLv: "Нужен Ур.{lv}",
     chargingSecret: "ПРОБУЖДЕНИЕ...", upgrade: "Улучшить", maxLv: "МАКС УР.10",
-    jon: "Jon", stamina: "Стамина", exit: "✖ ВЫХОД", you: "ВЫ", bot: "БОТ", p2: "СОПЕРНИК", ally: "СОЮЗНИК",
+    jon: "Jon", stamina: "Стамина", exit: "ВЫХОД", you: "ВЫ", bot: "БОТ", p2: "СОПЕРНИК", ally: "СОЮЗНИК",
     zone1: "Зона 1: Железный завод", zone2: "Зона 2: Кибер Неон", zone3: "Зона 3: Астрал", zone4: "Зона 4: Уютный Синт", zoneDesert: "DESERT", zoneGraveyard: "ЗАБЫТОЕ КЛАДБИЩЕ", zoneCastle: "ПАДШИЙ ЗАМОК", zoneCrystalCave: "КРИСТАЛЬНАЯ ПЕЩЕРА",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "Пиромант! [Z] Клинок Blaze (50 Jon + Ожог). [X] Огненный рывок. [C] Удар земли. [F] Инферно. [Q Ур.3] Адский взрыв.",
@@ -3064,8 +3048,8 @@ const I18N = {
     homeSetting: "Настройки", homeSettingSub: "Музыка, звук и язык",
     musicLabel: "Уютная электро-музыка", sfxLabel: "Звуки боя", soundLabel: "Общий звук", soundOn: "Звук ВКЛ", soundOff: "Звук ВЫКЛ", langLabel: "Язык",
     editAccount: "Аккаунт / Сменить",
-    rankGiftTitle: "🎁 ПОДАРОК ЗА РАНГ!",
-    rankGiftDesc: "Достигнут {rank}! +{coins} 🪙 и +{bags} 🎒 Сумка!",
+    rankGiftTitle: "ПОДАРОК ЗА РАНГ!",
+    rankGiftDesc: "Достигнут {rank}! +{coins} Монет и +{bags} Сумка Сумка!",
     ranks: [
       "Железо 1", "Железо 2", "Железо 3",
       "Золото 1", "Золото 2", "Золото 3",
@@ -3092,21 +3076,21 @@ const I18N = {
     authExists: "Такой логин уже занят.",
     authWelcome: "Добро пожаловать, {name}!",
     draw: "НИЧЬЯ!",
-    timeUp: "⏱ ВРЕМЯ ВЫШЛО!",
-    drawRewards: "+10 🪙 Монет за ничью",
+    timeUp: "ВРЕМЯ ВЫШЛО!",
+    drawRewards: "+10 Монет за ничью",
     homeFriends: "Друзья",
     homeFriendsSub: "Поиск по логину",
-    friendsTitle: "👥 ДРУЗЬЯ",
+    friendsTitle: "ДРУЗЬЯ",
     friendsYourUser: "Ваш логин: @{user}",
     friendsSearchPh: "Введите username (логин)...",
     friendsSearchBtn: "Найти",
     friendsAdd: "+ Добавить",
-    friendsAdded: "В друзьях ✔",
+    friendsAdded: "В друзьях",
     friendsRemove: "Удалить",
     friendsEmpty: "Список друзей пуст. Найдите друга по логину!",
     friendsNotFound: "Игрок с таким логином не найден.",
     friendsSearching: "Поиск игрока...",
-    friendsChallenge: "⚔️ 1v1",
+    friendsChallenge: "1v1",
     friendsSelfErr: "Нельзя добавить самого себя!",
     friendsGuestHint: "Войдите или зарегистрируйтесь, чтобы друзья могли найти вас!",
     friendsListTitle: "Мои друзья ({count})",
@@ -3144,14 +3128,14 @@ const I18N = {
     bossMode: "Boss Jangi (Maks 5)", bossSub: "Jamoa Bossga qarshi",
     offlineWarn: "Internet yo'q — Onlayn rejim o'chirilgan. Botga qarshi o'ynash mumkin!",
     roomTitle: "Ko'p o'yinchili xona (Maks 5)", createRoom: "Xona ochish", shareCode: "Xona kodi:", join: "Kirish",
-    bagInfoTitle: "🎒 G'alaba Qoplari",
+    bagInfoTitle: "G'alaba Qoplari",
     bagInfoDesc: "G'alaba uchun +1 Qop va tangalar oling! Hydro (150), Bolt (500), Gravitron (750), Flora (1000) ni oling yoki qopdan oching!",
-    fight: "⚔️ JANG!", lockedBag: "Qopdan ochiladi", buyBtn: "Sotib olish", unlockedMsg: "{name} ochildi!",
+    fight: "JANG!", lockedBag: "Qopdan ochiladi", buyBtn: "Sotib olish", unlockedMsg: "{name} ochildi!",
     unlockedNew: "Yangi ochildi!", dupConvert: "Allaqachon bor! +{coins} tanga berildi.",
-    wonRewards: "+1 🎒 Qop • +15 🪙 Tanga", bossWonRewards: "+3 🎒 Qop • +45 🪙 Tanga", lostRewards: "+5 🪙 Ishtirok tangasi",
+    wonRewards: "+1 Qop • +15 Tanga", bossWonRewards: "+3 Qop • +45 Tanga", lostRewards: "+5 Ishtirok tangasi",
     notEnoughCoins: "Tangalar yetarli emas!", noStamina: "Stamina yetarli emas!", reqLv: "{lv}-daraja kerak",
     chargingSecret: "KUCH TO'PLANMOQDA...", upgrade: "Kuchaytirish", maxLv: "MAKS 10-DAR.",
-    jon: "Jon", stamina: "Stamina", exit: "✖ CHIQISH", you: "SIZ", bot: "BOT", p2: "RAQIB", ally: "ITTIFOQCHI",
+    jon: "Jon", stamina: "Stamina", exit: "CHIQISH", you: "SIZ", bot: "BOT", p2: "RAQIB", ally: "ITTIFOQCHI",
     zone1: "1-Zona: Temir Zavod", zone2: "2-Zona: Kiber Neon", zone3: "3-Zona: Astral Bo'shliq", zone4: "4-Zona: Shinam Sint", zoneDesert: "DESERT", zoneGraveyard: "UNUTILGAN QABRISTON", zoneCastle: "QULAGAN QASR", zoneCrystalCave: "KRISTALL G'ORI",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "Olov ustasi! [Z] Blaze qilichi (50 Jon + Olov). [X] Olovli otilish. [C] Yer zarbasi. [F] Inferno. [Q 3-dar] Do'zax portlashi.",
@@ -3189,8 +3173,8 @@ const I18N = {
     homeSetting: "Sozlamalar", homeSettingSub: "Musiqa, ovoz va til",
     musicLabel: "Shinam elektron musiqa", sfxLabel: "Jang ovozlari", soundLabel: "Umumiy ovoz", soundOn: "Ovoz YOQ", soundOff: "Ovoz O‘CH", langLabel: "Til",
     editAccount: "Hisobni o'zgartirish",
-    rankGiftTitle: "🎁 YANGI RANG SOVG'ASI!",
-    rankGiftDesc: "{rank} darajasiga yetdingiz! +{coins} 🪙 va +{bags} 🎒 Qop!",
+    rankGiftTitle: "YANGI RANG SOVG'ASI!",
+    rankGiftDesc: "{rank} darajasiga yetdingiz! +{coins} Tanga va +{bags} Qop Qop!",
     ranks: [
       "Temir 1", "Temir 2", "Temir 3",
       "Oltin 1", "Oltin 2", "Oltin 3",
@@ -3217,21 +3201,21 @@ const I18N = {
     authExists: "Bu login allaqachon mavjud.",
     authWelcome: "Xush kelibsiz, {name}!",
     draw: "DURRANG!",
-    timeUp: "⏱ VAQT TUGADI!",
-    drawRewards: "+10 🪙 Durrang tangasi",
+    timeUp: "VAQT TUGADI!",
+    drawRewards: "+10 Durrang tangasi",
     homeFriends: "Do'stlar",
     homeFriendsSub: "Username orqali qidirish",
-    friendsTitle: "👥 DO'STLAR",
+    friendsTitle: "DO'STLAR",
     friendsYourUser: "Sizning username: @{user}",
     friendsSearchPh: "Username kiriting...",
     friendsSearchBtn: "Qidirish",
     friendsAdd: "+ Qo'shish",
-    friendsAdded: "Qo'shilgan ✔",
+    friendsAdded: "Qo'shilgan",
     friendsRemove: "O'chirish",
     friendsEmpty: "Hali do'stlar yo'q. Yuqorida username orqali qidiring!",
     friendsNotFound: "Bunday username topilmadi.",
     friendsSearching: "Qidirilmoqda...",
-    friendsChallenge: "⚔️ 1v1",
+    friendsChallenge: "1v1",
     friendsSelfErr: "O'zingizni qo'sha olmaysiz!",
     friendsGuestHint: "Do'stlaringiz sizni topishi uchun login qiling yoki ro'yxatdan o'ting!",
     friendsListTitle: "Do'stlarim ({count})",
@@ -3269,14 +3253,14 @@ const I18N = {
     bossMode: "Combat de Boss (Max 5)", bossSub: "Escouade vs Boss Colossal",
     offlineWarn: "Hors ligne détecté — Mode en ligne désactivé. Combat vs Bot disponible !",
     roomTitle: "Salon Multijoueur (Max 5)", createRoom: "Créer", shareCode: "Code Salon :", join: "Rejoindre",
-    bagInfoTitle: "🎒 Sacs de Victoire",
+    bagInfoTitle: "Sacs de Victoire",
     bagInfoDesc: "Gagnez pour +1 Sac & pièces. Achetez Hydro (150), Bolt (500), Gravitron (750), Flora (1000) ou ouvrez des sacs !",
-    fight: "⚔️ COMBATTRE !", lockedBag: "Dans les Sacs", buyBtn: "Acheter", unlockedMsg: "{name} débloqué !",
+    fight: "COMBATTRE !", lockedBag: "Dans les Sacs", buyBtn: "Acheter", unlockedMsg: "{name} débloqué !",
     unlockedNew: "Débloqué !", dupConvert: "Déjà possédé ! Converti en +{coins} pièces.",
-    wonRewards: "+1 🎒 Sac • +15 🪙 Pièces", bossWonRewards: "+3 🎒 Sacs • +45 🪙 Pièces", lostRewards: "+5 🪙 Pièces de participation",
+    wonRewards: "+1 Sac • +15 Pièces", bossWonRewards: "+3 Sacs • +45 Pièces", lostRewards: "+5 Pièces de participation",
     notEnoughCoins: "Pas assez de pièces !", noStamina: "Endurance faible !", reqLv: "Niv.{lv} requis",
     chargingSecret: "ÉVEIL...", upgrade: "Améliorer", maxLv: "NIV.10 MAX",
-    jon: "Jon", stamina: "Endurance", exit: "✖ QUITTER", you: "VOUS", bot: "BOT", p2: "RIVAL", ally: "ALLIÉ",
+    jon: "Jon", stamina: "Endurance", exit: "QUITTER", you: "VOUS", bot: "BOT", p2: "RIVAL", ally: "ALLIÉ",
     zone1: "Zone 1 : Fonderie de Fer", zone2: "Zone 2 : Cyber Néon", zone3: "Zone 3 : Vide Astral", zone4: "Zone 4 : Synthé Cosy", zoneDesert: "DESERT", zoneGraveyard: "CIMETIÈRE OUBLIÉ", zoneCastle: "CHÂTEAU DÉCHU", zoneCrystalCave: "GROTTE DE CRISTAL",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "Pyromancien ! [Z] Lame Blaze (50 Jon + Brûlure). [X] Ruée de Feu. [C] Frappe au Sol. [F] Inferno. [Q Niv.3] Nova.",
@@ -3314,8 +3298,8 @@ const I18N = {
     homeSetting: "Paramètres", homeSettingSub: "Musique cosy, SFX & langue",
     musicLabel: "Musique Électro Cosy", sfxLabel: "Effets Sonores", soundLabel: "Son Principal", soundOn: "Son ON", soundOff: "Son OFF", langLabel: "Langue",
     editAccount: "Compte / Changer",
-    rankGiftTitle: "🎁 CADEAU DE RANG !",
-    rankGiftDesc: "{rank} atteint ! +{coins} 🪙 & +{bags} 🎒 Sac !",
+    rankGiftTitle: "CADEAU DE RANG !",
+    rankGiftDesc: "{rank} atteint ! +{coins} Coins & +{bags} Bags Sac !",
     ranks: [
       "Fer 1", "Fer 2", "Fer 3",
       "Or 1", "Or 2", "Or 3",
@@ -3342,21 +3326,21 @@ const I18N = {
     authExists: "Cet identifiant existe déjà.",
     authWelcome: "Bienvenue, {name} !",
     draw: "ÉGALITÉ !",
-    timeUp: "⏱ TEMPS ÉCOULÉ !",
-    drawRewards: "+10 🪙 Pièces d'égalité",
+    timeUp: "TEMPS ÉCOULÉ !",
+    drawRewards: "+10 Pièces d'égalité",
     homeFriends: "Amis",
     homeFriendsSub: "Trouver par pseudo",
-    friendsTitle: "👥 AMIS",
+    friendsTitle: "AMIS",
     friendsYourUser: "Votre identifiant : @{user}",
     friendsSearchPh: "Rechercher par identifiant...",
     friendsSearchBtn: "Chercher",
     friendsAdd: "+ Ajouter",
-    friendsAdded: "Ajouté ✔",
+    friendsAdded: "Ajouté",
     friendsRemove: "Retirer",
     friendsEmpty: "Aucun ami. Recherchez par identifiant ci-dessus !",
     friendsNotFound: "Aucun joueur trouvé avec cet identifiant.",
     friendsSearching: "Recherche en cours...",
-    friendsChallenge: "⚔️ 1v1",
+    friendsChallenge: "1v1",
     friendsSelfErr: "Vous ne pouvez pas vous ajouter !",
     friendsGuestHint: "Connectez-vous pour que vos amis puissent vous trouver !",
     friendsListTitle: "Mes Amis ({count})",
@@ -3394,14 +3378,14 @@ const I18N = {
     bossMode: "Jefe Final (Máx 5)", bossSub: "Escuadrón vs Jefe Colosal",
     offlineWarn: "Sin conexión — Modo en línea desactivado. ¡Puedes jugar vs Bot!",
     roomTitle: "Sala Multijugador (Máx 5)", createRoom: "Crear", shareCode: "Código:", join: "Unirse",
-    bagInfoTitle: "🎒 Bolsas de Botín",
+    bagInfoTitle: "Bolsas de Botín",
     bagInfoDesc: "¡Gana para +1 Bolsa y monedas! Compra a Hydro (150), Bolt (500), Gravitron (750), Flora (1000) o abre bolsas.",
-    fight: "⚔️ ¡LUCHAR!", lockedBag: "En Bolsas", buyBtn: "Comprar", unlockedMsg: "¡{name} desbloqueado!",
+    fight: "¡LUCHAR!", lockedBag: "En Bolsas", buyBtn: "Comprar", unlockedMsg: "¡{name} desbloqueado!",
     unlockedNew: "¡Desbloqueado!", dupConvert: "¡Ya lo tienes! Convertido en +{coins} monedas.",
-    wonRewards: "+1 🎒 Bolsa • +15 🪙 Monedas", bossWonRewards: "+3 🎒 Bolsas • +45 🪙 Monedas", lostRewards: "+5 🪙 Monedas de participación",
+    wonRewards: "+1 Bolsa • +15 Monedas", bossWonRewards: "+3 Bolsas • +45 Monedas", lostRewards: "+5 Monedas de participación",
     notEnoughCoins: "¡Monedas insuficientes!", noStamina: "¡Poca resistencia!", reqLv: "Req Nv.{lv}",
     chargingSecret: "DESPERTAR...", upgrade: "Mejorar", maxLv: "NV.10 MÁX",
-    jon: "Jon", stamina: "Aguante", exit: "✖ SALIR", you: "TÚ", bot: "BOT", p2: "RIVAL", ally: "ALIADO",
+    jon: "Jon", stamina: "Aguante", exit: "SALIR", you: "TÚ", bot: "BOT", p2: "RIVAL", ally: "ALIADO",
     zone1: "Zona 1: Fundición", zone2: "Zona 2: Ciber Neón", zone3: "Zona 3: Vacío Astral", zone4: "Zona 4: Synth Acogedor", zoneDesert: "DESERT", zoneGraveyard: "CEMENTERIO OLVIDADO", zoneCastle: "CASTILLO CAÍDO", zoneCrystalCave: "CUEVA DE CRISTAL",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "¡Piromante! [Z] Hoja Blaze (50 Jon + Quemadura). [X] Carrera Ígnea. [C] Impacto. [F] Infierno. [Q Nv.3] Nova.",
@@ -3439,8 +3423,8 @@ const I18N = {
     homeSetting: "Ajustes", homeSettingSub: "Música cosy, SFX e idioma",
     musicLabel: "Música Electrónica Cosy", sfxLabel: "Sonidos SFX", soundLabel: "Sonido General", soundOn: "Sonido ON", soundOff: "Sonido OFF", langLabel: "Idioma",
     editAccount: "Cuenta / Cambiar",
-    rankGiftTitle: "🎁 ¡REGALO DE RANGO!",
-    rankGiftDesc: "¡Alcanzaste {rank}! +{coins} 🪙 y +{bags} 🎒 Bolsa!",
+    rankGiftTitle: "¡REGALO DE RANGO!",
+    rankGiftDesc: "¡Alcanzaste {rank}! +{coins} Monedas y +{bags} Bolsa Bolsa!",
     ranks: [
       "Hierro 1", "Hierro 2", "Hierro 3",
       "Oro 1", "Oro 2", "Oro 3",
@@ -3467,21 +3451,21 @@ const I18N = {
     authExists: "Ese usuario ya existe.",
     authWelcome: "¡Bienvenido, {name}!",
     draw: "¡EMPATE!",
-    timeUp: "⏱ ¡TIEMPO AGOTADO!",
-    drawRewards: "+10 🪙 Monedas de empate",
+    timeUp: "¡TIEMPO AGOTADO!",
+    drawRewards: "+10 Monedas de empate",
     homeFriends: "Amigos",
     homeFriendsSub: "Buscar por usuario",
-    friendsTitle: "👥 AMIGOS",
+    friendsTitle: "AMIGOS",
     friendsYourUser: "Tu usuario: @{user}",
     friendsSearchPh: "Buscar por usuario...",
     friendsSearchBtn: "Buscar",
     friendsAdd: "+ Añadir",
-    friendsAdded: "Añadido ✔",
+    friendsAdded: "Añadido",
     friendsRemove: "Eliminar",
     friendsEmpty: "Sin amigos aún. ¡Busca por nombre de usuario!",
     friendsNotFound: "No se encontró ningún jugador con ese usuario.",
     friendsSearching: "Buscando jugador...",
-    friendsChallenge: "⚔️ 1v1",
+    friendsChallenge: "1v1",
     friendsSelfErr: "¡No puedes añadirte a ti mismo!",
     friendsGuestHint: "¡Inicia sesión o regístrate para que tus amigos te encuentren!",
     friendsListTitle: "Mis Amigos ({count})",
@@ -3519,14 +3503,14 @@ const I18N = {
     bossMode: "Luta de Chefe (Máx 5)", bossSub: "Esquadrão vs Chefe Colossal",
     offlineWarn: "Sem internet — Modo online desativado. Jogue vs Bot normalmente!",
     roomTitle: "Sala Multijogador (Máx 5)", createRoom: "Criar", shareCode: "Código:", join: "Entrar",
-    bagInfoTitle: "🎒 Bolsas de Vitória",
+    bagInfoTitle: "Bolsas de Vitória",
     bagInfoDesc: "Vença para +1 Bolsa e moedas! Compre Hydro (150), Bolt (500), Gravitron (750), Flora (1000) ou abra bolsas.",
-    fight: "⚔️ LUTAR!", lockedBag: "Nas Bolsas", buyBtn: "Comprar", unlockedMsg: "{name} desbloqueado!",
+    fight: "LUTAR!", lockedBag: "Nas Bolsas", buyBtn: "Comprar", unlockedMsg: "{name} desbloqueado!",
     unlockedNew: "Desbloqueado!", dupConvert: "Já possui! Convertido em +{coins} moedas.",
-    wonRewards: "+1 🎒 Bolsa • +15 🪙 Moedas", bossWonRewards: "+3 🎒 Bolsas • +45 🪙 Moedas", lostRewards: "+5 🪙 Moedas de participação",
+    wonRewards: "+1 Bolsa • +15 Moedas", bossWonRewards: "+3 Bolsas • +45 Moedas", lostRewards: "+5 Moedas de participação",
     notEnoughCoins: "Moedas insuficientes!", noStamina: "Pouco fôlego!", reqLv: "Req Nv.{lv}",
     chargingSecret: "DESPERTAR...", upgrade: "Melhorar", maxLv: "NV.10 MÁX",
-    jon: "Jon", stamina: "Fôlego", exit: "✖ SAIR", you: "VOCÊ", bot: "BOT", p2: "RIVAL", ally: "ALIADO",
+    jon: "Jon", stamina: "Fôlego", exit: "SAIR", you: "VOCÊ", bot: "BOT", p2: "RIVAL", ally: "ALIADO",
     zone1: "Zona 1: Fundição", zone2: "Zona 2: Cyber Neon", zone3: "Zona 3: Vazio Astral", zone4: "Zona 4: Synth Cosy", zoneDesert: "DESERT", zoneGraveyard: "CEMITÉRIO ESQUECIDO", zoneCastle: "CASTELO CAÍDO", zoneCrystalCave: "CAVERNA DE CRISTAL",
     redName: "Blaze", hydroName: "Hydro", greenName: "Flora", yellowName: "Bolt", purpleName: "Gravitron",
     redDesc: "Piromante! [Z] Lâmina Blaze (50 Jon + Queimadura). [X] Avanço Ígneo. [C] Terremoto. [F] Inferno. [Q Nv.3] Nova.",
@@ -3564,8 +3548,8 @@ const I18N = {
     homeSetting: "Configurações", homeSettingSub: "Música cosy, SFX e idioma",
     musicLabel: "Música Eletrônica Cosy", sfxLabel: "Efeitos Sonoros", soundLabel: "Som Principal", soundOn: "Som ON", soundOff: "Som OFF", langLabel: "Idioma",
     editAccount: "Conta / Trocar",
-    rankGiftTitle: "🎁 PRESENTE DE RANK!",
-    rankGiftDesc: "Alcançou {rank}! +{coins} 🪙 e +{bags} 🎒 Bolsa!",
+    rankGiftTitle: "PRESENTE DE RANK!",
+    rankGiftDesc: "Alcançou {rank}! +{coins} Moedas e +{bags} Bolsa Bolsa!",
     ranks: [
       "Ferro 1", "Ferro 2", "Ferro 3",
       "Ouro 1", "Ouro 2", "Ouro 3",
@@ -3592,21 +3576,21 @@ const I18N = {
     authExists: "Esse login já existe.",
     authWelcome: "Bem-vindo, {name}!",
     draw: "EMPATE!",
-    timeUp: "⏱ TEMPO ESGOTADO!",
-    drawRewards: "+10 🪙 Moedas de empate",
+    timeUp: "TEMPO ESGOTADO!",
+    drawRewards: "+10 Moedas de empate",
     homeFriends: "Amigos",
     homeFriendsSub: "Buscar por usuário",
-    friendsTitle: "👥 AMIGOS",
+    friendsTitle: "AMIGOS",
     friendsYourUser: "Seu usuário: @{user}",
     friendsSearchPh: "Buscar por usuário...",
     friendsSearchBtn: "Buscar",
     friendsAdd: "+ Adicionar",
-    friendsAdded: "Adicionado ✔",
+    friendsAdded: "Adicionado",
     friendsRemove: "Remover",
     friendsEmpty: "Nenhum amigo ainda. Busque por nome de usuário acima!",
     friendsNotFound: "Nenhum jogador encontrado com esse usuário.",
     friendsSearching: "Buscando jogador...",
-    friendsChallenge: "⚔️ 1v1",
+    friendsChallenge: "1v1",
     friendsSelfErr: "Você não pode se adicionar!",
     friendsGuestHint: "Entre ou cadastre-se para que seus amigos encontrem você!",
     friendsListTitle: "Meus Amigos ({count})",
@@ -4450,7 +4434,7 @@ function toggleAuthPasswordVisibility() {
   if (!passInput) return;
   const show = passInput.type === "password";
   passInput.type = show ? "text" : "password";
-  if (btn) btn.textContent = show ? "🙈" : "👁️";
+  if (btn) btn.textContent = show ? "Hide" : "Show";
 }
 
 function setAuthSubmitting(busy) {
@@ -4592,7 +4576,7 @@ function renderSavedAccountsList() {
         <button type="button" class="saved-acc-btn${activeCls}" onclick="selectSavedAccount('${escapeHtml(uname)}')">
           <div class="saved-acc-meta">
             <span class="saved-acc-name">${displayName} <span style="color:#7dd3fc; font-weight:700;">@${escapeHtml(uname)}</span></span>
-            <span class="saved-acc-sub">🏆 ${wins} • 🪙 ${coins}</span>
+            <span class="saved-acc-sub">${wins} •${coins}</span>
           </div>
           <span class="saved-acc-badge${isGoogle ? " google" : ""}">${badgeLabel}</span>
         </button>
@@ -4668,7 +4652,7 @@ function openAuthModal(prefillCurrent = false) {
   }
   passInput.value = "";
   passInput.type = "password";
-  if (toggleBtn) toggleBtn.textContent = "👁️";
+  if (toggleBtn) toggleBtn.textContent = "Show";
   document.getElementById("auth-modal").classList.add("open");
 }
 
@@ -4735,7 +4719,7 @@ function showAuthError(msg, options = {}) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.className = "auth-err-link";
-    link.textContent = "Open in New Tab ↗";
+    link.textContent = "Open in New Tab";
     actions.push(link);
   }
   if (actions.length > 0) {
@@ -4893,7 +4877,7 @@ async function handleLoginSubmit() {
     closeAuthModal();
     renderMenu();
     if (!matchActive) showHomeMenu();
-    showToast(login === ADMIN_LOGIN ? "👑 Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
+    showToast(login === ADMIN_LOGIN ? "Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
   } finally {
     setAuthSubmitting(false);
   }
@@ -5003,7 +4987,7 @@ async function handleRegisterSubmit() {
     closeAuthModal();
     renderMenu();
     if (!matchActive) showHomeMenu();
-    showToast(login === ADMIN_LOGIN ? "👑 Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
+    showToast(login === ADMIN_LOGIN ? "Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
   } finally {
     setAuthSubmitting(false);
   }
@@ -5183,7 +5167,7 @@ async function handleGoogleLoginClick() {
     closeAuthModal();
     renderMenu();
     if (!matchActive) showHomeMenu();
-    showToast(login === ADMIN_LOGIN ? "👑 Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
+    showToast(login === ADMIN_LOGIN ? "Welcome @amir_2013 — Admin Panel Active!" : t("authWelcome").replace("{name}", saveData.playerName));
   } catch (err) {
     const code = err && typeof err.code === "string" ? err.code : "";
     const msg = err && err.message ? err.message : t("googleSignInFailed");
@@ -5290,7 +5274,7 @@ Object.values(ZONES).forEach(z => {
   img.src = z.img;
 });
 
-const BGM_SRC = "./YrN9ZKwOiSJGOKWKBR4q_Fvt9hEAP6oQ_e3303182.m4a";
+const BGM_SRC = "./Ravyn_Lenae_Love_Me_Not__Lyrics__82f0ba2c.m4a";
 let bgmAudio = null;
 let audioCtx = null;
 let masterGain = null;
@@ -5302,6 +5286,15 @@ function ensureBgmAudio() {
     bgmAudio.preload = "auto";
     bgmAudio.volume = 0.42;
     bgmAudio.setAttribute("playsinline", "");
+    bgmAudio.addEventListener("ended", () => {
+      if (saveData.musicEnabled && !saveData.muted && !document.hidden) {
+        try {
+          bgmAudio.currentTime = 0;
+          const p = bgmAudio.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } catch (e) {}
+      }
+    });
   }
   return bgmAudio;
 }
@@ -5388,20 +5381,20 @@ function updateAudioButtonsUI() {
   const musicActive = !!saveData.musicEnabled && soundActive;
   const mBtn = document.getElementById("music-btn");
   if (mBtn) {
-    mBtn.textContent = musicActive ? "🎵 Music ON" : "🎵 Music OFF";
+    mBtn.textContent = musicActive ? "Music ON" : "Music OFF";
     mBtn.classList.toggle("audio-on", musicActive);
     mBtn.classList.toggle("audio-off", !musicActive);
     mBtn.style.opacity = musicActive ? "1" : "0.75";
   }
   const muteBtn = document.getElementById("mute-btn");
   if (muteBtn) {
-    muteBtn.textContent = soundActive ? `🔊 ${t("soundOn")}` : `🔇 ${t("soundOff")}`;
+    muteBtn.textContent = soundActive ? `${t("soundOn")}` : `${t("soundOff")}`;
     muteBtn.classList.toggle("audio-on", soundActive);
     muteBtn.classList.toggle("audio-off", !soundActive);
   }
   const hudSoundBtn = document.getElementById("hud-sound-btn");
   if (hudSoundBtn) {
-    hudSoundBtn.textContent = soundActive ? "🔊 ON" : "🔇 OFF";
+    hudSoundBtn.textContent = soundActive ? "ON" : "OFF";
     hudSoundBtn.classList.toggle("audio-off", !soundActive);
   }
 }
@@ -5481,13 +5474,13 @@ function getRankInfo() {
   }
   idx = Math.min(ranks.length - 1, idx);
   const icons = [
-    "🛡️", "🛡️", "🛡️",
-    "🥇", "🥇", "🥇",
-    "🔷", "🔷", "🔷",
-    "💎", "💎", "💎",
-    "❇️", "❇️", "❇️",
-    "❤️‍🔥", "❤️‍🔥", "❤️‍🔥",
-    "🔮", "🔮", "👑"
+    "", "", "",
+    "", "", "",
+    "", "", "",
+    "", "", "",
+    "", "", "",
+    "", "", "",
+    "", "", ""
   ];
   const nextWins = idx + 1 < RANK_THRESHOLDS.length ? RANK_THRESHOLDS[idx + 1] : null;
   return { name: ranks[idx], icon: icons[idx], index: idx, nextWins };
@@ -5909,12 +5902,7 @@ function renderMenu() {
   if (pillWrap) {
     pillWrap.title = currentLogin ? `@${currentLogin} — ${t("homeProfile")}` : t("authSubtitle");
   }
-  const pillIcon = document.getElementById("player-pill-icon");
-  if (pillIcon) {
-    pillIcon.textContent = currentLogin === ADMIN_LOGIN ? "👑" : "👤";
-  }
   const rank = getRankInfo();
-  document.getElementById("rank-icon").textContent = rank.icon;
   document.getElementById("rank-text").textContent = rank.name;
   document.getElementById("lbl-wins").textContent = t("wins");
   document.getElementById("wins-val").textContent = saveData.wins;
@@ -6008,15 +5996,15 @@ function renderMenu() {
         </div>
         <div>
           ${unlocked
-            ? (selectedZone === z.id ? `<span style="background:#facc15; color:#000; padding:2px 8px; border-radius:6px; font-weight:800; font-size:0.76rem;">✔</span>` : "")
-            : `<span style="background:rgba(15,23,42,0.9); border:1px solid #94a3b8; padding:3px 8px; border-radius:8px; font-size:0.78rem;">🔒 ${t("lockedBag")}</span>`
+            ? (selectedZone === z.id ? `<span style="background:#facc15; color:#000; padding:2px 8px; border-radius:6px; font-weight:800; font-size:0.76rem;">ON</span>` : "")
+            : `<span style="background:rgba(15,23,42,0.9); border:1px solid #94a3b8; padding:3px 8px; border-radius:8px; font-size:0.78rem;">${t("lockedBag")}</span>`
           }
         </div>
       </div>
     `;
     card.onclick = () => {
       if (!unlocked) {
-        showToast(`🔒 ${t("lockedBag")}`);
+        showToast(`${t("lockedBag")}`);
         return;
       }
       selectedZone = z.id;
@@ -6046,10 +6034,9 @@ function renderMenu() {
     card.innerHTML = `
       ${!unlocked ? `
         <div class="lock-overlay" onclick="event.stopPropagation();">
-          <span style="font-size:1.4rem;">🔒</span>
           <span>${t(f.nameKey)}</span>
           ${buyPrice > 0
-            ? `<button class="buy-fighter-btn" ${!canAffordBuy ? "disabled" : ""} onclick="event.stopPropagation(); buyFighter('${f.id}')">${t("buyBtn")} — ${buyPrice} 🪙</button>`
+            ? `<button class="buy-fighter-btn" ${!canAffordBuy ? "disabled" : ""} onclick="event.stopPropagation(); buyFighter('${f.id}')">${t("buyBtn")} — ${buyPrice} Coins</button>`
             : `<span style="font-size:0.78rem; color:#d8b4fe;">${t("lockedBag")}</span>`
           }
         </div>
@@ -6064,17 +6051,17 @@ function renderMenu() {
             <span class="lv-tag">Lv.${lv}/10</span>
           </div>
           <div class="fighter-stats-mini">
-            ❤️ ${t("jon")}: <strong>${stats.maxJon}</strong> • ⚡ ${f.maxStamina} • ⚔️ +${Math.round(lv * 8)}%
+            ${t("jon")}: <strong>${stats.maxJon}</strong> • STA: ${f.maxStamina} • DMG: +${Math.round(lv * 8)}%
           </div>
           <div class="fighter-stats-mini" style="color:${secretReady ? "#e9d5ff" : "#94a3b8"};">
-            🔮 [Q] ${t(f.secretKey)} (${secretReady ? "READY" : t("reqLv").replace("{lv}", f.secretReqLv)})
+            [Q] ${t(f.secretKey)} (${secretReady ? "READY" : t("reqLv").replace("{lv}", f.secretReqLv)})
           </div>
         </div>
       </div>
       <div class="fighter-desc">${t(f.descKey)}</div>
       <button class="upgrade-btn" ${(!unlocked || nextCost === null || saveData.coins < nextCost) ? "disabled" : ""} onclick="event.stopPropagation(); upgradeFighter('${f.id}')">
-        <span>${nextCost === null ? t("maxLv") : `⬆ ${t("upgrade")} (Lv.${lv + 1})`}</span>
-        <span>${nextCost === null ? "★" : `${nextCost} 🪙`}</span>
+        <span>${nextCost === null ? t("maxLv") : `${t("upgrade")} (Lv.${lv + 1})`}</span>
+        <span>${nextCost === null ? "★" : `${nextCost} Coins`}</span>
       </button>
     `;
 
@@ -6127,7 +6114,7 @@ function toggleMute(silent = false) {
   }
   updateAudioButtonsUI();
   if (!silent) {
-    showToast(saveData.muted ? `🔇 ${t("soundOff")}` : `🔊 ${t("soundOn")}`);
+    showToast(saveData.muted ? `${t("soundOff")}` : `${t("soundOn")}`);
   }
 }
 
@@ -6195,13 +6182,13 @@ function sanitizeUserKey(username) {
 function getRankForWins(wins) {
   const rankList = I18N[saveData.lang]?.ranks || I18N.en.ranks;
   const icons = [
-    "🛡️", "🛡️", "🛡️",
-    "🥇", "🥇", "🥇",
-    "🔷", "🔷", "🔷",
-    "💎", "💎", "💎",
-    "❇️", "❇️", "❇️",
-    "❤️‍🔥", "❤️‍🔥", "❤️‍🔥",
-    "🔮", "🔮", "👑"
+    "", "", "",
+    "", "", "",
+    "", "", "",
+    "", "", "",
+    "", "", "",
+    "", "", "",
+    "", "", ""
   ];
   const w = Math.max(0, Number(wins) || 0);
   let idx = 0;
@@ -6211,7 +6198,7 @@ function getRankForWins(wins) {
   idx = Math.min(rankList.length - 1, idx);
   const prevWins = RANK_THRESHOLDS[idx] || 0;
   const nextWins = idx + 1 < RANK_THRESHOLDS.length ? RANK_THRESHOLDS[idx + 1] : null;
-  return { name: rankList[idx] || rankList[0], icon: icons[idx] || "🛡️", index: idx, prevWins, nextWins };
+  return { name: rankList[idx] || rankList[0], icon: icons[idx] || "", index: idx, prevWins, nextWins };
 }
 
 let friendsDirectoryChannel = null;
@@ -6241,18 +6228,18 @@ function applyServerAdjustments(adjustments) {
       const amt = Math.max(0, Math.floor(Number(adj.amount) || 0));
       saveData.coins = Math.max(0, (Number(saveData.coins) || 0) + amt);
       changed = true;
-      lastToast = `👑 Admin gave you +${amt} 🪙!`;
+      lastToast = `Admin gave you +${amt} Coins!`;
     } else if (adj.type === "take_coins") {
       const amt = Math.max(0, Math.floor(Number(adj.amount) || 0));
       saveData.coins = Math.max(0, (Number(saveData.coins) || 0) - amt);
       changed = true;
-      lastToast = `👑 Admin picked -${amt} 🪙`;
+      lastToast = `Admin picked -${amt} Coins`;
     } else if (adj.type === "give_fighter") {
       const fid = String(adj.fighterId || "");
       if (FIGHTERS[fid]) {
         if (!saveData.unlockedFighters.includes(fid)) saveData.unlockedFighters.push(fid);
         changed = true;
-        lastToast = `👑 Admin gave you ${t(FIGHTERS[fid].nameKey)}!`;
+        lastToast = `Admin gave you ${t(FIGHTERS[fid].nameKey)}!`;
       }
     } else if (adj.type === "take_fighter") {
       const fid = String(adj.fighterId || "");
@@ -6263,7 +6250,7 @@ function applyServerAdjustments(adjustments) {
         if (saveData.avatarFighter === fid) saveData.avatarFighter = saveData.unlockedFighters[0] || "red";
         if (selectedFighter === fid) selectedFighter = saveData.unlockedFighters[0] || "";
         changed = true;
-        lastToast = `👑 Admin picked ${t(FIGHTERS[fid].nameKey)}`;
+        lastToast = `Admin picked ${t(FIGHTERS[fid].nameKey)}`;
       }
     }
 
@@ -6363,7 +6350,7 @@ function applyAnnouncementBanner(ann) {
   if (!banner) return;
   if (ann && ann.text) {
     banner.style.display = "flex";
-    banner.textContent = `👑 @${ann.from || "amir_2013"}: ${ann.text}`;
+    banner.textContent = `@${ann.from || "amir_2013"}: ${ann.text}`;
   } else {
     banner.style.display = "none";
     banner.textContent = "";
@@ -6577,10 +6564,10 @@ function renderFriendSearchResults() {
       <div class="friend-row" style="border-color:rgba(56,189,248,0.45);">
         <div class="friend-meta">
           <div style="font-weight:800; color:#f8fafc;">${safeName} <span style="color:#7dd3fc; font-size:0.82rem;">@${safeUser}</span></div>
-          <div style="font-size:0.8rem; color:#94a3b8;">${rank.icon} ${escapeHtml(rank.name)} • 🏆 ${Number(u.wins) || 0}${u.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
+          <div style="font-size:0.8rem; color:#94a3b8;">${escapeHtml(rank.name)} •${Number(u.wins) || 0}${u.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
         </div>
         <div class="friend-actions">
-          <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);" data-prof-user="${safeUser}" onclick="openPlayerProfileModal(this.dataset.profUser)">👤 ${escapeHtml(t("profileViewBtn"))}</button>
+          <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);" data-prof-user="${safeUser}" onclick="openPlayerProfileModal(this.dataset.profUser)">${escapeHtml(t("profileViewBtn"))}</button>
           <button class="btn-sm" ${isAdded ? "disabled style='opacity:0.6; background:#1e293b;'" : "style='background:linear-gradient(135deg,#16a34a,#15803d);'"} data-add-user="${safeUser}" onclick="addFriendFromSearch(this.dataset.addUser)">
             ${isAdded ? escapeHtml(t("friendsAdded")) : escapeHtml(t("friendsAdd"))}
           </button>
@@ -6614,13 +6601,13 @@ function renderFriendsList() {
       <div class="friend-row">
         <div class="friend-meta">
           <div style="font-weight:800; color:#f8fafc;">${safeName} <span style="color:#7dd3fc; font-size:0.82rem;">@${safeUser}</span></div>
-          <div style="font-size:0.8rem; color:#94a3b8;">${rank.icon} ${escapeHtml(rank.name)} • 🏆 ${Number(displayWins) || 0}${live && live.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
+          <div style="font-size:0.8rem; color:#94a3b8;">${escapeHtml(rank.name)} •${Number(displayWins) || 0}${live && live.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}</div>
         </div>
         <div class="friend-actions">
           ${roomBtn}
-          <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);" data-prof-user="${safeUser}" onclick="openPlayerProfileModal(this.dataset.profUser)" title="${escapeHtml(t("profileViewBtn"))}">👤</button>
+          <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);" data-prof-user="${safeUser}" onclick="openPlayerProfileModal(this.dataset.profUser)" title="${escapeHtml(t("profileViewBtn"))}">View</button>
           <button class="btn-sm" data-duel-user="${safeUser}" onclick="challengeFriend(this.dataset.duelUser)">${escapeHtml(t("friendsChallenge"))}</button>
-          <button class="btn-sm" style="background:#334155;" data-rem-user="${safeUser}" onclick="removeFriend(this.dataset.remUser)" title="${escapeHtml(t("friendsRemove"))}">✖</button>
+          <button class="btn-sm" style="background:#334155;" data-rem-user="${safeUser}" onclick="removeFriend(this.dataset.remUser)" title="${escapeHtml(t("friendsRemove"))}">×</button>
         </div>
       </div>
     `;
@@ -6969,7 +6956,7 @@ function buildZoneChipsHtml(unlockedZones) {
   return list.map(zid => {
     const z = ZONES[zid];
     if (!z) return "";
-    return `<span class="profile-badge-chip" style="border-color:${escapeHtml(z.accent)}66;">🏟️ ${escapeHtml(t(z.nameKey))}</span>`;
+    return `<span class="profile-badge-chip" style="border-color:${escapeHtml(z.accent)}66;">${escapeHtml(t(z.nameKey))}</span>`;
   }).join("");
 }
 
@@ -7005,7 +6992,7 @@ function savePersonalProfile() {
   if (currentLogin) {
     syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins || 0, activeRoomCode || "", true);
   }
-  showToast(`✅ ${t("profileSavedMsg")}`);
+  showToast(`${t("profileSavedMsg")}`);
   openProfileModal();
 }
 
@@ -7026,7 +7013,7 @@ function openProfileModal() {
   const safeHandle = currentLogin ? `@${escapeHtml(currentLogin)}` : escapeHtml(t("profileGuestTitle"));
   const joinedStr = saveData.createdAt ? new Date(saveData.createdAt).toLocaleDateString() : "Today";
 
-  document.getElementById("hub-modal-title").textContent = `👤 ${t("homeProfile")}`;
+  document.getElementById("hub-modal-title").textContent = `${t("homeProfile")}`;
   document.getElementById("hub-modal-body").innerHTML = `
     <div class="profile-hero">
       <div class="profile-avatar-lg" id="profile-hero-avatar-box" style="border-color:${escapeHtml(avatarCfg.color)}; box-shadow:0 0 14px ${escapeHtml(avatarCfg.color)}66;">
@@ -7034,10 +7021,10 @@ function openProfileModal() {
       </div>
       <div style="flex:1; min-width:0;">
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <strong style="font-family:'Orbitron',sans-serif; font-size:1.08rem; color:#f8fafc;">${currentLogin === ADMIN_LOGIN ? "👑 " : ""}${safeDisplayName}</strong>
+          <strong style="font-family:'Orbitron',sans-serif; font-size:1.08rem; color:#f8fafc;">${currentLogin === ADMIN_LOGIN ? "[ADMIN] " : ""}${safeDisplayName}</strong>
           <span style="font-size:0.8rem; font-weight:700; color:#7dd3fc; background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.4); padding:2px 8px; border-radius:999px;">${safeHandle}</span>
         </div>
-        <div style="font-size:0.84rem; color:#fde047; font-weight:700; margin-top:4px;">${rank.icon} ${escapeHtml(rank.name)} <span style="color:#94a3b8;">(${rankProgText})</span></div>
+        <div style="font-size:0.84rem; color:#fde047; font-weight:700; margin-top:4px;">${escapeHtml(rank.name)} <span style="color:#94a3b8;">(${rankProgText})</span></div>
         <div class="profile-progress-track"><div class="profile-progress-fill" style="width:${rankPct}%;"></div></div>
         <div style="font-size:0.8rem; color:${saveData.bio ? "#e2e8f0" : "#64748b"}; margin-top:6px; word-break:break-word;">${escapeHtml(saveData.bio || t("profileBioEmpty"))}</div>
       </div>
@@ -7051,12 +7038,12 @@ function openProfileModal() {
     ` : ""}
 
     <div class="profile-stats-grid">
-      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("wins"))}</span><span class="profile-stat-val">🏆 ${wins}</span></div>
-      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileLosses"))}</span><span class="profile-stat-val">💀 ${losses}</span></div>
-      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileMatches"))}</span><span class="profile-stat-val">⚔️ ${matches}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("wins"))}</span><span class="profile-stat-val">${wins}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileLosses"))}</span><span class="profile-stat-val">${losses}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileMatches"))}</span><span class="profile-stat-val">${matches}</span></div>
       <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileWinRate"))}</span><span class="profile-stat-val" style="color:#4ade80;">${winRate}%</span></div>
-      <div class="profile-stat-box"><span class="profile-stat-label">Coins</span><span class="profile-stat-val" style="color:#fde047;">🪙 ${Number(saveData.coins) || 0}</span></div>
-      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("bags"))}</span><span class="profile-stat-val" style="color:#d8b4fe;">🎒 ${Number(saveData.bags) || 0}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">Coins</span><span class="profile-stat-val" style="color:#fde047;">${Number(saveData.coins) || 0}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("bags"))}</span><span class="profile-stat-val" style="color:#d8b4fe;">${Number(saveData.bags) || 0}</span></div>
       <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileFightersOwned"))}</span><span class="profile-stat-val">${unlockedFighters.length}/${totalFighters}</span></div>
       <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileZonesOwned"))}</span><span class="profile-stat-val">${unlockedZones.length}/${totalZones}</span></div>
     </div>
@@ -7076,7 +7063,7 @@ function openProfileModal() {
         <label style="font-size:0.75rem; color:#94a3b8; font-weight:700;">${escapeHtml(t("profileBioLabel"))}</label>
         <input type="text" id="profile-edit-bio" class="auth-input" maxlength="140" placeholder="${escapeHtml(t("profileBioPh"))}" value="${escapeHtml(saveData.bio || "")}" />
       </div>
-      <button class="btn-sm" style="width:100%; padding:9px; background:linear-gradient(135deg,#16a34a,#15803d); font-size:0.9rem;" onclick="savePersonalProfile()">💾 ${escapeHtml(t("profileSaveBtn"))}</button>
+      <button class="btn-sm" style="width:100%; padding:9px; background:linear-gradient(135deg,#16a34a,#15803d); font-size:0.9rem;" onclick="savePersonalProfile()">${escapeHtml(t("profileSaveBtn"))}</button>
     </div>
 
     <div class="profile-section-card">
@@ -7110,7 +7097,7 @@ function renderPublicProfileCard(profile) {
   const isFriend = Array.isArray(saveData.friends) && saveData.friends.some(f => f.username === clean);
   const joinedStr = profile.createdAt ? new Date(profile.createdAt).toLocaleDateString() : "—";
 
-  document.getElementById("hub-modal-title").textContent = `👤 ${t("profilePublicTitle")}`;
+  document.getElementById("hub-modal-title").textContent = `${t("profilePublicTitle")}`;
   document.getElementById("hub-modal-body").innerHTML = `
     <div class="profile-hero">
       <div class="profile-avatar-lg" style="border-color:${escapeHtml(avatarCfg.color)}; box-shadow:0 0 14px ${escapeHtml(avatarCfg.color)}66;">
@@ -7118,20 +7105,20 @@ function renderPublicProfileCard(profile) {
       </div>
       <div style="flex:1; min-width:0;">
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <strong style="font-family:'Orbitron',sans-serif; font-size:1.08rem; color:#f8fafc;">${profile.isAdmin ? "👑 " : ""}${safeName}</strong>
+          <strong style="font-family:'Orbitron',sans-serif; font-size:1.08rem; color:#f8fafc;">${profile.isAdmin ? "[ADMIN] " : ""}${safeName}</strong>
           <span style="font-size:0.8rem; font-weight:700; color:#7dd3fc; background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.4); padding:2px 8px; border-radius:999px;">@${safeUser}</span>
           <span style="font-size:0.74rem; font-weight:800; padding:2px 7px; border-radius:999px; background:${profile.online ? "rgba(22,163,74,0.25)" : "rgba(51,65,85,0.6)"}; color:${profile.online ? "#4ade80" : "#94a3b8"};">${escapeHtml(profile.online ? t("profileOnlineNow") : t("profileOfflineNow"))}</span>
         </div>
-        <div style="font-size:0.84rem; color:#fde047; font-weight:700; margin-top:4px;">${rank.icon} ${escapeHtml(rank.name)} <span style="color:#94a3b8;">(${rankProgText})</span></div>
+        <div style="font-size:0.84rem; color:#fde047; font-weight:700; margin-top:4px;">${escapeHtml(rank.name)} <span style="color:#94a3b8;">(${rankProgText})</span></div>
         <div class="profile-progress-track"><div class="profile-progress-fill" style="width:${rankPct}%;"></div></div>
         <div style="font-size:0.8rem; color:${profile.bio ? "#e2e8f0" : "#64748b"}; margin-top:6px; word-break:break-word;">${escapeHtml(profile.bio || t("profileBioEmpty"))}</div>
       </div>
     </div>
 
     <div class="profile-stats-grid">
-      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("wins"))}</span><span class="profile-stat-val">🏆 ${wins}</span></div>
-      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileLosses"))}</span><span class="profile-stat-val">💀 ${losses}</span></div>
-      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileMatches"))}</span><span class="profile-stat-val">⚔️ ${matches}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("wins"))}</span><span class="profile-stat-val">${wins}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileLosses"))}</span><span class="profile-stat-val">${losses}</span></div>
+      <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileMatches"))}</span><span class="profile-stat-val">${matches}</span></div>
       <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileWinRate"))}</span><span class="profile-stat-val" style="color:#4ade80;">${winRate}%</span></div>
       <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileFightersOwned"))}</span><span class="profile-stat-val">${unlockedFighters.length}/${totalFighters}</span></div>
       <div class="profile-stat-box"><span class="profile-stat-label">${escapeHtml(t("profileZonesOwned"))}</span><span class="profile-stat-val">${unlockedZones.length}/${totalZones}</span></div>
@@ -7177,7 +7164,7 @@ async function openPlayerProfileModal(username) {
     return;
   }
 
-  document.getElementById("hub-modal-title").textContent = `👤 @${clean}`;
+  document.getElementById("hub-modal-title").textContent = `@${clean}`;
   document.getElementById("hub-modal-body").innerHTML = `<div class="friend-row" style="justify-content:center; color:#7dd3fc; font-weight:700;">${escapeHtml(t("profileLoading"))}</div>`;
   document.getElementById("hub-info-modal").classList.add("open");
 
@@ -7227,38 +7214,38 @@ async function openPlayerProfileModal(username) {
 }
 
 function openSettingsModal() {
-  document.getElementById("hub-modal-title").textContent = `⚙️ ${t("homeSetting")}`;
+  document.getElementById("hub-modal-title").textContent = `${t("homeSetting")}`;
   document.getElementById("hub-modal-body").innerHTML = `
     <div class="setting-row">
-      <strong>🔊 ${t("soundLabel")}</strong>
+      <strong>${t("soundLabel")}</strong>
       <button class="btn-sm" style="background:${!saveData.muted ? "linear-gradient(135deg,#16a34a,#15803d)" : "#7f1d1d"};" onclick="toggleMute(); openSettingsModal();">${!saveData.muted ? "ON" : "OFF"}</button>
     </div>
     <div class="setting-row">
-      <strong>🎵 ${t("musicLabel")}</strong>
+      <strong>${t("musicLabel")}</strong>
       <button class="btn-sm" style="background:${saveData.musicEnabled ? "linear-gradient(135deg,#0284c7,#2563eb)" : "#334155"};" onclick="toggleMusic(); openSettingsModal();">${saveData.musicEnabled ? "ON" : "OFF"}</button>
     </div>
     <div class="setting-row">
-      <strong>💥 ${t("sfxLabel")}</strong>
+      <strong>${t("sfxLabel")}</strong>
       <button class="btn-sm" style="background:${saveData.sfxEnabled !== false ? "linear-gradient(135deg,#0284c7,#2563eb)" : "#334155"};" onclick="toggleSfx(); openSettingsModal();">${saveData.sfxEnabled !== false ? "ON" : "OFF"}</button>
     </div>
     <div class="setting-row">
-      <strong>🌍 ${t("langLabel")}</strong>
+      <strong>${t("langLabel")}</strong>
       <span style="font-weight:800; color:#7dd3fc;">${saveData.lang.toUpperCase()}</span>
     </div>
     <div class="setting-row">
-      <strong>📱 Controls / Device</strong>
-      <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#2563eb);" onclick="chooseDevice('${selectedDeviceMode === "phone" ? "pc" : "phone"}'); openSettingsModal();">${selectedDeviceMode === "phone" ? "📱 PHONE" : "🖥️ PC"}</button>
+      <strong>Controls / Device</strong>
+      <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#2563eb);" onclick="chooseDevice('${selectedDeviceMode === "phone" ? "pc" : "phone"}'); openSettingsModal();">${selectedDeviceMode === "phone" ? "PHONE" : "PC"}</button>
     </div>
     <div class="setting-row">
       <strong>⛶ Fullscreen (16:9)</strong>
       <button class="btn-sm" style="background:linear-gradient(135deg,#0f766e,#0d9488);" onclick="togglePhoneFullscreen()">TOGGLE</button>
     </div>
     <div class="setting-row">
-      <strong>🛡️ Privacy Policy</strong>
+      <strong>Privacy Policy</strong>
       <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#0369a1);" onclick="openPrivacyModal()">OPEN</button>
     </div>
     <div class="setting-row" style="border-color:rgba(250,204,21,0.45);">
-      <strong>👑 Admin (@amir_2013)</strong>
+      <strong>Admin (@amir_2013)</strong>
       <button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeHubModal(); openAdminModal();">${isAdminUser() ? "OPEN" : "SIGN IN"}</button>
     </div>
   `;
@@ -7329,7 +7316,7 @@ function toggleHideFromSearch() {
   persistSave();
   if (currentLogin) void flushAccountCloudSync(false);
   renderPrivacyControls();
-  showToast(saveData.hideFromSearch ? "🛡️ Hidden from player search" : "🛡️ Visible in player search");
+  showToast(saveData.hideFromSearch ? "Hidden from player search" : "Visible in player search");
 }
 
 function exportMyProfileData() {
@@ -7348,7 +7335,7 @@ function exportMyProfileData() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast("📥 Profile data exported");
+    showToast("Profile data exported");
   } catch (e) {
     showToast("Could not export data");
   }
@@ -7362,7 +7349,7 @@ function clearGuestLocalData() {
       saveData = normalizeLoadedProfile(JSON.parse(JSON.stringify(DEFAULT_SAVE)), false, null);
       renderMenu();
     }
-    showToast("🧹 Local guest data cleared");
+    showToast("Local guest data cleared");
     closePrivacyModal();
   } catch (e) {}
 }
@@ -7405,7 +7392,7 @@ async function deleteMyAccountNow() {
     closeHubModal();
     renderMenu();
     if (typeof updateAdminVisibility === "function") updateAdminVisibility();
-    showToast("🗑️ Account deleted");
+    showToast("Account deleted");
     openAuthModal(false);
   } catch (e) {
     showToast("Could not delete account right now");
@@ -7474,20 +7461,20 @@ function rollBag() {
 
     if (chosen.type === "coins") {
       saveData.coins += chosen.amount;
-      rTitle.textContent = `+${chosen.amount} 🪙`;
+      rTitle.textContent = `+${chosen.amount} Coins`;
       rTitle.style.color = "#facc15";
       rSub.textContent = t("bags");
     } else if (chosen.type === "fighter") {
       const f = FIGHTERS[chosen.id];
       if (!saveData.unlockedFighters.includes(chosen.id)) {
         saveData.unlockedFighters.push(chosen.id);
-        rTitle.textContent = `🔥 ${t(f.nameKey)}`;
+        rTitle.textContent = `${t(f.nameKey)}`;
         rTitle.style.color = f.color;
         rSub.textContent = t("unlockedNew");
       } else {
         const dupCoins = 100;
         saveData.coins += dupCoins;
-        rTitle.textContent = `${t(f.nameKey)} (+${dupCoins} 🪙)`;
+        rTitle.textContent = `${t(f.nameKey)} (+${dupCoins} Coins)`;
         rTitle.style.color = "#facc15";
         rSub.textContent = t("dupConvert").replace("{coins}", dupCoins);
       }
@@ -7495,13 +7482,13 @@ function rollBag() {
       const z = ZONES[chosen.id];
       if (!saveData.unlockedZones.includes(chosen.id)) {
         saveData.unlockedZones.push(chosen.id);
-        rTitle.textContent = `🏟️ ${t(z.nameKey)}`;
+        rTitle.textContent = `${t(z.nameKey)}`;
         rTitle.style.color = "#38bdf8";
         rSub.textContent = t("unlockedNew");
       } else {
         const dupCoins = 80;
         saveData.coins += dupCoins;
-        rTitle.textContent = `${t(z.nameKey)} (+${dupCoins} 🪙)`;
+        rTitle.textContent = `${t(z.nameKey)} (+${dupCoins} Coins)`;
         rTitle.style.color = "#facc15";
         rSub.textContent = t("dupConvert").replace("{coins}", dupCoins);
       }
@@ -8036,7 +8023,7 @@ function getActiveMainEnemy() {
 
 function startMatch() {
   if (!selectedFighter || !saveData.unlockedFighters.includes(selectedFighter)) {
-    showToast(`🔒 ${t("lockedBag")}`);
+    showToast(`${t("lockedBag")}`);
     return;
   }
   initAudio();
@@ -8345,7 +8332,7 @@ function executeBossAction(boss, target, act) {
     playSfx("secret");
     triggerScreenShake(22, 0.45);
     spawnParticles(boss.x, boss.y - 90, boss.cfg.color, 70, 420);
-    addFloatingText(boss.x, boss.y - 205, "☢ CORE ANNIHILATION!", "#fde047");
+    addFloatingText(boss.x, boss.y - 205, "CORE ANNIHILATION!", "#fde047");
     healFighter(boss, Math.round(boss.maxJon * 0.06));
     fighters.forEach(h => {
       if (h.team !== boss.team && h.jon > 0 && Math.abs(h.x - boss.x) <= 520) {
@@ -8384,14 +8371,14 @@ function executeFighterAction(actor, target, act) {
   if (!target) target = getNearestOpponent(actor);
 
   if ((actor.gravLockTimer > 0 || actor.sandLockTimer > 0 || actor.shadowPrisonTimer > 0 || actor.graveLockTimer > 0 || actor.prismLockTimer > 0) && act !== "q" && !(isAdmSelf && adminPowers.godMode)) {
-    const lockMsg = actor.prismLockTimer > 0 ? "💎 CRYSTAL LOCKED!" : (actor.shadowPrisonTimer > 0 ? "⛓️ SHADOW PRISON!" : (actor.graveLockTimer > 0 ? "🦴 GRAVE HANDS!" : (actor.sandLockTimer > 0 ? "⏳ SAND TRAP!" : `🔒 ${t("gravLock")}`)));
+    const lockMsg = actor.prismLockTimer > 0 ? "CRYSTAL LOCKED!" : (actor.shadowPrisonTimer > 0 ? "SHADOW PRISON!" : (actor.graveLockTimer > 0 ? "GRAVE HANDS!" : (actor.sandLockTimer > 0 ? "SAND TRAP!" : `${t("gravLock")}`)));
     const lockCol = actor.prismLockTimer > 0 ? "#67e8f9" : (actor.shadowPrisonTimer > 0 ? "#818cf8" : (actor.graveLockTimer > 0 ? "#cbd5e1" : (actor.sandLockTimer > 0 ? "#eab676" : "#c084fc")));
     addFloatingText(actor.x, actor.y - 135, lockMsg, lockCol);
     return;
   }
 
   if (actor.silenceTimer > 0 && act !== "z" && !(isAdmSelf && adminPowers.noCooldowns)) {
-    if (actor.slot === 0) addFloatingText(actor.x, actor.y - 135, "🔔 SILENCED!", "#facc15");
+    if (actor.slot === 0) addFloatingText(actor.x, actor.y - 135, "SILENCED!", "#facc15");
     return;
   }
 
@@ -8431,7 +8418,7 @@ function executeFighterAction(actor, target, act) {
     const sandCosts = { x: 20, c: 0, f: 25, q: 35 };
     const reqSand = sandCosts[act];
     if (reqSand && !isFreeSand && actor.sand < reqSand) {
-      if (actor.slot === 0) addFloatingText(actor.x, actor.y - 138, `⏳ LOW ${t("sandMeter").toUpperCase()}!`, "#eab676");
+      if (actor.slot === 0) addFloatingText(actor.x, actor.y - 138, `LOW ${t("sandMeter").toUpperCase()}!`, "#eab676");
       return;
     }
   }
@@ -8439,19 +8426,19 @@ function executeFighterAction(actor, target, act) {
     const shadowCosts = { x: 20, c: 25, f: 25, q: 40 };
     const reqShadow = shadowCosts[act];
     if (reqShadow && actor.shadow < reqShadow) {
-      if (actor.slot === 0) addFloatingText(actor.x, actor.y - 138, `🌑 LOW ${t("shadowEnergyMeter").toUpperCase()}!`, "#818cf8");
+      if (actor.slot === 0) addFloatingText(actor.x, actor.y - 138, `LOW ${t("shadowEnergyMeter").toUpperCase()}!`, "#818cf8");
       return;
     }
   }
   if (actor.id === "titanium" && act === "c" && !(isAdmSelf && adminPowers.noCooldowns) && actor.armor < 35) {
-    if (actor.slot === 0) addFloatingText(actor.x, actor.y - 138, `🛡️ LOW ${t("metalArmorMeter").toUpperCase()}!`, "#fde68a");
+    if (actor.slot === 0) addFloatingText(actor.x, actor.y - 138, `LOW ${t("metalArmorMeter").toUpperCase()}!`, "#fde68a");
     return;
   }
   if (actor.id === "necromancer" && !(isAdmSelf && adminPowers.noCooldowns)) {
     const soulCosts = { x: 25, c: 20, f: 30 };
     const reqSoul = soulCosts[act];
     if (reqSoul && actor.soul < reqSoul) {
-      if (actor.slot === 0) addFloatingText(actor.x, actor.y - 138, `💀 LOW ${t("soulEnergyMeter").toUpperCase()}!`, "#7dd3fc");
+      if (actor.slot === 0) addFloatingText(actor.x, actor.y - 138, `LOW ${t("soulEnergyMeter").toUpperCase()}!`, "#7dd3fc");
       return;
     }
   }
@@ -8512,7 +8499,7 @@ function executeFighterAction(actor, target, act) {
           if (curTarget && curTarget.jon > 0 && Math.abs(curTarget.x - actor.x) <= 170 && Math.abs(curTarget.y - actor.y) < 120) {
             const cloneDmg = Math.round(15 * actor.dmgMult);
             dealDamage(actor, curTarget, cloneDmg, cloneFacing * 210, -120);
-            addFloatingText(curTarget.x, curTarget.y - 150, "👥 DOPPEL SLASH!", "#c7d2fe");
+            addFloatingText(curTarget.x, curTarget.y - 150, "DOPPEL SLASH!", "#c7d2fe");
           }
         }, 180);
       }
@@ -8604,7 +8591,7 @@ function executeFighterAction(actor, target, act) {
         if (target && dist <= 146 && vertDist < 115) {
           const dmg = Math.round(30 * actor.dmgMult);
           dealDamage(actor, target, dmg, actor.facing * 320, -165);
-          addFloatingText(target.x, target.y - 140, "💎 CRYSTAL FIST!", "#67e8f9");
+          addFloatingText(target.x, target.y - 140, "CRYSTAL FIST!", "#67e8f9");
         }
         damageSkeletonMinionsInRange(actor, actor.x + actor.facing * 45, 146, Math.round(30 * actor.dmgMult));
         damageCrystalClustersInRange(actor, actor.x + actor.facing * 45, 146, Math.round(30 * actor.dmgMult));
@@ -8619,12 +8606,12 @@ function executeFighterAction(actor, target, act) {
         dealDamage(actor, target, dmg, actor.facing * 260, -140);
         if (actor.id === "surgeon") {
           spawnParticles(target.x, target.y - 70, "#e0f2fe", 12, 190);
-          addFloatingText(target.x, target.y - 135, "🧼 CLEAN HIT", "#e0f2fe");
+          addFloatingText(target.x, target.y - 135, "CLEAN HIT", "#e0f2fe");
         }
         if (actor.id === "red") {
           target.flameTimer = 5.0;
           target.flameTickAccum = 0;
-          addFloatingText(target.x, target.y - 135, `🔥 ${t("flame")} 5s`, "#fb923c");
+          addFloatingText(target.x, target.y - 135, `${t("flame")} 5s`, "#fb923c");
         }
       }
       damageSkeletonMinionsInRange(actor, actor.x + actor.facing * 45, reach, Math.round(actor.cfg.basicDmg * actor.dmgMult));
@@ -8703,7 +8690,7 @@ function executeFighterAction(actor, target, act) {
       }
       actor.invulnTimer = 0.45;
       spawnParticles(actor.x, actor.y - 60, "#fef08a", 24, 240);
-      addFloatingText(actor.x, actor.y - 135, "⚡ TELEPORT", "#facc15");
+      addFloatingText(actor.x, actor.y - 135, "TELEPORT", "#facc15");
     } else if (actor.id === "surgeon") {
       playSfx("heal");
       healFighter(actor, 20);
@@ -8725,7 +8712,7 @@ function executeFighterAction(actor, target, act) {
         }
       });
       spawnParticles(actor.x, actor.y - 60, "#a855f7", 36, 280);
-      addFloatingText(actor.x, actor.y - 145, `🌌 ${t("zeroGrav")} 10s!`, "#e9d5ff");
+      addFloatingText(actor.x, actor.y - 145, `${t("zeroGrav")} 10s!`, "#e9d5ff");
     } else if (actor.id === "fatman") {
       // FATMAN [X]: Stomach punch (30 dmg)
       playSfx("hit");
@@ -8735,7 +8722,7 @@ function executeFighterAction(actor, target, act) {
       if (target && dist <= 165 && vertDist < 120) {
         const dmg = Math.round(30 * actor.dmgMult);
         dealDamage(actor, target, dmg, actor.facing * 480, -210);
-        addFloatingText(target.x, target.y - 145, "💥 STOMACH PUNCH!", "#fde047");
+        addFloatingText(target.x, target.y - 145, "STOMACH PUNCH!", "#fde047");
       }
     } else if (actor.id === "dune") {
       // DUNE [X]: Sand trap — places a sand pit under himself that locks stepping opponents for 2s
@@ -8758,7 +8745,7 @@ function executeFighterAction(actor, target, act) {
         dmg: Math.round(18 * actor.dmgMult)
       });
       spawnParticles(actor.x, FLOOR_Y - 10, trapColor, 22, 180);
-      addFloatingText(actor.x, actor.y - 135, "⏳ SAND TRAP!", trapColor);
+      addFloatingText(actor.x, actor.y - 135, "SAND TRAP!", trapColor);
     } else if (actor.id === "phantom") {
       // PHANTOM [X]: Shadow Doppelganger — creates a shadow clone that copies Phantom's next Z attack (15 HP)
       if (!(isAdmSelf && adminPowers.noCooldowns)) actor.shadow = Math.max(0, actor.shadow - 20);
@@ -8768,7 +8755,7 @@ function executeFighterAction(actor, target, act) {
       actor.phantomCloneX = Math.max(60, Math.min(WORLD_WIDTH - 60, actor.x - actor.facing * 42));
       actor.phantomCloneFacing = actor.facing;
       spawnParticles(actor.x - actor.facing * 35, actor.y - 68, "#4338ca", 26, 220);
-      addFloatingText(actor.x, actor.y - 145, "👥 SHADOW DOPPELGANGER!", "#c7d2fe");
+      addFloatingText(actor.x, actor.y - 145, "SHADOW DOPPELGANGER!", "#c7d2fe");
     } else if (actor.id === "titanium") {
       // TITANIUM [X]: Blade Transformation (35 HP)
       actor.weaponTransform = "blade";
@@ -8780,7 +8767,7 @@ function executeFighterAction(actor, target, act) {
       if (target && dist <= 178 && vertDist < 122) {
         const dmg = Math.round(35 * actor.dmgMult);
         dealDamage(actor, target, dmg, actor.facing * 430, -210);
-        addFloatingText(target.x, target.y - 145, "⚔️ BLADE MORPH!", "#fde68a");
+        addFloatingText(target.x, target.y - 145, "BLADE MORPH!", "#fde68a");
       }
     } else if (actor.id === "clown") {
       // THE CLOWN [X]: Trickster's Gamble — throws a mysterious card into the air (Ace / Joker / King)
@@ -8820,7 +8807,7 @@ function executeFighterAction(actor, target, act) {
           life: 1.4
         });
         spawnParticles(actor.x + actor.facing * 45, actor.y - 70, "#ef4444", 22, 240);
-        addFloatingText(actor.x, actor.y - 145, "♠ ACE! 35 DMG", "#f87171");
+        addFloatingText(actor.x, actor.y - 145, "ACE! 35 DMG", "#f87171");
       } else if (cardType === "joker") {
         playSfx("teleport");
         const victims = fighters.filter(v => v.team !== actor.team && v.jon > 0);
@@ -8828,16 +8815,16 @@ function executeFighterAction(actor, target, act) {
         if (primary) {
           primary.confuseTimer = 3.2;
           spawnParticles(primary.x, primary.y - 80, "#3b82f6", 28, 250);
-          addFloatingText(primary.x, primary.y - 155, "🃏 JOKER! REVERSED!", "#60a5fa");
+          addFloatingText(primary.x, primary.y - 155, "JOKER! REVERSED!", "#60a5fa");
         } else {
-          addFloatingText(actor.x, actor.y - 145, "🃏 JOKER!", "#60a5fa");
+          addFloatingText(actor.x, actor.y - 145, "JOKER!", "#60a5fa");
         }
       } else {
         playSfx("shield");
         actor.clownKingShield = true;
         actor.clownKingShieldTimer = 10.0;
         spawnParticles(actor.x, actor.y - 70, "#facc15", 26, 220);
-        addFloatingText(actor.x, actor.y - 145, "👑 KING SHIELD!", "#fde047");
+        addFloatingText(actor.x, actor.y - 145, "KING SHIELD!", "#fde047");
       }
     } else if (actor.id === "necromancer") {
       // THE NECROMANCER [X]: Skeleton Summon — 50 HP skeleton warrior, 10 HP/s, lasts 8s, costs 25 Soul Energy
@@ -8869,7 +8856,7 @@ function executeFighterAction(actor, target, act) {
       });
       spawnParticles(spawnSx, FLOOR_Y - 25, "#e2e8f0", 24, 210);
       spawnParticles(spawnSx, FLOOR_Y - 35, "#7dd3fc", 14, 180);
-      addFloatingText(spawnSx, FLOOR_Y - 120, "💀 SKELETON (50 HP)", "#cbd5e1");
+      addFloatingText(spawnSx, FLOOR_Y - 120, "SKELETON (50 HP)", "#cbd5e1");
     } else if (actor.id === "prism") {
       // PRISM [X]: Mode Switch (0 HP) — toggles between Fist Mode (30) and Projectile Mode (22)
       actor.prismMode = actor.prismMode === "fist" ? "shard" : "fist";
@@ -8881,7 +8868,7 @@ function executeFighterAction(actor, target, act) {
       addFloatingText(
         actor.x,
         actor.y - 142,
-        actor.prismMode === "fist" ? "💎 FIST MODE (30 HP)" : "💠 SHARD MODE (22 HP)",
+        actor.prismMode === "fist" ? "FIST MODE (30 HP)" : "SHARD MODE (22 HP)",
         "#67e8f9"
       );
       updateCombatHud();
@@ -8899,7 +8886,7 @@ function executeFighterAction(actor, target, act) {
       actor.rainTimer = 5.0;
       actor.rainTickAccum = 0;
       spawnParticles(actor.x, 120, "#38bdf8", 24, 180);
-      addFloatingText(actor.x, actor.y - 135, `🌧️ ${t("rain")} 5s`, "#2dd4bf");
+      addFloatingText(actor.x, actor.y - 135, `${t("rain")} 5s`, "#2dd4bf");
     } else if (actor.id === "red") {
       playSfx("hit");
       triggerScreenShake(14, 0.26);
@@ -8938,10 +8925,10 @@ function executeFighterAction(actor, target, act) {
         dealDamage(actor, target, Math.round(damage * actor.dmgMult), actor.facing * 330, -160);
         if (part === "leg") {
           target.legCutTimer = 7;
-          addFloatingText(target.x, target.y - 150, "🦵 LEG CUT — SLOWED", "#facc15");
+          addFloatingText(target.x, target.y - 150, "LEG CUT — SLOWED", "#facc15");
         } else if (part === "arms") {
           target.armCutTimer = 8;
-          addFloatingText(target.x, target.y - 150, "💪 ARM CUT — WEAKENED", "#93c5fd");
+          addFloatingText(target.x, target.y - 150, "ARM CUT — WEAKENED", "#93c5fd");
         } else {
           addFloatingText(target.x, target.y - 150, part.toUpperCase() + " CUT!", "#f8fafc");
         }
@@ -8974,7 +8961,7 @@ function executeFighterAction(actor, target, act) {
       if (target && dist <= 185 && vertDist < 135) {
         const dmg = Math.round(50 * actor.dmgMult);
         dealDamage(actor, target, dmg, actor.facing * 660, -340);
-        addFloatingText(target.x, target.y - 155, "👊 FAT PUNCH!", "#facc15");
+        addFloatingText(target.x, target.y - 155, "FAT PUNCH!", "#facc15");
       }
     } else if (actor.id === "dune") {
       // DUNE [C]: Sand storm — arena turns pale, damages opponents (8 dmg/s) and refills Sand Meter (+18/s) for 5s
@@ -8982,7 +8969,7 @@ function executeFighterAction(actor, target, act) {
       actor.sandStormTimer = 5.0;
       actor.sandStormTickAccum = 0;
       spawnParticles(WORLD_WIDTH / 2, WORLD_HEIGHT / 2, "#fde68a", 40, 340);
-      addFloatingText(actor.x, actor.y - 145, "🌪️ SAND STORM!", "#fde68a");
+      addFloatingText(actor.x, actor.y - 145, "SAND STORM!", "#fde68a");
     } else if (actor.id === "phantom") {
       // PHANTOM [C]: Shadow Prison — traps opponent with emerging shadows (10 HP/s for 3s)
       if (!(isAdmSelf && adminPowers.noCooldowns)) actor.shadow = Math.max(0, actor.shadow - 25);
@@ -8995,7 +8982,7 @@ function executeFighterAction(actor, target, act) {
         target.vy = 0;
         triggerScreenShake(9, 0.18);
         spawnParticles(target.x, FLOOR_Y - 25, "#312e81", 32, 240);
-        addFloatingText(target.x, target.y - 150, "⛓️ SHADOW PRISON 3s!", "#818cf8");
+        addFloatingText(target.x, target.y - 150, "SHADOW PRISON 3s!", "#818cf8");
       } else {
         addFloatingText(actor.x, actor.y - 135, "OUT OF RANGE", "#818cf8");
       }
@@ -9005,7 +8992,7 @@ function executeFighterAction(actor, target, act) {
       playSfx("shield");
       actor.ironWallTimer = 3.0;
       spawnParticles(actor.x, actor.y - 68, "#fde68a", 28, 220);
-      addFloatingText(actor.x, actor.y - 145, "🛡️ IRON WALL 3s!", "#fde68a");
+      addFloatingText(actor.x, actor.y - 145, "IRON WALL 3s!", "#fde68a");
     } else if (actor.id === "clown") {
       // THE CLOWN [C]: Royal Decree — snaps fingers & summons 2 royal guards behind opponent who rush and strike for 20 HP
       actor.deck = Math.max(0, actor.deck - 16);
@@ -9032,7 +9019,7 @@ function executeFighterAction(actor, target, act) {
         });
         spawnParticles(spawnGx, FLOOR_Y - 55, idx === 0 ? "#3b82f6" : "#ef4444", 16, 190);
       });
-      addFloatingText(actor.x, actor.y - 145, "✨ ROYAL DECREE!", "#fde047");
+      addFloatingText(actor.x, actor.y - 145, "ROYAL DECREE!", "#fde047");
     } else if (actor.id === "necromancer") {
       // THE NECROMANCER [C]: Grave Hands (30 HP) — skeletal hands grab opponent's legs and lock them in place
       if (!(isAdmSelf && adminPowers.noCooldowns)) actor.soul = Math.max(0, actor.soul - 20);
@@ -9048,7 +9035,7 @@ function executeFighterAction(actor, target, act) {
         triggerScreenShake(9, 0.18);
         spawnParticles(target.x, FLOOR_Y - 20, "#cbd5e1", 26, 220);
         spawnParticles(target.x, FLOOR_Y - 30, "#7dd3fc", 14, 170);
-        addFloatingText(target.x, target.y - 150, "🦴 GRAVE HANDS! -30", "#e2e8f0");
+        addFloatingText(target.x, target.y - 150, "GRAVE HANDS! -30", "#e2e8f0");
       } else {
         addFloatingText(actor.x, actor.y - 135, "OUT OF RANGE", "#94a3b8");
       }
@@ -9078,7 +9065,7 @@ function executeFighterAction(actor, target, act) {
         });
         spawnParticles(cx, FLOOR_Y - 28, "#38bdf8", 16, 180);
       });
-      addFloatingText(actor.x, actor.y - 148, "🔷 CRYSTAL CLUSTERS x3!", "#67e8f9");
+      addFloatingText(actor.x, actor.y - 148, "CRYSTAL CLUSTERS x3!", "#67e8f9");
     }
   }
 
@@ -9100,12 +9087,12 @@ function executeFighterAction(actor, target, act) {
         life: 16.0
       };
       spawnParticles(actor.turtlePet.x, FLOOR_Y - 20, "#14b8a6", 24, 200);
-      addFloatingText(actor.turtlePet.x, FLOOR_Y - 70, `🐢 ${t("turtle")} (${turtleHp} HP)`, "#2dd4bf");
+      addFloatingText(actor.turtlePet.x, FLOOR_Y - 70, `${t("turtle")} (${turtleHp} HP)`, "#2dd4bf");
     } else if (actor.id === "red") {
       playSfx("heal");
       actor.infernoTimer = 4.0;
       spawnParticles(actor.x, actor.y - 60, "#f97316", 25, 220);
-      addFloatingText(actor.x, actor.y - 135, "🔥 INFERNO!", "#fb923c");
+      addFloatingText(actor.x, actor.y - 135, "INFERNO!", "#fb923c");
     } else if (actor.id === "green") {
       playSfx("slash");
       projectiles.push({
@@ -9140,7 +9127,7 @@ function executeFighterAction(actor, target, act) {
           }, n * 75);
         }
       });
-      addFloatingText(actor.x, actor.y - 145, "💉 SYRINGE RAIN!", "#bae6fd");
+      addFloatingText(actor.x, actor.y - 145, "SYRINGE RAIN!", "#bae6fd");
       spawnParticles(actor.x, 90, "#e0f2fe", 28, 220);
     } else if (actor.id === "purple") {
       playSfx("hit");
@@ -9161,7 +9148,7 @@ function executeFighterAction(actor, target, act) {
       actor.vy = -180;
       actor.vx = actor.facing * 940;
       spawnParticles(actor.x, actor.y - 75, "#facc15", 30, 280);
-      addFloatingText(actor.x, actor.y - 165, "🚀 FAT FLIGHT!", "#fde047");
+      addFloatingText(actor.x, actor.y - 165, "FAT FLIGHT!", "#fde047");
     } else if (actor.id === "dune") {
       // DUNE [F]: Black rage — turns sand black for 7s, shortens cooldowns, abilities cost 0 Sand
       if (!isFreeSand) actor.sand = Math.max(0, actor.sand - 25);
@@ -9173,14 +9160,14 @@ function executeFighterAction(actor, target, act) {
       actor.cd.f = actor.maxCd.f * 0.52;
       triggerScreenShake(10, 0.2);
       spawnParticles(actor.x, actor.y - 70, "#1e293b", 34, 290);
-      addFloatingText(actor.x, actor.y - 155, "🖤 BLACK RAGE!", "#cbd5e1");
+      addFloatingText(actor.x, actor.y - 155, "BLACK RAGE!", "#cbd5e1");
     } else if (actor.id === "phantom") {
       // PHANTOM [F]: Umbral Counter — turns into shadows; if attacked, counters for 30 HP
       if (!(isAdmSelf && adminPowers.noCooldowns)) actor.shadow = Math.max(0, actor.shadow - 25);
       playSfx("teleport");
       actor.umbralCounterTimer = 1.65;
       spawnParticles(actor.x, actor.y - 68, "#4338ca", 28, 230);
-      addFloatingText(actor.x, actor.y - 145, "👁️ UMBRAL COUNTER!", "#e2e8f0");
+      addFloatingText(actor.x, actor.y - 145, "UMBRAL COUNTER!", "#e2e8f0");
     } else if (actor.id === "titanium") {
       // TITANIUM [F]: Hammer Crash — arm morphs into giant hammer and smashes the ground (45 HP)
       actor.weaponTransform = "hammer";
@@ -9197,7 +9184,7 @@ function executeFighterAction(actor, target, act) {
           dealDamage(actor, enemy, dmg, pushDir * 560, -340);
         }
       });
-      addFloatingText(actor.x, actor.y - 150, "🔨 HAMMER CRASH!", "#fde68a");
+      addFloatingText(actor.x, actor.y - 150, "HAMMER CRASH!", "#fde68a");
     } else if (actor.id === "clown") {
       // THE CLOWN [F]: Bell Ring — interrupts abilities, sonic shockwave deals 15 HP & slows briefly
       actor.clownBellAnim = 0.58;
@@ -9218,7 +9205,7 @@ function executeFighterAction(actor, target, act) {
           enemy.slowTimer = 3.0;
           const pushDir = enemy.x >= actor.x ? 1 : -1;
           dealDamage(actor, enemy, dmg, pushDir * 320, -170);
-          addFloatingText(enemy.x, enemy.y - 150, "🔔 INTERRUPTED & SLOWED!", "#fde047");
+          addFloatingText(enemy.x, enemy.y - 150, "INTERRUPTED & SLOWED!", "#fde047");
         }
       });
     } else if (actor.id === "necromancer") {
@@ -9241,7 +9228,7 @@ function executeFighterAction(actor, target, act) {
         });
         spawnParticles(target.x, target.y - 68, "#7dd3fc", 24, 230);
         spawnParticles(actor.x, actor.y - 80, "#bae6fd", 18, 180);
-        addFloatingText(target.x, target.y - 155, "👻 SOUL DRAIN -20 / +15", "#7dd3fc");
+        addFloatingText(target.x, target.y - 155, "SOUL DRAIN -20 / +15", "#7dd3fc");
       } else {
         addFloatingText(actor.x, actor.y - 135, "OUT OF RANGE", "#94a3b8");
       }
@@ -9281,7 +9268,7 @@ function executeFighterAction(actor, target, act) {
           spawnParticles(centerX, 110, "#67e8f9", 18, 220);
         }, w * 230);
       }
-      addFloatingText(actor.x, actor.y - 150, "💠 CRYSTAL SHOWER!", "#67e8f9");
+      addFloatingText(actor.x, actor.y - 150, "CRYSTAL SHOWER!", "#67e8f9");
     }
   }
 
@@ -9444,7 +9431,7 @@ function executeSecretTechnique(actor, target) {
       const dir = enemy.x >= actor.x ? 1 : -1;
       dealDamage(actor, enemy, dmg, dir * 560, -420);
     });
-    addFloatingText(target.x, target.y - 175, "💛 FAT JUMP!", "#fde047");
+    addFloatingText(target.x, target.y - 175, "FAT JUMP!", "#fde047");
   } else if (actor.id === "dune") {
     // DUNE [Q]: Pyramid technique — massive sand pyramid shatter explosion across arena
     const waveCol = actor.blackRageTimer > 0 ? "#475569" : "#eab676";
@@ -9460,7 +9447,7 @@ function executeSecretTechnique(actor, target) {
         dealDamage(actor, enemy, dmg, pushDir * 600, -390);
       }
     });
-    addFloatingText(WORLD_WIDTH / 2, FLOOR_Y - 210, "🔺 PYRAMID TECHNIQUE!", "#fde68a");
+    addFloatingText(WORLD_WIDTH / 2, FLOOR_Y - 210, "PYRAMID TECHNIQUE!", "#fde68a");
   } else if (actor.id === "phantom") {
     // PHANTOM [Q]: ETERNAL NIGHT — darkness + eyes + giant shadow claws + final strike (110 HP)
     actor.x = Math.max(70, Math.min(WORLD_WIDTH - 70, target.x - target.facing * 75));
@@ -9471,7 +9458,7 @@ function executeSecretTechnique(actor, target) {
     spawnParticles(target.x, target.y - 70, "#e2e8f0", 28, 340);
     const dmg = Math.round(110 * actor.dmgMult);
     dealDamage(actor, target, dmg, actor.facing * 520, -340);
-    addFloatingText(target.x, target.y - 180, "🌑 ETERNAL NIGHT!", "#e2e8f0");
+    addFloatingText(target.x, target.y - 180, "ETERNAL NIGHT!", "#e2e8f0");
   } else if (actor.id === "titanium") {
     // TITANIUM [Q]: ABSOLUTE FORGE — liquid bronze colossus smashes opponent into the ground (120 HP)
     actor.weaponTransform = "hammer";
@@ -9483,7 +9470,7 @@ function executeSecretTechnique(actor, target) {
     spawnParticles(target.x, FLOOR_Y - 80, "#fef08a", 35, 380);
     const dmg = Math.round(120 * actor.dmgMult);
     dealDamage(actor, target, dmg, 0, -380);
-    addFloatingText(target.x, target.y - 185, "⚒️ ABSOLUTE FORGE!", "#fef08a");
+    addFloatingText(target.x, target.y - 185, "ABSOLUTE FORGE!", "#fef08a");
   } else if (actor.id === "clown") {
     const choice = (activeCutscene && activeCutscene.clownChoice) || "ace";
     triggerScreenShake(26, 0.55);
@@ -9495,7 +9482,7 @@ function executeSecretTechnique(actor, target) {
       spawnParticles(target.x, FLOOR_Y - 70, "#ef4444", 35, 380);
       const dmg = Math.round(120 * actor.dmgMult);
       dealDamage(actor, target, dmg, 0, -360);
-      addFloatingText(target.x, target.y - 190, "👑 THE KING! 120 DMG", "#fde047");
+      addFloatingText(target.x, target.y - 190, "THE KING! 120 DMG", "#fde047");
     } else if (choice === "joker") {
       // 2. THE JOKER: Circus mayhem — giant spinning wheels & bouncing tricks attack opponent (100 HP)
       spawnParticles(target.x, target.y - 75, "#3b82f6", 50, 440);
@@ -9503,14 +9490,14 @@ function executeSecretTechnique(actor, target) {
       const dmg = Math.round(100 * actor.dmgMult);
       dealDamage(actor, target, dmg, actor.facing * 420, -340);
       target.confuseTimer = Math.max(target.confuseTimer || 0, 2.5);
-      addFloatingText(target.x, target.y - 190, "🎪 THE JOKER! 100 DMG", "#60a5fa");
+      addFloatingText(target.x, target.y - 190, "THE JOKER! 100 DMG", "#60a5fa");
     } else {
       // 3. THE ACE: Enormous golden card splits into hundreds of smaller cards striking opponent (140 HP)
       spawnParticles(target.x, target.y - 80, "#facc15", 85, 520);
       spawnParticles(target.x, target.y - 80, "#ffffff", 40, 420);
       const dmg = Math.round(140 * actor.dmgMult);
       dealDamage(actor, target, dmg, actor.facing * 560, -380);
-      addFloatingText(target.x, target.y - 190, "♠ THE ACE! 140 DMG", "#fef08a");
+      addFloatingText(target.x, target.y - 190, "THE ACE! 140 DMG", "#fef08a");
     }
   } else if (actor.id === "necromancer") {
     // THE NECROMANCER [Q]: ARMY OF THE FORGOTTEN — massive army charge deals 130 HP before turning to dust
@@ -9526,7 +9513,7 @@ function executeSecretTechnique(actor, target) {
         dealDamage(actor, enemy, dmg, pushDir * 580, -390);
       }
     });
-    addFloatingText(target.x, target.y - 195, "💀 ARMY OF THE FORGOTTEN! 130 DMG", "#bae6fd");
+    addFloatingText(target.x, target.y - 195, "ARMY OF THE FORGOTTEN! 130 DMG", "#bae6fd");
   } else if (actor.id === "prism") {
     // PRISM [Q]: CRYSTAL EXECUTION — 3 sequential crystal spikes (45 HP each, 135 HP max).
     // If Spike 1 hits, Spikes 2 and 3 are guaranteed to connect; if Spike 1 misses, Spikes 2 & 3 attack independently.
@@ -9546,7 +9533,7 @@ function executeSecretTechnique(actor, target) {
       spikeDmg: Math.round(45 * actor.dmgMult)
     });
     spawnParticles(target.x, FLOOR_Y - 12, "#22d3ee", 32, 240);
-    addFloatingText(target.x, FLOOR_Y - 120, "💎 CRYSTAL EXECUTION!", "#67e8f9");
+    addFloatingText(target.x, FLOOR_Y - 120, "CRYSTAL EXECUTION!", "#67e8f9");
   }
 }
 
@@ -9562,7 +9549,7 @@ function checkTeamVictoryState() {
     const replacement = createFighterEntity(newSlot, nextSpawn.fighterId, nextSpawn.lv, true, nextSpawn.team, spawnX);
     fighters.push(replacement);
     spawnParticles(spawnX, FLOOR_Y - 60, replacement.cfg.color, 26, 220);
-    addFloatingText(spawnX, FLOOR_Y - 140, `⚡ ${t(replacement.cfg.nameKey)}!`, replacement.cfg.color);
+    addFloatingText(spawnX, FLOOR_Y - 140, `${t(replacement.cfg.nameKey)}!`, replacement.cfg.color);
   }
 
   const team0Alive = fighters.some(f => f.team === 0 && f.jon > 0) || reserveQueue.some(r => r.team === 0);
@@ -9578,13 +9565,13 @@ function checkTeamVictoryState() {
 function dealDamage(attacker, defender, amount, knockVx, knockVy) {
   if (!defender || defender.jon <= 0) return;
   if (defender.slot === 0 && isAdminActive() && adminPowers.godMode) {
-    addFloatingText(defender.x, defender.y - 125, "👑 GOD!", "#fde047");
+    addFloatingText(defender.x, defender.y - 125, "GOD!", "#fde047");
     return;
   }
   if (defender.ironWallTimer > 0) {
     playSfx("shield");
     spawnParticles(defender.x, defender.y - 68, "#fde68a", 16, 200);
-    addFloatingText(defender.x, defender.y - 130, "🛡️ IRON WALL!", "#fde68a");
+    addFloatingText(defender.x, defender.y - 130, "IRON WALL!", "#fde68a");
     return;
   }
   if (defender.clownKingShield) {
@@ -9592,7 +9579,7 @@ function dealDamage(attacker, defender, amount, knockVx, knockVy) {
     defender.clownKingShieldTimer = 0;
     playSfx("shield");
     spawnParticles(defender.x, defender.y - 72, "#facc15", 28, 260);
-    addFloatingText(defender.x, defender.y - 140, "👑 KING BLOCKED!", "#fde047");
+    addFloatingText(defender.x, defender.y - 140, "KING BLOCKED!", "#fde047");
     return;
   }
   if (defender.umbralCounterTimer > 0 && attacker && attacker.slot !== defender.slot && attacker.team !== defender.team) {
@@ -9606,7 +9593,7 @@ function dealDamage(attacker, defender, amount, knockVx, knockVy) {
     triggerScreenShake(14, 0.25);
     spawnSlashArc(attacker.x, attacker.y - 68, defender.facing, "#e2e8f0");
     spawnParticles(attacker.x, attacker.y - 68, "#4338ca", 32, 300);
-    addFloatingText(defender.x, defender.y - 145, "👁️ UMBRAL COUNTER!", "#e2e8f0");
+    addFloatingText(defender.x, defender.y - 145, "UMBRAL COUNTER!", "#e2e8f0");
     const counterDmg = Math.round(30 * defender.dmgMult);
     dealDamage(defender, attacker, counterDmg, defender.facing * 460, -240);
     return;
@@ -9629,7 +9616,7 @@ function dealDamage(attacker, defender, amount, knockVx, knockVy) {
     const petAbsorb = Math.min(defender.turtlePet.hp, Math.ceil(remaining * 0.4));
     defender.turtlePet.hp -= petAbsorb;
     remaining -= petAbsorb;
-    addFloatingText(defender.turtlePet.x, defender.turtlePet.y - 50, `🐢 -${petAbsorb}`, "#2dd4bf");
+    addFloatingText(defender.turtlePet.x, defender.turtlePet.y - 50, `-${petAbsorb}`, "#2dd4bf");
     if (defender.turtlePet.hp <= 0) defender.turtlePet = null;
   }
 
@@ -9642,7 +9629,7 @@ function dealDamage(attacker, defender, amount, knockVx, knockVy) {
       playSfx("secret");
       triggerScreenShake(16, 0.35);
       spawnParticles(defender.x, defender.y - 80, "#fde047", 45, 360);
-      addFloatingText(defender.x, defender.y - 205, "🔥 BOSS ENRAGED!", "#facc15");
+      addFloatingText(defender.x, defender.y - 205, "BOSS ENRAGED!", "#facc15");
     }
     if (defender.gravLockTimer <= 0 && !defender.isBoss) {
       defender.vx = knockVx;
@@ -9703,7 +9690,7 @@ function damageSkeletonMinionsInRange(attacker, centerX, radius, dmg) {
       sk.hp = Math.max(0, sk.hp - dmg);
       sk.hurtFlash = 0.18;
       spawnParticles(sk.x, sk.y - 46, "#e2e8f0", 10, 170);
-      addFloatingText(sk.x, sk.y - 96, `-${dmg} 💀`, "#cbd5e1");
+      addFloatingText(sk.x, sk.y - 96, `-${dmg}`, "#cbd5e1");
       if (sk.hp <= 0) {
         spawnParticles(sk.x, sk.y - 42, "#94a3b8", 22, 230);
         skeletonMinions.splice(i, 1);
@@ -9720,7 +9707,7 @@ function damageCrystalClustersInRange(attacker, centerX, radius, dmg) {
       cl.hp = Math.max(0, cl.hp - dmg);
       cl.hurtFlash = 0.18;
       spawnParticles(cl.x, cl.y - 34, "#67e8f9", 10, 170);
-      addFloatingText(cl.x, cl.y - 84, `-${dmg} 🔷`, "#38bdf8");
+      addFloatingText(cl.x, cl.y - 84, `-${dmg}`, "#38bdf8");
       if (cl.hp <= 0) {
         triggerCrystalClusterDestroyHeal(cl);
         crystalClusters.splice(i, 1);
@@ -9737,7 +9724,7 @@ function triggerCrystalClusterDestroyHeal(cl) {
     cl.healPool.remaining -= healAmt;
     healFighter(caster, healAmt);
     playSfx("heal");
-    addFloatingText(cl.x, cl.y - 102, `+${healAmt} 💎 HEAL`, "#67e8f9");
+    addFloatingText(cl.x, cl.y - 102, `+${healAmt} HEAL`, "#67e8f9");
   }
 }
 
@@ -10011,7 +9998,7 @@ function updateSimulation(dt) {
         const prisonDmg = Math.round(10 * (caster ? caster.dmgMult : 1));
         if (!(f.slot === 0 && isAdminActive() && adminPowers.godMode)) {
           f.jon = Math.max(0, f.jon - prisonDmg);
-          addFloatingText(f.x, f.y - 128, `-${prisonDmg} ⛓️`, "#818cf8");
+          addFloatingText(f.x, f.y - 128, `-${prisonDmg}`, "#818cf8");
           if (f.jon <= 0) {
             checkTeamVictoryState();
             if (!matchActive) return;
@@ -10045,7 +10032,7 @@ function updateSimulation(dt) {
         healFighter(f, 6);
         if (opp && opp.jon > 0) {
           opp.jon = Math.max(0, opp.jon - 6);
-          addFloatingText(opp.x, opp.y - 125, "-6 🌧️", "#38bdf8");
+          addFloatingText(opp.x, opp.y - 125, "-6", "#38bdf8");
           if (opp.jon <= 0) {
             checkTeamVictoryState();
             if (!matchActive) return;
@@ -10065,7 +10052,7 @@ function updateSimulation(dt) {
         if (Math.abs(opp.x - f.turtlePet.x) < 110 && opp.jon > 0) {
           opp.jon = Math.max(0, opp.jon - 10);
           spawnParticles(opp.x, FLOOR_Y - 35, "#14b8a6", 8, 130);
-          addFloatingText(opp.x, opp.y - 110, "-10 🐢", "#2dd4bf");
+          addFloatingText(opp.x, opp.y - 110, "-10", "#2dd4bf");
           if (opp.jon <= 0) {
             checkTeamVictoryState();
             if (!matchActive) return;
@@ -10083,7 +10070,7 @@ function updateSimulation(dt) {
       if (f.flameTickAccum >= 1.0) {
         f.flameTickAccum -= 1.0;
         f.jon = Math.max(0, f.jon - 5);
-        addFloatingText(f.x, f.y - 120, "-5 🔥", "#fb923c");
+        addFloatingText(f.x, f.y - 120, "-5", "#fb923c");
         if (f.jon <= 0) {
           checkTeamVictoryState();
           if (!matchActive) return;
@@ -10099,7 +10086,7 @@ function updateSimulation(dt) {
       if (f.poisonTickAccum >= 1) {
         f.poisonTickAccum -= 1;
         f.jon = Math.max(0, f.jon - 4);
-        addFloatingText(f.x, f.y - 120, "-4 ☠", "#86efac");
+        addFloatingText(f.x, f.y - 120, "-4", "#86efac");
         if (f.jon <= 0) { checkTeamVictoryState(); if (!matchActive) return; }
       }
     }
@@ -10109,7 +10096,7 @@ function updateSimulation(dt) {
       if (f.bleedTickAccum >= 1) {
         f.bleedTickAccum -= 1;
         f.jon = Math.max(0, f.jon - 5);
-        addFloatingText(f.x, f.y - 120, "-5 🩸", "#fb7185");
+        addFloatingText(f.x, f.y - 120, "-5", "#fb7185");
         if (f.jon <= 0) { checkTeamVictoryState(); if (!matchActive) return; }
       }
     }
@@ -10151,7 +10138,7 @@ function updateSimulation(dt) {
           if (enemy.team !== f.team && enemy.jon > 0) {
             if (enemy.slot === 0 && isAdminActive() && adminPowers.godMode) continue;
             enemy.jon = Math.max(0, enemy.jon - stormDmg);
-            addFloatingText(enemy.x, enemy.y - 128, `-${stormDmg} 🌪️`, "#fde68a");
+            addFloatingText(enemy.x, enemy.y - 128, `-${stormDmg}`, "#fde68a");
             if (enemy.jon <= 0) {
               checkTeamVictoryState();
               if (!matchActive) return;
@@ -10184,7 +10171,7 @@ function updateSimulation(dt) {
               triggerScreenShake(14, 0.24);
               playSfx("hit");
               spawnParticles(v.x, v.y - 70, "#fde047", 34, 340);
-              addFloatingText(v.x, v.y - 155, "💥 FAT FLIGHT!", "#fde047");
+              addFloatingText(v.x, v.y - 155, "FAT FLIGHT!", "#fde047");
             }
           }
         }
@@ -10272,7 +10259,7 @@ function updateSimulation(dt) {
           playSfx("shield");
           triggerScreenShake(9, 0.18);
           spawnParticles(target.x, FLOOR_Y - 25, tr.color, 30, 250);
-          addFloatingText(target.x, target.y - 145, "⏳ LOCKED 2s!", "#fde68a");
+          addFloatingText(target.x, target.y - 145, "LOCKED 2s!", "#fde68a");
           tr.life = 0;
           break;
         }
@@ -10464,10 +10451,10 @@ function updateSimulation(dt) {
           tgt.vx = 0;
           tgt.vy = 0;
         }
-        addFloatingText(tgt.x, tgt.y - 165, "💎 SPIKE 1! LOCKED!", "#67e8f9");
+        addFloatingText(tgt.x, tgt.y - 165, "SPIKE 1! LOCKED!", "#67e8f9");
       } else {
         seq.firstHit = false;
-        addFloatingText(sx, FLOOR_Y - 145, "💎 SPIKE 1 MISSED!", "#93c5fd");
+        addFloatingText(sx, FLOOR_Y - 145, "SPIKE 1 MISSED!", "#93c5fd");
       }
       seq.step = 1;
       seq.timer = 0.42;
@@ -10542,7 +10529,7 @@ function updateSimulation(dt) {
             sk.hp = Math.max(0, sk.hp - p.dmg);
             sk.hurtFlash = 0.18;
             spawnParticles(sk.x, sk.y - 46, "#e2e8f0", 12, 180);
-            addFloatingText(sk.x, sk.y - 96, `-${p.dmg} 💀`, "#cbd5e1");
+            addFloatingText(sk.x, sk.y - 96, `-${p.dmg}`, "#cbd5e1");
             if (sk.hp <= 0) {
               spawnParticles(sk.x, sk.y - 42, "#94a3b8", 22, 230);
               skeletonMinions.splice(si, 1);
@@ -10562,7 +10549,7 @@ function updateSimulation(dt) {
             cl.hp = Math.max(0, cl.hp - p.dmg);
             cl.hurtFlash = 0.18;
             spawnParticles(cl.x, cl.y - 34, "#67e8f9", 10, 170);
-            addFloatingText(cl.x, cl.y - 84, `-${p.dmg} 🔷`, "#38bdf8");
+            addFloatingText(cl.x, cl.y - 84, `-${p.dmg}`, "#38bdf8");
             if (cl.hp <= 0) {
               triggerCrystalClusterDestroyHeal(cl);
               crystalClusters.splice(ci, 1);
@@ -10583,7 +10570,7 @@ function updateSimulation(dt) {
             dealDamage(shooter || fighters[0], target, p.dmg, 0, -90);
             target.poisonTimer = Math.max(target.poisonTimer || 0, 5);
             target.poisonTickAccum = 0;
-            addFloatingText(target.x, target.y - 140, "☠ POISONED", "#86efac");
+            addFloatingText(target.x, target.y - 140, "POISONED", "#86efac");
             spawnParticles(target.x, target.y - 65, "#86efac", 10, 150);
           } else if (p.type === "gravLockOrb") {
             if (target.invulnTimer > 0) {
@@ -10595,7 +10582,7 @@ function updateSimulation(dt) {
               playSfx("shield");
               triggerScreenShake(9, 0.16);
               spawnParticles(target.x, target.y - 60, "#a855f7", 30, 230);
-              addFloatingText(target.x, target.y - 135, `🔒 ${t("gravLock")} 3s`, "#c084fc");
+              addFloatingText(target.x, target.y - 135, `${t("gravLock")} 3s`, "#c084fc");
             }
           } else if (p.type === "clownCard" || p.type === "clownAceCard") {
             dealDamage(shooter || fighters[0], target, p.dmg, Math.sign(p.vx) * (p.type === "clownAceCard" ? 460 : 190), -140);
@@ -10872,40 +10859,40 @@ function updateCombatHud() {
       fill.style.width = `${pct}%`;
       fill.classList.toggle("black-rage", fighter.blackRageTimer > 0);
       txt.textContent = fighter.blackRageTimer > 0
-        ? `🖤 ${t("sandMeter")}: ∞ (${fighter.blackRageTimer.toFixed(1)}s)`
-        : `⏳ ${t("sandMeter")}: ${Math.floor(fighter.sand)} / ${fighter.maxSand}`;
+        ? `${t("sandMeter")}: ∞ (${fighter.blackRageTimer.toFixed(1)}s)`
+        : `${t("sandMeter")}: ${Math.floor(fighter.sand)} / ${fighter.maxSand}`;
     } else if (fighter.id === "phantom") {
       wrap.style.display = "block";
       const pct = Math.max(0, Math.min(100, (fighter.shadow / fighter.maxShadow) * 100));
       fill.style.width = `${pct}%`;
       fill.classList.add("shadow-energy");
-      txt.textContent = `🌑 ${t("shadowEnergyMeter")}: ${Math.floor(fighter.shadow)} / ${fighter.maxShadow}`;
+      txt.textContent = `${t("shadowEnergyMeter")}: ${Math.floor(fighter.shadow)} / ${fighter.maxShadow}`;
     } else if (fighter.id === "titanium") {
       wrap.style.display = "block";
       const pct = Math.max(0, Math.min(100, (fighter.armor / fighter.maxArmor) * 100));
       fill.style.width = `${pct}%`;
       fill.classList.add("metal-armor");
-      txt.textContent = `🛡️ ${t("metalArmorMeter")}: ${Math.floor(fighter.armor)} / ${fighter.maxArmor}`;
+      txt.textContent = `${t("metalArmorMeter")}: ${Math.floor(fighter.armor)} / ${fighter.maxArmor}`;
     } else if (fighter.id === "clown") {
       wrap.style.display = "block";
       const pct = Math.max(0, Math.min(100, (fighter.deck / fighter.maxDeck) * 100));
       fill.style.width = `${pct}%`;
       fill.classList.add("luck-deck");
       const lastCard = fighter.clownLastCard ? ` • ${fighter.clownLastCard}` : "";
-      txt.textContent = `🃏 ${t("luckDeckMeter")}: ${Math.floor(fighter.deck)} / ${fighter.maxDeck}${lastCard}`;
+      txt.textContent = `${t("luckDeckMeter")}: ${Math.floor(fighter.deck)} / ${fighter.maxDeck}${lastCard}`;
     } else if (fighter.id === "necromancer") {
       wrap.style.display = "block";
       const pct = Math.max(0, Math.min(100, (fighter.soul / fighter.maxSoul) * 100));
       fill.style.width = `${pct}%`;
       fill.classList.add("soul-energy");
-      txt.textContent = `💀 ${t("soulEnergyMeter")}: ${Math.floor(fighter.soul)} / ${fighter.maxSoul}`;
+      txt.textContent = `${t("soulEnergyMeter")}: ${Math.floor(fighter.soul)} / ${fighter.maxSoul}`;
     } else if (fighter.id === "prism") {
       wrap.style.display = "block";
       fill.style.width = fighter.prismMode === "shard" ? "65%" : "100%";
       fill.classList.add("crystal-mode");
       txt.textContent = fighter.prismMode === "shard"
-        ? `💠 ${t("crystalModeMeter")}: SHARD (22)`
-        : `💎 ${t("crystalModeMeter")}: FIST (30)`;
+        ? `${t("crystalModeMeter")}: SHARD (22)`
+        : `${t("crystalModeMeter")}: FIST (30)`;
     } else {
       wrap.style.display = "none";
     }
@@ -10947,30 +10934,30 @@ function updateCombatHud() {
 
   const renderBadges = f => {
     const tags = [];
-    if (f.flameTimer > 0) tags.push(`🔥 ${f.flameTimer.toFixed(1)}s`);
-    if (f.rainTimer > 0) tags.push(`🌧️ ${f.rainTimer.toFixed(1)}s`);
-    if (f.turtlePet && f.turtlePet.hp > 0) tags.push(`🐢 ${f.turtlePet.hp}HP`);
-    if (f.gravLockTimer > 0) tags.push(`🔒 ${f.gravLockTimer.toFixed(1)}s`);
-    if (f.sandLockTimer > 0) tags.push(`⏳ TRAP ${f.sandLockTimer.toFixed(1)}s`);
-    if (f.graveLockTimer > 0) tags.push(`🦴 GRAVE LOCK ${f.graveLockTimer.toFixed(1)}s`);
-    if (f.prismLockTimer > 0) tags.push(`💎 LOCKED ${f.prismLockTimer.toFixed(1)}s`);
-    if (f.id === "prism") tags.push(f.prismMode === "shard" ? `💠 SHARD` : `💎 FIST`);
-    if (f.sandStormTimer > 0) tags.push(`🌪️ STORM ${f.sandStormTimer.toFixed(1)}s`);
-    if (f.blackRageTimer > 0) tags.push(`🖤 RAGE ${f.blackRageTimer.toFixed(1)}s`);
-    if (f.shadowPrisonTimer > 0) tags.push(`⛓️ PRISON ${f.shadowPrisonTimer.toFixed(1)}s`);
-    if (f.umbralCounterTimer > 0) tags.push(`👁️ COUNTER ${f.umbralCounterTimer.toFixed(1)}s`);
-    if (f.phantomDoppelReady) tags.push(`👥 CLONE`);
-    if (f.ironWallTimer > 0) tags.push(`🛡️ WALL ${f.ironWallTimer.toFixed(1)}s`);
-    if (f.clownKingShield) tags.push(`👑 KING SHIELD`);
-    if (f.confuseTimer > 0) tags.push(`🃏 CONFUSED ${f.confuseTimer.toFixed(1)}s`);
-    if (f.silenceTimer > 0) tags.push(`🔔 SILENCED ${f.silenceTimer.toFixed(1)}s`);
-    if (f.slowTimer > 0) tags.push(`🐌 SLOW ${f.slowTimer.toFixed(1)}s`);
-    if (f.zeroGravTimer > 0) tags.push(`🌌 ${f.zeroGravTimer.toFixed(1)}s`);
-    if (f.infernoTimer > 0) tags.push(`⚡ ${f.infernoTimer.toFixed(1)}s`);
-    if (f.poisonTimer > 0) tags.push(`☠ POISON ${f.poisonTimer.toFixed(1)}s`);
-    if (f.bleedTimer > 0) tags.push(`🩸 BLEED ${f.bleedTimer.toFixed(1)}s`);
-    if (f.legCutTimer > 0) tags.push(`🦵 SLOWED`);
-    if (f.armCutTimer > 0) tags.push(`💪 WEAKENED`);
+    if (f.flameTimer > 0) tags.push(`BURN ${f.flameTimer.toFixed(1)}s`);
+    if (f.rainTimer > 0) tags.push(`RAIN ${f.rainTimer.toFixed(1)}s`);
+    if (f.turtlePet && f.turtlePet.hp > 0) tags.push(`PET ${f.turtlePet.hp}HP`);
+    if (f.gravLockTimer > 0) tags.push(`GRAV ${f.gravLockTimer.toFixed(1)}s`);
+    if (f.sandLockTimer > 0) tags.push(`TRAP ${f.sandLockTimer.toFixed(1)}s`);
+    if (f.graveLockTimer > 0) tags.push(`GRAVE LOCK ${f.graveLockTimer.toFixed(1)}s`);
+    if (f.prismLockTimer > 0) tags.push(`LOCKED ${f.prismLockTimer.toFixed(1)}s`);
+    if (f.id === "prism") tags.push(f.prismMode === "shard" ? `SHARD` : `FIST`);
+    if (f.sandStormTimer > 0) tags.push(`STORM ${f.sandStormTimer.toFixed(1)}s`);
+    if (f.blackRageTimer > 0) tags.push(`RAGE ${f.blackRageTimer.toFixed(1)}s`);
+    if (f.shadowPrisonTimer > 0) tags.push(`PRISON ${f.shadowPrisonTimer.toFixed(1)}s`);
+    if (f.umbralCounterTimer > 0) tags.push(`COUNTER ${f.umbralCounterTimer.toFixed(1)}s`);
+    if (f.phantomDoppelReady) tags.push(`CLONE`);
+    if (f.ironWallTimer > 0) tags.push(`WALL ${f.ironWallTimer.toFixed(1)}s`);
+    if (f.clownKingShield) tags.push(`KING SHIELD`);
+    if (f.confuseTimer > 0) tags.push(`CONFUSED ${f.confuseTimer.toFixed(1)}s`);
+    if (f.silenceTimer > 0) tags.push(`SILENCED ${f.silenceTimer.toFixed(1)}s`);
+    if (f.slowTimer > 0) tags.push(`SLOW ${f.slowTimer.toFixed(1)}s`);
+    if (f.zeroGravTimer > 0) tags.push(`ZERO-G ${f.zeroGravTimer.toFixed(1)}s`);
+    if (f.infernoTimer > 0) tags.push(`INFERNO ${f.infernoTimer.toFixed(1)}s`);
+    if (f.poisonTimer > 0) tags.push(`POISON ${f.poisonTimer.toFixed(1)}s`);
+    if (f.bleedTimer > 0) tags.push(`BLEED ${f.bleedTimer.toFixed(1)}s`);
+    if (f.legCutTimer > 0) tags.push(`SLOWED`);
+    if (f.armCutTimer > 0) tags.push(`WEAKENED`);
     return tags.join(" • ");
   };
 
@@ -11678,7 +11665,7 @@ function drawZoneFanArt(zone) {
     ctx.fillRect(64, -138, 18, 72);
     ctx.font = "900 34px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("👑", 0, -200);
+    ctx.fillText("K", 0, -200);
     ctx.restore();
 
     // Scattered broken royal decorations near throne base
@@ -12125,7 +12112,7 @@ function drawBossEntity(boss) {
   ctx.font = "900 14px Orbitron, sans-serif";
   ctx.textAlign = "center";
   ctx.fillStyle = boss.bossEnraged ? "#fde047" : color;
-  ctx.fillText(`👹 ${boss.bossEnraged ? "ENRAGED " : ""}${boss.cfg.nameKey} (${Math.ceil(boss.jon)})`, 0, -182);
+  ctx.fillText(`${boss.bossEnraged ? "ENRAGED " : ""}${boss.cfg.nameKey} (${Math.ceil(boss.jon)})`, 0, -182);
 
   ctx.restore();
 }
@@ -12973,7 +12960,7 @@ function drawClownEntity(f, bowMode = false) {
     ctx.font = "900 16px sans-serif";
     ctx.textAlign = "center";
     ctx.fillStyle = "#fde047";
-    ctx.fillText("👑", 0, headY - 38);
+    ctx.fillText("K", 0, headY - 38);
     ctx.restore();
   }
 
@@ -13462,7 +13449,7 @@ function drawStickman(f) {
     ctx.font = "700 12px Orbitron, sans-serif";
     ctx.textAlign = "center";
     ctx.fillStyle = "#99f6e4";
-    ctx.fillText(`🐢 ${tp.hp}`, 0, -44);
+    ctx.fillText(`${tp.hp} HP`, 0, -44);
     ctx.restore();
   }
 
@@ -13694,7 +13681,7 @@ function drawStickman(f) {
     ctx.font = "900 16px Orbitron, sans-serif";
     ctx.textAlign = "center";
     ctx.fillStyle = "#60a5fa";
-    ctx.fillText("🃏 ? ? ?", Math.sin(dayNightTime * 10) * 10, headY - 46);
+    ctx.fillText("? ? ?", Math.sin(dayNightTime * 10) * 10, headY - 46);
     ctx.restore();
   }
   if (f.graveLockTimer > 0) {
@@ -14095,7 +14082,7 @@ function renderArena() {
       ctx.font = `900 ${p.type === "clownAceCard" ? 18 : 11}px sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const glyph = p.suit === "heart" ? "♥" : (p.suit === "crown" ? "♛" : (p.suit === "joker" ? "🃏" : "♠"));
+      const glyph = p.suit === "heart" ? "H" : (p.suit === "crown" ? "♛" : (p.suit === "joker" ? "J" : "A"));
       ctx.fillText(glyph, 0, 1);
       ctx.restore();
     } else if (p.type === "surgeonSyringe") {
@@ -14344,9 +14331,9 @@ function renderArena() {
         ctx.restore();
 
         const cardDefs = [
-          { id: "king", num: "1", title: "THE KING", sub: "120 DMG", icon: "👑", col: "#facc15", x: 340 },
-          { id: "joker", num: "2", title: "THE JOKER", sub: "100 DMG", icon: "🎪", col: "#ef4444", x: 640 },
-          { id: "ace", num: "3", title: "THE ACE", sub: "140 DMG", icon: "♠", col: "#3b82f6", x: 940 }
+          { id: "king", num: "1", title: "THE KING", sub: "120 DMG", icon: "K", col: "#facc15", x: 340 },
+          { id: "joker", num: "2", title: "THE JOKER", sub: "100 DMG", icon: "J", col: "#ef4444", x: 640 },
+          { id: "ace", num: "3", title: "THE ACE", sub: "140 DMG", icon: "A", col: "#3b82f6", x: 940 }
         ];
         cardDefs.forEach((cd, idx) => {
           const isHov = !activeCutscene.clownHumanChooser && activeCutscene.clownHoverIdx === idx;
@@ -14384,7 +14371,7 @@ function renderArena() {
         ctx.fillStyle = "#facc15";
         ctx.shadowColor = "#ef4444";
         ctx.shadowBlur = 18;
-        ctx.fillText("🃏 THE FINAL GAMBLE 🃏", WORLD_WIDTH / 2, 132);
+        ctx.fillText("THE FINAL GAMBLE", WORLD_WIDTH / 2, 132);
         ctx.font = "800 17px Orbitron, sans-serif";
         ctx.fillStyle = "#e2e8f0";
         ctx.fillText(
@@ -14456,7 +14443,7 @@ function renderArena() {
         ctx.font = "900 54px sans-serif";
         ctx.textAlign = "center";
         ctx.fillStyle = "#fef08a";
-        ctx.fillText("👑", 0, -145);
+        ctx.fillText("K", 0, -145);
         ctx.restore();
       } else {
         // THE ACE: Enormous golden card splits into hundreds of smaller cards striking opponent
@@ -14479,7 +14466,7 @@ function renderArena() {
           ctx.fillStyle = "#0f172a";
           ctx.font = "900 46px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("♠", 0, 14);
+          ctx.fillText("A", 0, 14);
           ctx.restore();
         } else {
           const splitP = (progress - 0.35) / 0.65;
@@ -14860,7 +14847,7 @@ function renderArena() {
         ctx.fillStyle = "#fb7185";
         ctx.shadowColor = "#f43f5e";
         ctx.shadowBlur = 24;
-        ctx.fillText(popPhase ? "✦" : "♥", 0, 0);
+        ctx.fillText(popPhase ? "✦" : "+", 0, 0);
         ctx.restore();
       }
     }
@@ -14874,20 +14861,20 @@ function renderArena() {
       const bannerY = (activeCutscene.style === "dune" || activeCutscene.style === "phantom" || activeCutscene.style === "titanium" || activeCutscene.style === "clown" || activeCutscene.style === "necromancer" || activeCutscene.style === "prism") ? 132 : WORLD_HEIGHT / 2 - 40;
       ctx.fillText(activeCutscene.style === "surgeon"
         ? "✦ SURGICAL PRECISION ✦"
-        : (activeCutscene.style === "dune" ? "🔺 PYRAMID TECHNIQUE 🔺"
-        : (activeCutscene.style === "phantom" ? "🌑 ETERNAL NIGHT 🌑"
-        : (activeCutscene.style === "titanium" ? "⚒️ ABSOLUTE FORGE ⚒️"
-        : (activeCutscene.style === "necromancer" ? "💀 ARMY OF THE FORGOTTEN 💀"
-        : (activeCutscene.style === "prism" ? "💎 CRYSTAL EXECUTION 💎"
+        : (activeCutscene.style === "dune" ? "PYRAMID TECHNIQUE"
+        : (activeCutscene.style === "phantom" ? "ETERNAL NIGHT"
+        : (activeCutscene.style === "titanium" ? "ABSOLUTE FORGE"
+        : (activeCutscene.style === "necromancer" ? "ARMY OF THE FORGOTTEN"
+        : (activeCutscene.style === "prism" ? "CRYSTAL EXECUTION"
         : (activeCutscene.style === "clown"
-          ? (activeCutscene.clownChoice === "king" ? "👑 THE KING 👑" : (activeCutscene.clownChoice === "joker" ? "🎪 THE JOKER 🎪" : "♠ THE ACE ♠"))
-          : `⚡ ${activeCutscene.title.toUpperCase()} ⚡`)))))), WORLD_WIDTH / 2, bannerY);
+          ? (activeCutscene.clownChoice === "king" ? "THE KING" : (activeCutscene.clownChoice === "joker" ? "THE JOKER" : "THE ACE"))
+          : `${activeCutscene.title.toUpperCase()}`)))))), WORLD_WIDTH / 2, bannerY);
 
       if (activeCutscene.style === "surgeon") {
         ctx.font = "900 58px sans-serif";
         ctx.fillStyle = "#f8fafc";
         ctx.shadowColor = "#7dd3fc";
-        ctx.fillText(activeCutscene.timer > 1.35 ? "⚕️  🗡️" : "♥", WORLD_WIDTH / 2, WORLD_HEIGHT / 2 + 88);
+        ctx.fillText(activeCutscene.timer > 1.35 ? "+" : "✦", WORLD_WIDTH / 2, WORLD_HEIGHT / 2 + 88);
       }
 
       ctx.font = "700 18px Orbitron, sans-serif";
@@ -14987,7 +14974,7 @@ function renderAdminModalState() {
   const body = document.getElementById("admin-panel-body");
 
   if (badge) {
-    badge.textContent = "ACTIVE ✔";
+    badge.textContent = "ACTIVE";
     badge.style.color = "#86efac";
   }
   if (body) body.style.display = "flex";
@@ -15010,7 +14997,7 @@ function adminAddCoins(amount) {
   persistSave();
   renderMenu();
   renderAdminModalState();
-  showToast(`👑 +${amount} Coins`);
+  showToast(`+${amount} Coins`);
 }
 
 function adminAddBags(amount) {
@@ -15019,7 +15006,7 @@ function adminAddBags(amount) {
   persistSave();
   renderMenu();
   renderAdminModalState();
-  showToast(`👑 +${amount} Bags`);
+  showToast(`+${amount} Bags`);
 }
 
 function adminAddWins(amount) {
@@ -15029,7 +15016,7 @@ function adminAddWins(amount) {
   syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins, activeRoomCode || "", true);
   renderMenu();
   renderAdminModalState();
-  showToast(`👑 +${amount} Wins`);
+  showToast(`+${amount} Wins`);
 }
 
 function adminUnlockEverything() {
@@ -15044,7 +15031,7 @@ function adminUnlockEverything() {
   renderMenu();
   renderAdminModalState();
   playSfx("win");
-  showToast("👑 Everything Unlocked & Maxed Lv.10!");
+  showToast("Everything Unlocked & Maxed Lv.10!");
 }
 
 function adminApplyExactStats() {
@@ -15059,7 +15046,7 @@ function adminApplyExactStats() {
   syncPlayerRecord(currentLogin, saveData.playerName || currentLogin, saveData.wins, activeRoomCode || "", true);
   renderMenu();
   renderAdminModalState();
-  showToast("👑 Account stats updated!");
+  showToast("Account stats updated!");
 }
 
 function adminRenameSelf() {
@@ -15070,21 +15057,21 @@ function adminRenameSelf() {
   persistSave();
   syncPlayerRecord(currentLogin, saveData.playerName, saveData.wins, activeRoomCode || "", true);
   renderMenu();
-  showToast(`👑 Renamed to ${name}`);
+  showToast(`Renamed to ${name}`);
 }
 
 function toggleAdminPower(key) {
   if (!isAdminActive()) return;
   adminPowers[key] = !adminPowers[key];
   updateAdminPowerButtons();
-  showToast(`👑 ${key}: ${adminPowers[key] ? "ON" : "OFF"}`);
+  showToast(`${key}: ${adminPowers[key] ? "ON" : "OFF"}`);
 }
 
 function setAdminBossMorph(val) {
   if (!isAdminActive()) return;
   adminPowers.bossMorph = val || "none";
   updateAdminPowerButtons();
-  showToast(val === "none" ? "👑 Normal Fighter Form" : `👑 Boss Form Selected: ${val.toUpperCase()}`);
+  showToast(val === "none" ? "Normal Fighter Form" : `Boss Form Selected: ${val.toUpperCase()}`);
 }
 
 function adminHealTeam() {
@@ -15098,7 +15085,7 @@ function adminHealTeam() {
     }
   });
   playSfx("heal");
-  showToast("👑 Team Fully Healed!");
+  showToast("Team Fully Healed!");
 }
 
 function adminSpawnAlly() {
@@ -15109,7 +15096,7 @@ function adminSpawnAlly() {
   fighters.push(ally);
   spawnParticles(ally.x, ally.y - 60, "#38bdf8", 28, 250);
   playSfx("teleport");
-  showToast("👑 Spawned Lv.10 Ally!");
+  showToast("Spawned Lv.10 Ally!");
 }
 
 function adminSpawnEnemyBoss() {
@@ -15119,14 +15106,14 @@ function adminSpawnEnemyBoss() {
   fighters.push(boss);
   spawnParticles(boss.x, boss.y - 80, "#f43f5e", 40, 320);
   playSfx("secret");
-  showToast(`👑 Spawned Boss: ${tpl.name}!`);
+  showToast(`Spawned Boss: ${tpl.name}!`);
 }
 
 function adminAddMatchTime(sec) {
   if (!isAdminActive() || !matchActive) { showToast("Start a match first!"); return; }
   matchTimeLeft = Math.max(5, matchTimeLeft + sec);
   updateCombatHud();
-  showToast(`👑 +${sec}s added to match timer`);
+  showToast(`+${sec}s added to match timer`);
 }
 
 function adminKillEnemies() {
@@ -15172,7 +15159,7 @@ async function adminSendAnnouncement() {
     if (res.ok) {
       const data = await res.json();
       applyAnnouncementBanner(data.announcement);
-      showToast(text ? "📢 Announcement broadcasted!" : "Announcement cleared");
+      showToast(text ? "Announcement broadcasted!" : "Announcement cleared");
     }
   } catch (e) {}
 }
@@ -15222,24 +15209,24 @@ function renderAdminPlayersList() {
       <div class="friend-row" style="flex-direction:column; align-items:stretch; gap:8px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <div class="friend-meta">
-            <div style="font-weight:800; color:#f8fafc;">${p.isAdmin ? "👑 " : ""}${safeName} <span style="color:#7dd3fc; font-size:0.8rem;">@${safeUser}</span> ${p.banned ? '<span style="color:#f87171; font-size:0.75rem;">[BANNED]</span>' : ''}</div>
-            <div style="font-size:0.78rem; color:#94a3b8;">🏆 ${Number(p.wins) || 0} wins • 🪙 ${coins.toLocaleString()} coins${p.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}${p.roomCode ? ' • Room: ' + escapeHtml(p.roomCode) : ''}</div>
-            <div style="font-size:0.73rem; color:#cbd5e1; margin-top:2px;">⚔️ Fighters (${owned.length}): <span style="color:#e2e8f0;">${ownedNames || "None"}</span></div>
+            <div style="font-weight:800; color:#f8fafc;">${p.isAdmin ? "[ADMIN] " : ""}${safeName} <span style="color:#7dd3fc; font-size:0.8rem;">@${safeUser}</span> ${p.banned ? '<span style="color:#f87171; font-size:0.75rem;">[BANNED]</span>' : ''}</div>
+            <div style="font-size:0.78rem; color:#94a3b8;">${Number(p.wins) || 0} wins •${coins.toLocaleString()} coins${p.online ? ' • <span style="color:#4ade80;">Online</span>' : ''}${p.roomCode ? ' • Room: ' + escapeHtml(p.roomCode) : ''}</div>
+            <div style="font-size:0.73rem; color:#cbd5e1; margin-top:2px;">Fighters (${owned.length}): <span style="color:#e2e8f0;">${ownedNames || "None"}</span></div>
           </div>
           <div class="friend-actions">
-            <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);" data-adm-u="${safeUser}" onclick="openPlayerProfileModal(this.dataset.admU)" title="View Profile">👤</button>
-            <button class="btn-sm" data-adm-u="${safeUser}" data-adm-w="${Number(p.wins) || 0}" onclick="adminEditPlayerWins(this.dataset.admU, Number(this.dataset.admW) + 50)">+50 🏆</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);" data-adm-u="${safeUser}" onclick="openPlayerProfileModal(this.dataset.admU)" title="View Profile">View</button>
+            <button class="btn-sm" data-adm-u="${safeUser}" data-adm-w="${Number(p.wins) || 0}" onclick="adminEditPlayerWins(this.dataset.admU, Number(this.dataset.admW) + 50)">+50 Wins</button>
             ${!p.isAdmin ? `
               <button class="btn-sm" style="background:${p.banned ? '#16a34a' : '#b45309'};" data-adm-u="${safeUser}" data-adm-ban="${p.banned ? '0' : '1'}" onclick="adminToggleBan(this.dataset.admU, this.dataset.admBan === '1')">${p.banned ? 'Unban' : 'Ban'}</button>
-              <button class="btn-sm" style="background:#7f1d1d;" data-adm-u="${safeUser}" onclick="adminDeletePlayer(this.dataset.admU)">✖</button>
+              <button class="btn-sm" style="background:#7f1d1d;" data-adm-u="${safeUser}" onclick="adminDeletePlayer(this.dataset.admU)">×</button>
             ` : ''}
           </div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding-top:6px; border-top:1px solid rgba(148,163,184,0.18);">
           <div style="display:flex; gap:4px; align-items:center;">
             <input type="number" class="auth-input adm-coin-input" min="1" max="10000000" value="100" style="width:88px; padding:4px 7px; font-size:0.78rem;" />
-            <button class="btn-sm" style="background:linear-gradient(135deg,#16a34a,#15803d); font-size:0.75rem; padding:5px 8px;" data-adm-u="${safeUser}" onclick="adminManagePlayerCoins(this, 'give_coins')">+ Give 🪙</button>
-            <button class="btn-sm" style="background:linear-gradient(135deg,#dc2626,#991b1b); font-size:0.75rem; padding:5px 8px;" data-adm-u="${safeUser}" onclick="adminManagePlayerCoins(this, 'take_coins')">- Pick 🪙</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#16a34a,#15803d); font-size:0.75rem; padding:5px 8px;" data-adm-u="${safeUser}" onclick="adminManagePlayerCoins(this, 'give_coins')">+ Give Coins</button>
+            <button class="btn-sm" style="background:linear-gradient(135deg,#dc2626,#991b1b); font-size:0.75rem; padding:5px 8px;" data-adm-u="${safeUser}" onclick="adminManagePlayerCoins(this, 'take_coins')">- Pick Coins</button>
           </div>
           <div style="display:flex; gap:4px; align-items:center; margin-left:auto;">
             <select class="auth-input adm-fighter-select" style="width:130px; padding:4px 7px; font-size:0.78rem;">${fighterOptionsHtml}</select>
@@ -15358,7 +15345,7 @@ async function adminManagePlayerCoins(btn, action) {
     } else {
       loadAdminPlayers();
     }
-    showToast(action === "give_coins" ? `👑 Gave +${amount} 🪙 to @${username}` : `👑 Picked -${amount} 🪙 from @${username}`);
+    showToast(action === "give_coins" ? `Gave +${amount} Coins to @${username}` : `Picked -${amount} Coins from @${username}`);
   } catch (e) {
     showToast("Network error updating coins");
   }
@@ -15395,7 +15382,7 @@ async function adminManagePlayerFighter(btn, action) {
       loadAdminPlayers();
     }
     const fighterName = t(FIGHTERS[fighterId].nameKey);
-    showToast(action === "give_fighter" ? `👑 Gave ${fighterName} to @${username}` : `👑 Picked ${fighterName} from @${username}`);
+    showToast(action === "give_fighter" ? `Gave ${fighterName} to @${username}` : `Picked ${fighterName} from @${username}`);
   } catch (e) {
     showToast("Network error updating fighter");
   }
