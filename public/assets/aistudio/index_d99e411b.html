@@ -6462,26 +6462,50 @@ function updateReconnectingOverlay() {
   if (exitBtn) exitBtn.style.display = matchActive ? "inline-flex" : "none";
 }
 
+let pingInFlight = false;
+
+async function fetchWithTimeout(url, timeoutMs = 6000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { cache: "no-store", credentials: "same-origin", signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function pingGameServer() {
   if (navigator.onLine === false) {
     serverOnline = false;
-    serverPingFailCount = 2;
+    serverPingFailCount = 3;
     isReconnectingNetwork = true;
     applyNetworkStatusUI();
     return false;
   }
+  if (pingInFlight) return serverOnline;
+  pingInFlight = true;
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch("/api/ping", { cache: "no-store", credentials: "same-origin", signal: controller.signal });
-    clearTimeout(timer);
-    const ct = (res.headers.get("content-type") || "").toLowerCase();
-    let okJson = false;
-    if (res.ok && ct.includes("application/json")) {
-      const data = await res.json().catch(() => null);
-      okJson = Boolean(data && data.ok === true);
+    let reachable = false;
+    try {
+      const res = await fetchWithTimeout("/api/ping", 6000);
+      if (res.ok) {
+        reachable = true;
+      } else if (res.status === 404 || res.status === 405 || res.status === 502 || res.status === 503 || res.status === 504) {
+        // Fallback probe if /api/ping is unavailable behind a proxy or restarting
+        const fallback = await fetchWithTimeout("/api/announcement", 6000).catch(() => null);
+        if (fallback && fallback.ok) {
+          reachable = true;
+        }
+      }
+    } catch (e) {
+      // One more lightweight same-origin check before declaring offline
+      try {
+        const selfRes = await fetchWithTimeout(window.location.pathname || "/", 5000);
+        if (selfRes && selfRes.ok) reachable = true;
+      } catch (e2) {}
     }
-    if (okJson) {
+
+    if (reachable && navigator.onLine !== false) {
       serverPingFailCount = 0;
       const wasDown = !serverOnline || isReconnectingNetwork;
       serverOnline = true;
@@ -6492,14 +6516,17 @@ async function pingGameServer() {
       }
       return true;
     }
-  } catch (e) {}
-  serverPingFailCount += 1;
-  if (serverPingFailCount >= 2 || navigator.onLine === false) {
-    serverOnline = false;
-    isReconnectingNetwork = true;
-    applyNetworkStatusUI();
+
+    serverPingFailCount += 1;
+    if (serverPingFailCount >= 3 || navigator.onLine === false) {
+      serverOnline = false;
+      isReconnectingNetwork = true;
+      applyNetworkStatusUI();
+    }
+    return false;
+  } finally {
+    pingInFlight = false;
   }
-  return false;
 }
 
 function startServerHeartbeat() {
@@ -6507,7 +6534,7 @@ function startServerHeartbeat() {
   void pingGameServer();
   serverHeartbeatTimer = setInterval(() => {
     void pingGameServer();
-  }, 4000);
+  }, 5000);
 }
 
 const PEER_CDNS = [
