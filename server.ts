@@ -1507,8 +1507,6 @@ async function startServer() {
     res.json({invites: list, announcement, adjustments});
   });
 
-  const VALID_ZONE_IDS = new Set(['zone1', 'zone4', 'desert', 'graveyard', 'castle', 'crystal_cave']);
-
   interface MatchQueueEntry {
     ticketId: string;
     username: string;
@@ -1614,9 +1612,9 @@ async function startServer() {
     const fallbackName = username || `Player_${ticketId.slice(-4).toUpperCase()}`;
     const playerName = sanitizeDisplayName(req.body?.playerName, fallbackName);
     const rawFighter = typeof req.body?.fighter === 'string' ? req.body.fighter.trim().toLowerCase() : 'red';
-    const fighter = VALID_FIGHTER_IDS.includes(rawFighter) ? rawFighter : 'red';
+    const fighter = VALID_FIGHTER_SET.has(rawFighter) ? rawFighter : 'red';
     const rawZone = typeof req.body?.zone === 'string' ? req.body.zone.trim().toLowerCase() : 'zone1';
-    const zone = VALID_ZONE_IDS.has(rawZone) ? rawZone : 'zone1';
+    const zone = VALID_ZONE_SET.has(rawZone) ? rawZone : 'zone1';
     const upgrade = Math.max(0, Math.min(10, Math.floor(Number(req.body?.upgrade) || 0)));
     const wins = Math.max(0, Math.min(9_999_999, Math.floor(Number(req.body?.wins) || 0)));
 
@@ -1635,10 +1633,8 @@ async function startServer() {
       return;
     }
 
-    // Find oldest compatible opponent (different ticket, and different username if both logged in)
-    const oppIdx = matchmakingQueue.findIndex(
-      e => e.ticketId !== ticketId && (!username || !e.username || e.username !== username),
-    );
+    // Match oldest waiting opponent with a distinct ticketId (prevents same-tab self-match while allowing multi-device/tab tests)
+    const oppIdx = matchmakingQueue.findIndex(e => e.ticketId !== ticketId);
     if (oppIdx >= 0) {
       const opp = matchmakingQueue.splice(oppIdx, 1)[0];
       const roomCode = generateServerRoomCode();

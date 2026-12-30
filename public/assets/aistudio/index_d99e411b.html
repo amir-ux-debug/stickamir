@@ -2787,11 +2787,30 @@
             <span class="net-badge net-online" id="net-status-badge">Online</span>
           </button>
 
-          <button class="mode-btn" id="mode-random-btn" style="grid-column: span 2; border-color: rgba(74, 222, 128, 0.5);" onclick="selectMode('random')">
+          <button class="mode-btn" id="mode-random-btn" style="grid-column: span 2; border-color: rgba(74, 222, 128, 0.5);" onclick="selectMode('random', true)">
             <svg class="ui-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
             <strong id="lbl-random-mode" style="color:#86efac;">Random Player Online (1v1)</strong>
             <span class="net-badge net-online" id="random-net-badge" style="font-size:0.66rem;">Find Opponent</span>
           </button>
+
+          <div id="random-panel" class="online-box" style="display:none; grid-column: span 2; border-color:rgba(74,222,128,0.55); box-shadow:0 8px 24px rgba(22,163,74,0.18);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span style="font-weight:700; font-size:0.88rem; color:#86efac;">Random Online Matchmaking</span>
+              <span id="random-queue-timer" style="font-family:'Orbitron',sans-serif; font-size:0.78rem; color:#bae6fd;"></span>
+            </div>
+            <div id="random-status-text" style="font-size:0.82rem; color:#cbd5e1; min-height:18px;">Tap Find Random Player to battle someone online.</div>
+            <div id="random-matched-card" class="matched-opp-card" style="display:none;">
+              <img id="random-opp-img" class="matched-opp-avatar" src="../fighters/hydro.jpg" alt="Opponent" referrerpolicy="no-referrer" onerror="this.style.display='none';" />
+              <div style="min-width:0; flex:1;">
+                <div id="random-opp-name" style="font-family:'Orbitron',sans-serif; font-size:0.9rem; font-weight:800; color:#4ade80; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Opponent</div>
+                <div id="random-opp-sub" style="font-size:0.76rem; color:#94a3b8;">Lv.0</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-sm" id="btn-find-random" style="flex:1; background:linear-gradient(135deg,#16a34a,#15803d);" onclick="startRandomMatchmaking()">Find Random Player</button>
+              <button class="btn-sm" id="btn-cancel-random" style="display:none; background:#334155;" onclick="cancelRandomMatchmaking()">Cancel</button>
+            </div>
+          </div>
 
           <button class="mode-btn" id="mode-2v1-btn" onclick="selectMode('2v1')">
             <svg class="ui-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l7 3v6c0 5-3.5 9-7 11-3.5-2-7-6-7-11V5l7-3z"/></svg>
@@ -2845,25 +2864,6 @@
             <button class="btn-sm" id="btn-join-room" onclick="joinOnlineRoom()">Join</button>
           </div>
           <div id="peer-status-text" style="font-size:0.82rem; color:#cbd5e1; min-height:18px;">Idle</div>
-        </div>
-
-        <div id="random-panel" class="online-box" style="display:none; border-color:rgba(74,222,128,0.45);">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <span style="font-weight:700; font-size:0.88rem; color:#86efac;">Random Online Matchmaking</span>
-            <span id="random-queue-timer" style="font-family:'Orbitron',sans-serif; font-size:0.78rem; color:#bae6fd;"></span>
-          </div>
-          <div id="random-status-text" style="font-size:0.82rem; color:#cbd5e1; min-height:18px;">Tap Find Random Player to battle someone online.</div>
-          <div id="random-matched-card" class="matched-opp-card" style="display:none;">
-            <img id="random-opp-img" class="matched-opp-avatar" src="../fighters/hydro.jpg" alt="Opponent" referrerpolicy="no-referrer" onerror="this.style.display='none';" />
-            <div style="min-width:0; flex:1;">
-              <div id="random-opp-name" style="font-family:'Orbitron',sans-serif; font-size:0.9rem; font-weight:800; color:#4ade80; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Opponent</div>
-              <div id="random-opp-sub" style="font-size:0.76rem; color:#94a3b8;">Lv.0</div>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn-sm" id="btn-find-random" style="flex:1; background:linear-gradient(135deg,#16a34a,#15803d);" onclick="startRandomMatchmaking()">Find Random Player</button>
-            <button class="btn-sm" id="btn-cancel-random" style="display:none; background:#334155;" onclick="cancelRandomMatchmaking()">Cancel</button>
-          </div>
         </div>
 
         <div style="margin-top:auto; background:rgba(9,13,26,0.72); border:1px solid rgba(148,163,184,0.16); border-radius:12px; padding:10px; font-size:0.82rem; color:#94a3b8;">
@@ -6282,19 +6282,23 @@ let roomRelaySeq = 0;
 let lastRelayStateSentAt = 0;
 const seenNetEventIds = new Set();
 
-let myMatchTicketId = "";
-try {
-  myMatchTicketId = sessionStorage.getItem("stickman_match_ticket") || "";
-} catch (e) {}
-if (!/^[a-zA-Z0-9_-]{8,64}$/.test(myMatchTicketId)) {
-  myMatchTicketId = "t_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
-  try { sessionStorage.setItem("stickman_match_ticket", myMatchTicketId); } catch (e) {}
-}
+// Always generate a unique per-tab ticketId so duplicated tabs never collide
+let myMatchTicketId = "t_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10) + "_" + Math.floor(Math.random() * 1e5).toString(36);
 let randomMatchStatus = "idle"; // idle | waiting | matched
 let randomMatchPollTimer = null;
 let randomMatchClockTimer = null;
 let randomMatchStartTs = 0;
 let randomMatchRole = "";
+let randomMatchStarting = false;
+
+window.addEventListener("pagehide", () => {
+  if (randomMatchStatus === "waiting" && navigator.sendBeacon) {
+    try {
+      const blob = new Blob([JSON.stringify({ ticketId: myMatchTicketId })], { type: "application/json" });
+      navigator.sendBeacon("/api/matchmaking/cancel", blob);
+    } catch (e) {}
+  }
+});
 
 function isOnlinePvpMode(mode) {
   return mode === "online" || mode === "random";
@@ -6510,7 +6514,7 @@ function updateNetworkStatus() {
 window.addEventListener("online", updateNetworkStatus);
 window.addEventListener("offline", updateNetworkStatus);
 
-function selectMode(mode) {
+function selectMode(mode, autoStartRandom = false) {
   if (mode !== "random" && randomMatchStatus === "waiting") {
     void cancelRandomMatchmaking();
   }
@@ -6536,7 +6540,18 @@ function selectMode(mode) {
   const onlinePanel = document.getElementById("online-panel");
   if (onlinePanel) onlinePanel.style.display = showRoom ? "flex" : "none";
   const randomPanel = document.getElementById("random-panel");
-  if (randomPanel) randomPanel.style.display = mode === "random" ? "flex" : "none";
+  if (randomPanel) {
+    randomPanel.style.display = mode === "random" ? "flex" : "none";
+    if (mode === "random") {
+      updateRandomMatchUI();
+      if (autoStartRandom && randomMatchStatus === "idle") {
+        void startRandomMatchmaking();
+      }
+      setTimeout(() => {
+        try { randomPanel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+      }, 40);
+    }
+  }
   if (showRoom && !isOnlineConnected) {
     document.getElementById("peer-status-text").textContent = t("peerIdle");
   }
@@ -6663,7 +6678,8 @@ function updateRandomMatchUI() {
     if (oppName) oppName.textContent = remotePlayerName || (remoteUsername ? "@" + remoteUsername : t(fCfg.nameKey));
     if (oppSub) {
       const tag = remoteUsername ? `@${remoteUsername} • ` : "";
-      oppSub.textContent = `${tag}${t(fCfg.nameKey)} Lv.${remoteUpgradeLv} • ${remoteWins} wins`;
+      const codeTag = activeRoomCode ? ` • Room ${activeRoomCode}` : "";
+      oppSub.textContent = `${tag}${t(fCfg.nameKey)} Lv.${remoteUpgradeLv} • ${remoteWins} wins${codeTag}`;
     }
     if (statusEl) {
       const label = remotePlayerName || (remoteUsername ? "@" + remoteUsername : "Opponent");
@@ -6769,87 +6785,107 @@ async function handleRandomMatchFound(assign) {
 }
 
 async function startRandomMatchmaking() {
-  if (navigator.onLine === false || !serverOnline) {
-    isReconnectingNetwork = true;
-    updateReconnectingOverlay();
-    return;
-  }
-  stopRandomMatchTimers();
-  if (randomMatchStatus === "matched") {
-    await cancelRandomMatchmaking();
-  }
-  randomMatchStatus = "waiting";
-  randomMatchStartTs = Date.now();
+  if (randomMatchStarting || randomMatchStatus === "waiting") return;
+  randomMatchStarting = true;
   const statusEl = document.getElementById("random-status-text");
-  if (statusEl) statusEl.textContent = "Searching for random player online...";
-  updateRandomMatchUI();
-
-  const timerEl = document.getElementById("random-queue-timer");
-  randomMatchClockTimer = setInterval(() => {
-    if (!timerEl || randomMatchStatus !== "waiting") return;
-    const sec = Math.max(0, Math.floor((Date.now() - randomMatchStartTs) / 1000));
-    timerEl.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
-  }, 500);
-
-  const myDisplayName = (saveData.playerName || currentLogin || `Player_${myMatchTicketId.slice(-4).toUpperCase()}`).slice(0, 24);
   try {
-    const res = await fetch("/api/matchmaking/join", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ticketId: myMatchTicketId,
-        username: currentLogin || "",
-        playerName: myDisplayName,
-        fighter: selectedFighter,
-        upgrade: saveData.upgrades[selectedFighter] || 0,
-        wins: Number(saveData.wins) || 0,
-        zone: selectedZone
-      })
-    });
-    if (!res.ok) throw new Error("matchmaking error");
-    const data = await res.json();
-    if (data.status === "matched") {
-      await handleRandomMatchFound(data);
+    if (navigator.onLine === false) {
+      isReconnectingNetwork = true;
+      applyNetworkStatusUI();
+      if (statusEl) statusEl.textContent = "Reconnecting.... Please check your internet.";
       return;
     }
-    if (statusEl) {
-      statusEl.textContent = `Searching for random player... (${Math.max(1, Number(data.queueCount) || 1)} in queue)`;
+    if (!serverOnline) {
+      if (statusEl) statusEl.textContent = "Connecting to server...";
+      const ok = await pingGameServer();
+      if (!ok) {
+        if (statusEl) statusEl.textContent = "Reconnecting.... Could not reach server. Tap Find Random Player to retry.";
+        return;
+      }
     }
-  } catch (e) {
-    isReconnectingNetwork = true;
-    applyNetworkStatusUI();
-  }
+    stopRandomMatchTimers();
+    if (randomMatchStatus === "matched") {
+      await cancelRandomMatchmaking();
+    }
+    randomMatchStatus = "waiting";
+    randomMatchStartTs = Date.now();
+    if (statusEl) statusEl.textContent = "Searching for random player online...";
+    updateRandomMatchUI();
 
-  randomMatchPollTimer = setInterval(async () => {
-    if (randomMatchStatus !== "waiting") { stopRandomMatchTimers(); return; }
+    const timerEl = document.getElementById("random-queue-timer");
+    if (timerEl) timerEl.textContent = "0:00";
+    randomMatchClockTimer = setInterval(() => {
+      if (!timerEl || randomMatchStatus !== "waiting") return;
+      const sec = Math.max(0, Math.floor((Date.now() - randomMatchStartTs) / 1000));
+      timerEl.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+    }, 500);
+
+    const myDisplayName = (saveData.playerName || currentLogin || `Player_${myMatchTicketId.slice(-4).toUpperCase()}`).slice(0, 24);
+    const joinPayload = {
+      ticketId: myMatchTicketId,
+      username: currentLogin || "",
+      playerName: myDisplayName,
+      fighter: selectedFighter,
+      upgrade: saveData.upgrades[selectedFighter] || 0,
+      wins: Number(saveData.wins) || 0,
+      zone: selectedZone
+    };
+
     try {
-      const res = await fetch(`/api/matchmaking/status?ticketId=${encodeURIComponent(myMatchTicketId)}`, { cache: "no-store" });
-      if (!res.ok) return;
+      const res = await fetch("/api/matchmaking/join", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(joinPayload)
+      });
+      if (!res.ok) throw new Error("Matchmaking HTTP " + res.status);
       const data = await res.json();
       if (data.status === "matched") {
         await handleRandomMatchFound(data);
-      } else if (data.status === "waiting") {
-        if (statusEl) {
-          statusEl.textContent = `Searching for random player... (${Math.max(1, Number(data.queueCount) || 1)} in queue)`;
-        }
-      } else if (data.status === "idle") {
-        // Re-enqueue seamlessly if server restarted
-        void fetch("/api/matchmaking/join", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ticketId: myMatchTicketId,
-            username: currentLogin || "",
-            playerName: myDisplayName,
-            fighter: selectedFighter,
-            upgrade: saveData.upgrades[selectedFighter] || 0,
-            wins: Number(saveData.wins) || 0,
-            zone: selectedZone
-          })
-        }).catch(() => {});
+        return;
       }
-    } catch (e) {}
-  }, 1100);
+      if (statusEl) {
+        statusEl.textContent = `Searching for random player... (${Math.max(1, Number(data.queueCount) || 1)} in queue)`;
+      }
+    } catch (e) {
+      stopRandomMatchTimers();
+      randomMatchStatus = "idle";
+      updateRandomMatchUI();
+      if (statusEl) statusEl.textContent = "Could not join matchmaking. Tap Find Random Player to try again.";
+      void pingGameServer();
+      return;
+    }
+
+    randomMatchPollTimer = setInterval(async () => {
+      if (randomMatchStatus !== "waiting") { stopRandomMatchTimers(); return; }
+      try {
+        const res = await fetch(`/api/matchmaking/status?ticketId=${encodeURIComponent(myMatchTicketId)}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.status === "matched") {
+          await handleRandomMatchFound(data);
+        } else if (data.status === "waiting") {
+          if (statusEl) {
+            statusEl.textContent = `Searching for random player... (${Math.max(1, Number(data.queueCount) || 1)} in queue)`;
+          }
+        } else if (data.status === "idle") {
+          // Re-enqueue seamlessly if server restarted, and handle an immediate match response
+          const reRes = await fetch("/api/matchmaking/join", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...joinPayload, fighter: selectedFighter, zone: selectedZone, upgrade: saveData.upgrades[selectedFighter] || 0 })
+          });
+          if (reRes.ok) {
+            const reData = await reRes.json();
+            if (reData.status === "matched") {
+              await handleRandomMatchFound(reData);
+            }
+          }
+        }
+      } catch (e) {}
+    }, 1000);
+  } finally {
+    randomMatchStarting = false;
+  }
 }
 
 function setupBroadcastFallback(code) {
@@ -7044,10 +7080,13 @@ function setupPeerConnection(conn) {
   conn.on("close", () => {
     peerConns = peerConns.filter(c => c !== conn);
     if (peerConns.length === 0) {
+      // Do not freeze the match if HTTP room relay is still delivering opponent packets
+      const relayRecentlyAlive = Boolean(activeRoomCode && lastPeerPacketAt > 0 && Date.now() - lastPeerPacketAt < 4800);
       if (matchActive && isOnlinePvpActive()) {
-        // Keep match alive and show "Reconnecting...." while relay/peer reconnects
-        isReconnectingPeer = true;
-        updateReconnectingOverlay();
+        if (!relayRecentlyAlive) {
+          isReconnectingPeer = true;
+          updateReconnectingOverlay();
+        }
       } else {
         isOnlineConnected = Boolean(activeRoomCode && randomMatchStatus === "matched");
         const peerTxt = document.getElementById("peer-status-text");
@@ -7389,8 +7428,16 @@ function renderMenu() {
       }
       selectedZone = z.id;
       renderMenu();
-      if (isOnlineConnected) {
-        sendPeerPacket({ type: "hello", fighter: selectedFighter, upgrade: saveData.upgrades[selectedFighter] || 0, zone: selectedZone });
+      if (isOnlineConnected || activeRoomCode) {
+        sendPeerPacket({
+          type: "hello",
+          fighter: selectedFighter,
+          upgrade: saveData.upgrades[selectedFighter] || 0,
+          zone: selectedZone,
+          playerName: saveData.playerName || currentLogin || "Player",
+          username: currentLogin || "",
+          wins: Number(saveData.wins) || 0
+        });
       }
     };
     zonesEl.appendChild(card);
@@ -7450,8 +7497,16 @@ function renderMenu() {
       if (!unlocked) return;
       selectedFighter = f.id;
       renderMenu();
-      if (isOnlineConnected) {
-        sendPeerPacket({ type: "hello", fighter: selectedFighter, upgrade: saveData.upgrades[selectedFighter] || 0, zone: selectedZone });
+      if (isOnlineConnected || activeRoomCode) {
+        sendPeerPacket({
+          type: "hello",
+          fighter: selectedFighter,
+          upgrade: saveData.upgrades[selectedFighter] || 0,
+          zone: selectedZone,
+          playerName: saveData.playerName || currentLogin || "Player",
+          username: currentLogin || "",
+          wins: Number(saveData.wins) || 0
+        });
       }
     };
 
@@ -8444,8 +8499,8 @@ function goToMatchSetup(mode) {
   document.getElementById("home-menu-screen").style.display = "none";
   document.getElementById("arena-screen").style.display = "none";
   document.getElementById("menu-screen").style.display = "flex";
-  selectMode(mode);
   renderMenu();
+  selectMode(mode, mode === "random");
 }
 
 let editingProfileAvatar = null;
@@ -9983,7 +10038,7 @@ function triggerPlayerAction(act) {
   if (!matchActive || !fighters[0] || activeCutscene) return;
   const target = getNearestOpponent(fighters[0]) || fighters[1];
   executeFighterAction(fighters[0], target, act);
-  if (matchMode === "online") {
+  if (isOnlinePvpActive()) {
     sendPeerPacket({ type: "action", action: act });
   }
 }
@@ -11105,7 +11160,7 @@ function selectClownFinalCard(choice, fromRemote = false) {
   const actor = fighters[activeCutscene.actorSlot];
   if (actor) actor.clownLastCard = clean.toUpperCase();
   playSfx("secret");
-  if (matchMode === "online" && !fromRemote) {
+  if (isOnlinePvpActive() && !fromRemote) {
     sendPeerPacket({ type: "clownPick", choice: clean });
   }
 }
