@@ -6467,9 +6467,32 @@ let randomMatchClockTimer = null;
 let randomMatchStartTs = 0;
 let randomMatchRole = "";
 let randomMatchStarting = false;
+let apiMatchmakingUnavailable = false;
+let apiRelayUnavailable = false;
+let mmFallbackPeer = null;
+let mmFallbackChannel = null;
+let mmFallbackSeekTimer = null;
+let mmFallbackRetryTimer = null;
+let mmFallbackGen = 0;
+const MM_FALLBACK_SLOTS = 8;
+
+function cleanupPeerFallbackMatchmaking() {
+  mmFallbackGen += 1;
+  if (mmFallbackSeekTimer) { clearInterval(mmFallbackSeekTimer); mmFallbackSeekTimer = null; }
+  if (mmFallbackRetryTimer) { clearTimeout(mmFallbackRetryTimer); mmFallbackRetryTimer = null; }
+  if (mmFallbackChannel) {
+    try { mmFallbackChannel.close(); } catch (e) {}
+    mmFallbackChannel = null;
+  }
+  if (mmFallbackPeer) {
+    try { mmFallbackPeer.destroy(); } catch (e) {}
+    mmFallbackPeer = null;
+  }
+}
 
 window.addEventListener("pagehide", () => {
-  if (randomMatchStatus === "waiting" && navigator.sendBeacon) {
+  cleanupPeerFallbackMatchmaking();
+  if (randomMatchStatus === "waiting" && !apiMatchmakingUnavailable && navigator.sendBeacon) {
     try {
       const blob = new Blob([JSON.stringify({ ticketId: myMatchTicketId })], { type: "application/json" });
       navigator.sendBeacon("/api/matchmaking/cancel", blob);
@@ -6811,16 +6834,27 @@ function stopRoomRelay() {
 
 function startRoomRelay(code) {
   stopRoomRelay();
-  if (!code) return;
+  if (!code || apiRelayUnavailable) return;
   const cleanCode = String(code).trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (cleanCode.length < 4) return;
   roomRelaySeq = 0;
   const pollOnce = async () => {
-    if (!activeRoomCode || activeRoomCode !== cleanCode) return;
+    if (!activeRoomCode || activeRoomCode !== cleanCode || apiRelayUnavailable) return;
     if (navigator.onLine === false) return;
     try {
       const res = await fetch(`/api/rooms/${encodeURIComponent(cleanCode)}/poll?from=${encodeURIComponent(myMatchTicketId)}&since=${roomRelaySeq}`, { cache: "no-store" });
+      if (res.status === 404 || res.status === 405 || res.status === 501) {
+        apiRelayUnavailable = true;
+        stopRoomRelay();
+        return;
+      }
       if (!res.ok) return;
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (!ct.includes("application/json")) {
+        apiRelayUnavailable = true;
+        stopRoomRelay();
+        return;
+      }
       const data = await res.json();
       if (typeof data.seq === "number" && data.seq > roomRelaySeq) {
         roomRelaySeq = data.seq;
@@ -6914,19 +6948,25 @@ function updateRandomMatchUI() {
 function stopRandomMatchTimers() {
   if (randomMatchPollTimer) { clearInterval(randomMatchPollTimer); randomMatchPollTimer = null; }
   if (randomMatchClockTimer) { clearInterval(randomMatchClockTimer); randomMatchClockTimer = null; }
+  cleanupPeerFallbackMatchmaking();
 }
 
 async function cancelRandomMatchmaking() {
   stopRandomMatchTimers();
   randomMatchStatus = "idle";
   randomMatchRole = "";
-  try {
-    await fetch("/api/matchmaking/cancel", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ticketId: myMatchTicketId })
-    });
-  } catch (e) {}
+  if (!apiMatchmakingUnavailable) {
+    try {
+      const res = await fetch("/api/matchmaking/cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticketId: myMatchTicketId })
+      });
+      if (res.status === 404 || res.status === 405 || res.status === 501) {
+        apiMatchmakingUnavailable = true;
+      }
+    } catch (e) {}
+  }
   cleanupPeer();
   activeRoomCode = "";
   remotePlayerName = "";
@@ -6967,25 +7007,42 @@ async function handleRandomMatchFound(assign) {
     wins: Number(saveData.wins) || 0
   });
 
-  // Also try direct PeerJS connection for lowest latency
+  // Also establish direct PeerJS connection for lowest latency (and full static-host support)
   void (async () => {
     const loaded = await ensurePeerJsLoaded();
     if (!loaded || !activeRoomCode || activeRoomCode !== assign.roomCode) return;
+    const matchRoom = assign.roomCode;
     try {
       if (isOnlineHost) {
-        peer = new Peer("animvs-" + assign.roomCode, PEER_RTC_CONFIG);
+        peer = new Peer("animvs-" + matchRoom, PEER_RTC_CONFIG);
         peer.on("connection", conn => {
           peerConn = conn;
           peerConns.push(conn);
           setupPeerConnection(conn);
         });
+        peer.on("error", () => {});
       } else {
         peer = new Peer(PEER_RTC_CONFIG);
+        let connectAttempts = 0;
+        const tryConnectHost = () => {
+          if (!peer || !activeRoomCode || activeRoomCode !== matchRoom) return;
+          if (peerConn && peerConn.open) return;
+          connectAttempts += 1;
+          try {
+            const conn = peer.connect("animvs-" + matchRoom, { reliable: true });
+            peerConn = conn;
+            peerConns = [conn];
+            setupPeerConnection(conn);
+          } catch (e) {}
+        };
         peer.on("open", () => {
-          if (!activeRoomCode || activeRoomCode !== assign.roomCode) return;
-          peerConn = peer.connect("animvs-" + assign.roomCode, { reliable: true });
-          peerConns = [peerConn];
-          setupPeerConnection(peerConn);
+          if (!activeRoomCode || activeRoomCode !== matchRoom) return;
+          setTimeout(tryConnectHost, 350);
+        });
+        peer.on("error", err => {
+          if (err && err.type === "peer-unavailable" && connectAttempts < 6 && activeRoomCode === matchRoom) {
+            setTimeout(tryConnectHost, 850);
+          }
         });
       }
     } catch (e) {}
@@ -6994,6 +7051,219 @@ async function handleRandomMatchFound(assign) {
   try { renderMenu(); } catch (e) {}
   updateRandomMatchUI();
   showToast(`Matched vs ${remotePlayerName}!`);
+}
+
+function finalizeFallbackMatch(myGen, assign) {
+  if (myGen !== mmFallbackGen || randomMatchStatus !== "waiting") return;
+  cleanupPeerFallbackMatchmaking();
+  void handleRandomMatchFound(assign).catch(() => {
+    stopRandomMatchTimers();
+    randomMatchStatus = "idle";
+    updateRandomMatchUI();
+  });
+}
+
+async function startPeerFallbackMatchmaking(joinPayload, statusEl) {
+  cleanupPeerFallbackMatchmaking();
+  const myGen = mmFallbackGen;
+  const myInfo = {
+    ticketId: joinPayload.ticketId,
+    username: joinPayload.username || "",
+    playerName: joinPayload.playerName || "Player",
+    fighter: joinPayload.fighter || "red",
+    upgrade: Number(joinPayload.upgrade) || 0,
+    wins: Number(joinPayload.wins) || 0,
+    zone: joinPayload.zone || "zone1"
+  };
+
+  if (statusEl) {
+    statusEl.textContent = "Searching for random player online...";
+  }
+
+  // Same-browser tab matching via BroadcastChannel
+  if (typeof BroadcastChannel !== "undefined") {
+    try {
+      const ch = new BroadcastChannel("stickman-arena-mm-local-v1");
+      mmFallbackChannel = ch;
+      const sendSeek = () => {
+        if (myGen !== mmFallbackGen || randomMatchStatus !== "waiting") return;
+        try { ch.postMessage({ type: "mm_bc_seek", ...myInfo }); } catch (e) {}
+      };
+      ch.onmessage = ev => {
+        if (myGen !== mmFallbackGen || randomMatchStatus !== "waiting") return;
+        const msg = ev && ev.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "mm_bc_seek" && msg.ticketId && msg.ticketId !== myInfo.ticketId) {
+          // Deterministic host election avoids double-accept collisions
+          if (String(myInfo.ticketId) > String(msg.ticketId)) {
+            const roomCode = generateRoomCode();
+            const chosenZone = (msg.zone && ZONES[msg.zone]) ? msg.zone : (ZONES[myInfo.zone] ? myInfo.zone : "zone1");
+            try {
+              ch.postMessage({
+                type: "mm_bc_accept",
+                toTicket: msg.ticketId,
+                roomCode,
+                zone: chosenZone,
+                opponent: myInfo
+              });
+            } catch (e) {}
+            finalizeFallbackMatch(myGen, {
+              status: "matched",
+              role: "host",
+              roomCode,
+              zone: chosenZone,
+              opponent: msg
+            });
+          }
+        } else if (msg.type === "mm_bc_accept" && msg.toTicket === myInfo.ticketId && msg.roomCode) {
+          finalizeFallbackMatch(myGen, {
+            status: "matched",
+            role: "guest",
+            roomCode: msg.roomCode,
+            zone: msg.zone || myInfo.zone,
+            opponent: msg.opponent || {}
+          });
+        }
+      };
+      sendSeek();
+      mmFallbackSeekTimer = setInterval(sendSeek, 1800);
+    } catch (e) {}
+  }
+
+  const loaded = await ensurePeerJsLoaded();
+  if (myGen !== mmFallbackGen || randomMatchStatus !== "waiting") return;
+  if (!loaded) {
+    if (statusEl) statusEl.textContent = "Searching nearby tabs... (Direct online server unavailable)";
+    return;
+  }
+
+  const trySlot = slotIdx => {
+    if (myGen !== mmFallbackGen || randomMatchStatus !== "waiting") return;
+    if (slotIdx >= MM_FALLBACK_SLOTS) {
+      mmFallbackRetryTimer = setTimeout(() => trySlot(0), 2200 + Math.floor(Math.random() * 800));
+      return;
+    }
+    const slotId = "stickman-arena-mm-v1-" + slotIdx;
+    let settled = false;
+    let hostPeer = null;
+    try {
+      hostPeer = new Peer(slotId, PEER_RTC_CONFIG);
+      mmFallbackPeer = hostPeer;
+    } catch (e) {
+      trySlot(slotIdx + 1);
+      return;
+    }
+
+    let matchedAsHost = false;
+    hostPeer.on("open", () => {
+      if (myGen !== mmFallbackGen || randomMatchStatus !== "waiting") {
+        try { hostPeer.destroy(); } catch (e) {}
+        return;
+      }
+      if (statusEl) statusEl.textContent = "Searching for random player online...";
+    });
+
+    hostPeer.on("connection", conn => {
+      if (matchedAsHost || myGen !== mmFallbackGen || randomMatchStatus !== "waiting") {
+        try { conn.close(); } catch (e) {}
+        return;
+      }
+      conn.on("data", data => {
+        if (matchedAsHost || myGen !== mmFallbackGen || randomMatchStatus !== "waiting") return;
+        if (!data || data.type !== "mm_challenge" || !data.ticketId || data.ticketId === myInfo.ticketId) return;
+        matchedAsHost = true;
+        const roomCode = generateRoomCode();
+        const chosenZone = (data.zone && ZONES[data.zone]) ? data.zone : (ZONES[myInfo.zone] ? myInfo.zone : "zone1");
+        try {
+          conn.send({
+            type: "mm_accept",
+            roomCode,
+            zone: chosenZone,
+            opponent: myInfo
+          });
+        } catch (e) {}
+        setTimeout(() => {
+          finalizeFallbackMatch(myGen, {
+            status: "matched",
+            role: "host",
+            roomCode,
+            zone: chosenZone,
+            opponent: data
+          });
+        }, 250);
+      });
+    });
+
+    hostPeer.on("error", err => {
+      if (settled || myGen !== mmFallbackGen || randomMatchStatus !== "waiting") return;
+      settled = true;
+      try { hostPeer.destroy(); } catch (e) {}
+      if (mmFallbackPeer === hostPeer) mmFallbackPeer = null;
+
+      if (err && err.type === "unavailable-id") {
+        // Another player is waiting in this slot: challenge them!
+        let tempPeer = null;
+        let challengeDone = false;
+        let challengeTimer = null;
+        const advanceNext = () => {
+          if (challengeDone) return;
+          challengeDone = true;
+          if (challengeTimer) { clearTimeout(challengeTimer); challengeTimer = null; }
+          if (tempPeer) { try { tempPeer.destroy(); } catch (e) {} }
+          if (mmFallbackPeer === tempPeer) mmFallbackPeer = null;
+          if (myGen === mmFallbackGen && randomMatchStatus === "waiting") {
+            trySlot(slotIdx + 1);
+          }
+        };
+        try {
+          tempPeer = new Peer(PEER_RTC_CONFIG);
+          mmFallbackPeer = tempPeer;
+        } catch (e) {
+          trySlot(slotIdx + 1);
+          return;
+        }
+        challengeTimer = setTimeout(advanceNext, 3400);
+        tempPeer.on("open", () => {
+          if (challengeDone || myGen !== mmFallbackGen || randomMatchStatus !== "waiting") {
+            advanceNext();
+            return;
+          }
+          try {
+            const conn = tempPeer.connect(slotId, { reliable: true });
+            conn.on("open", () => {
+              if (challengeDone || myGen !== mmFallbackGen || randomMatchStatus !== "waiting") return;
+              try { conn.send({ type: "mm_challenge", ...myInfo }); } catch (e) { advanceNext(); }
+            });
+            conn.on("data", data => {
+              if (challengeDone || myGen !== mmFallbackGen || randomMatchStatus !== "waiting") return;
+              if (data && data.type === "mm_accept" && data.roomCode) {
+                challengeDone = true;
+                if (challengeTimer) { clearTimeout(challengeTimer); challengeTimer = null; }
+                finalizeFallbackMatch(myGen, {
+                  status: "matched",
+                  role: "guest",
+                  roomCode: data.roomCode,
+                  zone: data.zone || myInfo.zone,
+                  opponent: data.opponent || {}
+                });
+              }
+            });
+            conn.on("close", () => {
+              setTimeout(advanceNext, 120);
+            });
+            conn.on("error", advanceNext);
+          } catch (e) {
+            advanceNext();
+          }
+        });
+        tempPeer.on("error", advanceNext);
+      } else {
+        mmFallbackRetryTimer = setTimeout(() => trySlot(slotIdx + 1), 600);
+      }
+    });
+  };
+
+  trySlot(0);
 }
 
 async function startRandomMatchmaking() {
@@ -7044,39 +7314,55 @@ async function startRandomMatchmaking() {
       zone: selectedZone || "zone1"
     };
 
+    if (apiMatchmakingUnavailable) {
+      await startPeerFallbackMatchmaking(joinPayload, statusEl);
+      return;
+    }
+
     let joinData = null;
+    let shouldUseFallback = false;
     try {
       const { res, data, isJson } = await postJsonWithRetry("/api/matchmaking/join", joinPayload, true);
       if (!res.ok) {
         const srvMsg = isJson && data && typeof data.error === "string" ? data.error : "";
-        const err = new Error(srvMsg || `HTTP ${res.status}`);
-        err._httpStatus = res.status;
-        err._hasServerMsg = Boolean(srvMsg);
-        throw err;
+        if (res.status === 405 || res.status === 404 || res.status === 501 || !isJson) {
+          apiMatchmakingUnavailable = true;
+          apiRelayUnavailable = true;
+          shouldUseFallback = true;
+        } else {
+          const err = new Error(srvMsg || `HTTP ${res.status}`);
+          err._httpStatus = res.status;
+          err._hasServerMsg = Boolean(srvMsg);
+          throw err;
+        }
+      } else if (!isJson || !data) {
+        apiMatchmakingUnavailable = true;
+        apiRelayUnavailable = true;
+        shouldUseFallback = true;
+      } else {
+        joinData = data;
       }
-      if (!isJson || !data) {
-        const err = new Error("Matchmaking server unavailable. Refresh the page and try again.");
-        err._isNonJson = true;
-        throw err;
-      }
-      joinData = data;
     } catch (e) {
       console.warn("[matchmaking] join failed:", e);
-      stopRandomMatchTimers();
-      randomMatchStatus = "idle";
-      updateRandomMatchUI();
-      if (statusEl) {
-        if (e && e._isNonJson) {
-          statusEl.textContent = "Matchmaking server unavailable. Please refresh the page and try again.";
-        } else if (e && e._httpStatus) {
+      if (!e || !e._httpStatus || e._httpStatus >= 500) {
+        shouldUseFallback = true;
+      } else {
+        stopRandomMatchTimers();
+        randomMatchStatus = "idle";
+        updateRandomMatchUI();
+        if (statusEl) {
           statusEl.textContent = e._hasServerMsg
             ? `${e.message}. Tap Find Random Player to try again.`
             : `Could not join matchmaking (HTTP ${e._httpStatus}). Tap Find Random Player to try again.`;
-        } else {
-          statusEl.textContent = "Could not reach matchmaking server. Tap Find Random Player to try again.";
         }
+        void pingGameServer();
+        return;
       }
-      void pingGameServer();
+    }
+
+    if (shouldUseFallback) {
+      console.warn("[matchmaking] server API unavailable, switching to direct P2P matchmaking");
+      await startPeerFallbackMatchmaking(joinPayload, statusEl);
       return;
     }
 
@@ -7434,7 +7720,7 @@ function sendPeerPacket(obj) {
   if (bcChannel) {
     try { bcChannel.postMessage({ ...pkt, _senderHost: isOnlineHost }); } catch (e) {}
   }
-  if (activeRoomCode && navigator.onLine !== false) {
+  if (activeRoomCode && !apiRelayUnavailable && navigator.onLine !== false) {
     const now = Date.now();
     if (pkt.type === "state" && now - lastRelayStateSentAt < 120) return;
     if (pkt.type === "state") lastRelayStateSentAt = now;
@@ -7442,6 +7728,11 @@ function sendPeerPacket(obj) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ from: myMatchTicketId, data: pkt })
+    }).then(res => {
+      if (res && (res.status === 404 || res.status === 405 || res.status === 501)) {
+        apiRelayUnavailable = true;
+        stopRoomRelay();
+      }
     }).catch(() => {});
   }
 }
