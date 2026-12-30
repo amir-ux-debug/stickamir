@@ -4695,47 +4695,99 @@ async function loadFirestoreProfile() {
 }
 
 async function listFirestorePlayers() {
+  let out = [];
+  window._lastFirestoreListError = "";
+  const mergeList = (items) => {
+    if (!Array.isArray(items) || items.length === 0) return;
+    const byKey = new Map();
+    out.forEach(p => {
+      const k = sanitizeUserKey(p.username) || String(p.uid || "");
+      if (k) byKey.set(k, p);
+    });
+    items.forEach(p => {
+      const k = sanitizeUserKey(p.username) || String(p.uid || "");
+      if (!k) return;
+      const prev = byKey.get(k);
+      if (!prev) {
+        byKey.set(k, p);
+      } else {
+        byKey.set(k, {
+          ...prev,
+          ...p,
+          coins: Math.max(Number(prev.coins) || 0, Number(p.coins) || 0),
+          bags: Math.max(Number(prev.bags) || 0, Number(p.bags) || 0),
+          wins: Math.max(Number(prev.wins) || 0, Number(p.wins) || 0),
+          losses: Math.max(Number(prev.losses) || 0, Number(p.losses) || 0),
+          lastSeen: Math.max(Number(prev.lastSeen) || 0, Number(p.lastSeen) || 0)
+        });
+      }
+    });
+    out = Array.from(byKey.values());
+  };
+
   try {
     const parentBridge = getParentFirebaseBridge();
     if (parentBridge && typeof parentBridge.listAllPlayersFromFirestore === "function") {
-      const list = await parentBridge.listAllPlayersFromFirestore();
-      return Array.isArray(list) ? list : [];
+      try {
+        const list = await parentBridge.listAllPlayersFromFirestore();
+        mergeList(list);
+      } catch (e) {
+        window._lastFirestoreListError = e && e.message ? String(e.message) : "Firestore list failed";
+      }
     }
-    if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.auth.currentUser && preloadedGoogleSdk.fs) {
+    if (out.length === 0 && preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.auth.currentUser && preloadedGoogleSdk.fs) {
       const user = preloadedGoogleSdk.auth.currentUser;
       const fs = preloadedGoogleSdk.fs;
       const isFsAdmin = Boolean(user.emailVerified) && String(user.email || "").toLowerCase() === "azamatovamiralibek2013@gmail.com";
-      const colName = isFsAdmin ? "users" : "publicPlayers";
-      const snap = await fs.getDocs(fs.query(fs.collection(fs.db, colName), fs.limit(200)));
-      return snap.docs.map(d => {
-        const data = d.data();
-        const createdAt = data.createdAt && typeof data.createdAt.toMillis === "function" ? data.createdAt.toMillis() : 0;
-        const updatedAt = data.updatedAt && typeof data.updatedAt.toMillis === "function" ? data.updatedAt.toMillis() : createdAt;
-        return {
-          username: sanitizeUserKey(data.username || ""),
-          playerName: String(data.playerName || data.username || ""),
-          avatarFighter: String(data.avatarFighter || "red"),
-          bio: String(data.bio || ""),
-          wins: Number(data.wins) || 0,
-          losses: Number(data.losses) || 0,
-          matchesPlayed: Number(data.matchesPlayed) || 0,
-          coins: isFsAdmin ? Number(data.coins) || 0 : 0,
-          bags: isFsAdmin ? Number(data.bags) || 0 : 0,
-          unlockedFighters: Array.isArray(data.unlockedFighters) ? data.unlockedFighters : ["red"],
-          createdAt,
-          updatedAt,
-          lastSeen: updatedAt,
-          authType: "google",
-          source: "firestore"
-        };
-      });
+      const cols = isFsAdmin
+        ? [{ name: "users", adminCol: true }, { name: "publicPlayers", adminCol: false }]
+        : [{ name: "publicPlayers", adminCol: false }];
+      for (const col of cols) {
+        try {
+          const snap = await fs.getDocs(fs.query(fs.collection(fs.db, col.name), fs.limit(200)));
+          const mapped = snap.docs.map(d => {
+            const data = d.data();
+            const createdAt = data.createdAt && typeof data.createdAt.toMillis === "function" ? data.createdAt.toMillis() : 0;
+            const updatedAt = data.updatedAt && typeof data.updatedAt.toMillis === "function" ? data.updatedAt.toMillis() : createdAt;
+            return {
+              username: sanitizeUserKey(data.username || ""),
+              playerName: String(data.playerName || data.username || ""),
+              avatarFighter: String(data.avatarFighter || "red"),
+              bio: String(data.bio || ""),
+              wins: Number(data.wins) || 0,
+              losses: Number(data.losses) || 0,
+              matchesPlayed: Number(data.matchesPlayed) || 0,
+              coins: col.adminCol ? Number(data.coins) || 0 : 0,
+              bags: col.adminCol ? Number(data.bags) || 0 : 0,
+              unlockedFighters: Array.isArray(data.unlockedFighters) ? data.unlockedFighters : ["red"],
+              createdAt,
+              updatedAt,
+              lastSeen: updatedAt,
+              authType: "google",
+              source: "firestore",
+              uid: d.id
+            };
+          });
+          mergeList(mapped);
+        } catch (colErr) {
+          window._lastFirestoreListError = colErr && colErr.message ? String(colErr.message) : "Firestore list failed";
+        }
+      }
     }
-    if (isSameOriginParent()) {
-      const bridgeRes = await sendParentFirestoreRequest("STICKMAN_FIRESTORE_LIST_PLAYERS");
-      return bridgeRes && bridgeRes.ok && Array.isArray(bridgeRes.players) ? bridgeRes.players : [];
+    if (out.length === 0 && isSameOriginParent()) {
+      try {
+        const bridgeRes = await sendParentFirestoreRequest("STICKMAN_FIRESTORE_LIST_PLAYERS");
+        if (bridgeRes && bridgeRes.ok) {
+          mergeList(bridgeRes.players);
+        } else if (bridgeRes && bridgeRes.error) {
+          window._lastFirestoreListError = String(bridgeRes.error);
+        }
+      } catch (e) {}
     }
-  } catch (e) {}
-  return [];
+  } catch (e) {
+    window._lastFirestoreListError = e && e.message ? String(e.message) : "Firestore list failed";
+  }
+  return out;
 }
 
 async function saveFirestoreProfile(profileObj, loginKey) {
@@ -4909,31 +4961,79 @@ function mergeServerProfile(serverProfile, localProfile, loginKey) {
   return normalizeLoadedProfile(chosen, true, loginKey);
 }
 
+async function refreshServerAuthWithGoogle() {
+  try {
+    let freshToken = null;
+    const parentBridge = getParentFirebaseBridge();
+    if (parentBridge && typeof parentBridge.refreshCurrentGoogleIdToken === "function") {
+      freshToken = await parentBridge.refreshCurrentGoogleIdToken(true);
+    }
+    if (!freshToken) {
+      try {
+        await preloadGoogleAuthSdk();
+        if (preloadedGoogleSdk && preloadedGoogleSdk.auth && preloadedGoogleSdk.auth.currentUser) {
+          freshToken = await preloadedGoogleSdk.auth.currentUser.getIdToken(true);
+        }
+      } catch (e) {}
+    }
+    if (!freshToken) return false;
+    const { res, data, isJson } = await postJsonWithRetry("/api/auth/google", {
+      idToken: freshToken,
+      preferredUsername: currentLogin || "",
+      playerName: saveData.playerName || ""
+    }, true);
+    if (!res.ok || !isJson || !data || !data.token || !data.username) return false;
+    const login = sanitizeUserKey(data.username);
+    const isAdmin = Boolean(data.isAdmin || login === ADMIN_LOGIN);
+    if (!currentLogin || login === sanitizeUserKey(currentLogin) || isAdmin) {
+      authBearerToken = data.token;
+      currentIsAdmin = isAdmin;
+      adminBearerToken = isAdmin ? data.token : "";
+      localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+      localStorage.setItem(ADMIN_FLAG_KEY, isAdmin ? "1" : "0");
+      if (!currentLogin) {
+        currentLogin = login;
+        localStorage.setItem(SESSION_KEY, login);
+      }
+      if (typeof updateAdminVisibility === "function") updateAdminVisibility();
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
 async function restoreServerSessionProfile() {
   if (!currentLogin) return;
   try {
     let serverProfile = null;
+    let needsGoogleRefresh = !authBearerToken;
     if (authBearerToken) {
       const res = await fetch("/api/auth/status", {
-        headers: { Authorization: "Bearer " + authBearerToken }
+        headers: { Authorization: "Bearer " + authBearerToken },
+        cache: "no-store",
+        credentials: "same-origin"
       });
       if (res.ok) {
-        const data = await res.json();
-        if (!data || !data.authenticated || data.username !== currentLogin) {
-          if (data && data.authenticated === false) {
-            authBearerToken = "";
-            adminBearerToken = "";
-            currentIsAdmin = false;
-            localStorage.removeItem(AUTH_TOKEN_KEY);
-            localStorage.removeItem(ADMIN_FLAG_KEY);
-          }
-        } else {
-          currentIsAdmin = Boolean(data.isAdmin || currentLogin === ADMIN_LOGIN);
-          localStorage.setItem(ADMIN_FLAG_KEY, currentIsAdmin ? "1" : "0");
-          adminBearerToken = currentIsAdmin ? authBearerToken : "";
-          if (data.profile) serverProfile = data.profile;
-          if (Array.isArray(data.adjustments) && data.adjustments.length > 0) {
-            applyServerAdjustments(data.adjustments);
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (ct.includes("application/json")) {
+          const data = await res.json();
+          if (!data || !data.authenticated || data.username !== currentLogin) {
+            if (data && data.authenticated === false) {
+              authBearerToken = "";
+              adminBearerToken = "";
+              currentIsAdmin = false;
+              localStorage.removeItem(AUTH_TOKEN_KEY);
+              localStorage.removeItem(ADMIN_FLAG_KEY);
+              needsGoogleRefresh = true;
+            }
+          } else {
+            currentIsAdmin = Boolean(data.isAdmin || currentLogin === ADMIN_LOGIN);
+            localStorage.setItem(ADMIN_FLAG_KEY, currentIsAdmin ? "1" : "0");
+            adminBearerToken = currentIsAdmin ? authBearerToken : "";
+            if (data.profile) serverProfile = data.profile;
+            if (Array.isArray(data.adjustments) && data.adjustments.length > 0) {
+              applyServerAdjustments(data.adjustments);
+            }
           }
         }
       }
@@ -4941,6 +5041,13 @@ async function restoreServerSessionProfile() {
 
     const accounts = loadAccounts();
     const acc = accounts[currentLogin];
+    if (needsGoogleRefresh && (acc?.authType === "google" || currentLogin === ADMIN_LOGIN)) {
+      const refreshed = await refreshServerAuthWithGoogle();
+      if (refreshed) {
+        void flushAccountCloudSync(false);
+      }
+    }
+
     let merged = serverProfile
       ? mergeServerProfile(serverProfile, acc && acc.profile ? acc.profile : saveData, currentLogin)
       : saveData;
@@ -17235,35 +17342,78 @@ async function loadAdminPlayers() {
   const mergedByUser = new Map();
   let serverAuthFailed = false;
   let serverLoaded = false;
+  let serverErrorMsg = "";
 
-  if (adminBearerToken) {
-    try {
-      const res = await fetch("/api/admin/players", {
-        headers: { Authorization: "Bearer " + adminBearerToken }
+  const fetchServerAdminList = async () => {
+    const res = await fetch("/api/admin/players", {
+      headers: { Authorization: "Bearer " + adminBearerToken },
+      cache: "no-store",
+      credentials: "same-origin"
+    });
+    if (res.status === 502 || res.status === 503 || res.status === 504) {
+      await new Promise(r => setTimeout(r, 700));
+      return fetch("/api/admin/players", {
+        headers: { Authorization: "Bearer " + adminBearerToken },
+        cache: "no-store",
+        credentials: "same-origin"
       });
-      if (res.ok) {
-        const data = await res.json();
-        const srvList = Array.isArray(data.players) ? data.players : [];
-        srvList.forEach(p => {
-          const key = sanitizeUserKey(p.username);
-          if (!key) return;
-          mergedByUser.set(key, {
-            ...p,
-            username: key,
-            online: Boolean(p.online),
-            loggedIn: Boolean(p.loggedIn || p.online),
-            source: "server"
-          });
-        });
-        serverLoaded = true;
-      } else if (res.status === 401) {
+    }
+    return res;
+  };
+
+  const tryLoadServerPlayers = async (allowRefreshRetry) => {
+    if (!adminBearerToken && allowRefreshRetry) {
+      await refreshServerAuthWithGoogle();
+    }
+    if (!adminBearerToken) {
+      serverAuthFailed = true;
+      return;
+    }
+    try {
+      const res = await fetchServerAdminList();
+      if (res.status === 401) {
         adminBearerToken = "";
+        if (allowRefreshRetry) {
+          const refreshed = await refreshServerAuthWithGoogle();
+          if (refreshed && adminBearerToken) {
+            await tryLoadServerPlayers(false);
+            return;
+          }
+        }
         serverAuthFailed = true;
+        return;
       }
-    } catch (e) {}
-  } else {
-    serverAuthFailed = true;
-  }
+      if (!res.ok) {
+        serverErrorMsg = `Could not load server players (HTTP ${res.status}).`;
+        return;
+      }
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (!ct.includes("application/json")) {
+        serverErrorMsg = "Server returned an unexpected response. Please refresh the page.";
+        return;
+      }
+      const data = await res.json();
+      const srvList = Array.isArray(data.players) ? data.players : [];
+      srvList.forEach(p => {
+        const key = sanitizeUserKey(p.username);
+        if (!key) return;
+        mergedByUser.set(key, {
+          ...p,
+          username: key,
+          online: Boolean(p.online),
+          loggedIn: Boolean(p.loggedIn || p.online),
+          source: "server"
+        });
+      });
+      serverLoaded = true;
+      serverAuthFailed = false;
+      serverErrorMsg = "";
+    } catch (e) {
+      serverErrorMsg = "Could not reach server to load players.";
+    }
+  };
+
+  await tryLoadServerPlayers(true);
 
   // Merge Google / cloud-saved accounts from Firestore
   try {
@@ -17273,6 +17423,11 @@ async function loadAdminPlayers() {
       if (!key) return;
       const existing = mergedByUser.get(key);
       if (existing) {
+        const existingFighters = Array.isArray(existing.unlockedFighters) ? existing.unlockedFighters : [];
+        const fpFighters = Array.isArray(fp.unlockedFighters) ? fp.unlockedFighters : [];
+        const combinedFighters = Array.from(new Set([...existingFighters, ...fpFighters]));
+        const bestLastSeen = Math.max(Number(existing.lastSeen) || 0, Number(fp.lastSeen) || 0);
+        const recent = Date.now() - bestLastSeen < 65000;
         mergedByUser.set(key, {
           ...existing,
           authType: existing.authType === "google" || fp.authType === "google" ? "google" : existing.authType,
@@ -17280,9 +17435,10 @@ async function loadAdminPlayers() {
           losses: Math.max(Number(existing.losses) || 0, Number(fp.losses) || 0),
           coins: Math.max(Number(existing.coins) || 0, Number(fp.coins) || 0),
           bags: Math.max(Number(existing.bags) || 0, Number(fp.bags) || 0),
-          lastSeen: Math.max(Number(existing.lastSeen) || 0, Number(fp.lastSeen) || 0),
-          online: Boolean(existing.online || (Date.now() - (Number(fp.lastSeen) || 0) < 65000)),
-          loggedIn: Boolean(existing.loggedIn || existing.online || (Date.now() - (Number(fp.lastSeen) || 0) < 65000))
+          unlockedFighters: combinedFighters,
+          lastSeen: bestLastSeen,
+          online: Boolean(existing.online || recent),
+          loggedIn: Boolean(existing.loggedIn || existing.online || recent)
         });
       } else {
         const recent = Date.now() - (Number(fp.lastSeen) || 0) < 65000;
@@ -17307,12 +17463,27 @@ async function loadAdminPlayers() {
     return (Number(b.wins) || 0) - (Number(a.wins) || 0);
   });
 
-  if (cachedAdminPlayers.length === 0 && !serverLoaded && serverAuthFailed) {
-    box.innerHTML = `<div class="friend-row" style="justify-content:space-between; gap:10px; flex-wrap:wrap;"><span style="color:#fde047; font-size:0.84rem;">Sign in as admin to view and manage all server players.</span><button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeAdminModal(); openAuthModal(true);">Sign In</button></div>`;
-    return;
+  if (cachedAdminPlayers.length === 0 && !serverLoaded) {
+    if (serverAuthFailed) {
+      box.innerHTML = `<div class="friend-row" style="justify-content:space-between; gap:10px; flex-wrap:wrap;"><span style="color:#fde047; font-size:0.84rem;">Sign in as admin to view and manage all server players.</span><button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeAdminModal(); openAuthModal(true);">Sign In</button></div>`;
+      return;
+    }
+    if (serverErrorMsg) {
+      box.innerHTML = `<div class="friend-row" style="justify-content:space-between; gap:10px; flex-wrap:wrap;"><span style="color:#fca5a5; font-size:0.84rem;">${escapeHtml(serverErrorMsg)}</span><button class="btn-sm" style="background:#0284c7;" onclick="loadAdminPlayers()">Retry</button></div>`;
+      return;
+    }
   }
 
   renderAdminPlayersList();
+
+  if (!serverLoaded && cachedAdminPlayers.length > 0) {
+    const notice = serverAuthFailed
+      ? `<div class="friend-row" style="justify-content:space-between; gap:10px; flex-wrap:wrap; border-color:rgba(250,204,21,0.4);"><span style="color:#fde047; font-size:0.8rem;">Showing cloud players. Sign in as admin to manage all server players.</span><button class="btn-sm" style="background:linear-gradient(135deg,#eab308,#ca8a04); color:#090d16;" onclick="closeAdminModal(); openAuthModal(true);">Sign In</button></div>`
+      : (serverErrorMsg
+          ? `<div class="friend-row" style="justify-content:space-between; gap:10px; flex-wrap:wrap; border-color:rgba(248,113,113,0.4);"><span style="color:#fca5a5; font-size:0.8rem;">${escapeHtml(serverErrorMsg)}</span><button class="btn-sm" style="background:#0284c7;" onclick="loadAdminPlayers()">Retry</button></div>`
+          : "");
+    if (notice) box.insertAdjacentHTML("afterbegin", notice);
+  }
 }
 
 function syncLocalAccountAfterAdminAction(username, action, amount, fighterId, adjustmentId) {

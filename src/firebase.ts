@@ -512,35 +512,75 @@ export async function listAllPlayersFromFirestore(): Promise<Array<Record<string
     typeof user.email === 'string' &&
     user.email.trim().toLowerCase() === ADMIN_EMAIL;
 
-  const colName = isFsAdmin ? 'users' : 'publicPlayers';
-  const q = query(collection(db, colName), limit(200));
-  try {
-    const snap = await getDocs(q);
-    return snap.docs.map(d => {
-      const data = d.data();
-      const createdAtMs = data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : 0;
-      const updatedAtMs = data.updatedAt instanceof Timestamp ? data.updatedAt.toMillis() : createdAtMs;
-      return {
-        username: String(data.username || '').trim().toLowerCase(),
-        playerName: String(data.playerName || data.username || ''),
-        avatarFighter: String(data.avatarFighter || 'red'),
-        bio: String(data.bio || ''),
-        wins: Number(data.wins) || 0,
-        losses: Number(data.losses) || 0,
-        matchesPlayed: Number(data.matchesPlayed) || 0,
-        coins: isFsAdmin ? Number(data.coins) || 0 : 0,
-        bags: isFsAdmin ? Number(data.bags) || 0 : 0,
-        unlockedFighters: Array.isArray(data.unlockedFighters) ? data.unlockedFighters : ['red'],
-        createdAt: createdAtMs,
-        updatedAt: updatedAtMs,
-        lastSeen: updatedAtMs,
-        authType: 'google',
-        source: 'firestore',
-        uid: d.id,
-      };
-    });
-  } catch (err) {
-    handleFirestoreError(err, OperationType.LIST, colName);
+  const mapDoc = (d: { id: string; data: () => Record<string, unknown> }, fromAdminCol: boolean) => {
+    const data = d.data();
+    const createdAtMs = data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : 0;
+    const updatedAtMs = data.updatedAt instanceof Timestamp ? data.updatedAt.toMillis() : createdAtMs;
+    return {
+      username: String(data.username || '').trim().toLowerCase(),
+      playerName: String(data.playerName || data.username || ''),
+      avatarFighter: String(data.avatarFighter || 'red'),
+      bio: String(data.bio || ''),
+      wins: Number(data.wins) || 0,
+      losses: Number(data.losses) || 0,
+      matchesPlayed: Number(data.matchesPlayed) || 0,
+      coins: fromAdminCol ? Number(data.coins) || 0 : 0,
+      bags: fromAdminCol ? Number(data.bags) || 0 : 0,
+      unlockedFighters: Array.isArray(data.unlockedFighters) ? data.unlockedFighters : ['red'],
+      createdAt: createdAtMs,
+      updatedAt: updatedAtMs,
+      lastSeen: updatedAtMs,
+      authType: 'google',
+      source: 'firestore',
+      uid: d.id,
+    };
+  };
+
+  const merged = new Map<string, Record<string, unknown>>();
+  const cols: Array<{ name: string; adminCol: boolean }> = isFsAdmin
+    ? [
+        { name: 'users', adminCol: true },
+        { name: 'publicPlayers', adminCol: false },
+      ]
+    : [{ name: 'publicPlayers', adminCol: false }];
+
+  let anySucceeded = false;
+  let lastError: unknown = null;
+  let lastCol = cols[0].name;
+
+  for (const col of cols) {
+    lastCol = col.name;
+    try {
+      const q = query(collection(db, col.name), limit(200));
+      const snap = await getDocs(q);
+      anySucceeded = true;
+      for (const d of snap.docs) {
+        const rec = mapDoc(d, col.adminCol);
+        const key = String(rec.uid || rec.username || '');
+        if (!key) continue;
+        const prev = merged.get(key);
+        if (!prev) {
+          merged.set(key, rec);
+        } else if (col.adminCol) {
+          merged.set(key, { ...prev, ...rec });
+        } else {
+          merged.set(key, {
+            ...rec,
+            ...prev,
+            lastSeen: Math.max(Number(prev.lastSeen) || 0, Number(rec.lastSeen) || 0),
+          });
+        }
+      }
+    } catch (err) {
+      lastError = err;
+      console.warn(`[firestore] list ${col.name} failed:`, err);
+    }
   }
+
+  if (!anySucceeded && lastError) {
+    handleFirestoreError(lastError, OperationType.LIST, lastCol);
+  }
+
+  return Array.from(merged.values());
 }
 
