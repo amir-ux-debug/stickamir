@@ -3358,7 +3358,7 @@ const I18N = {
     wins: "Wins", bags: "Bags", step1: "Select Mode", step2: "Select Zone", step3: "Select & Upgrade Fighter",
     vsBot: "1vBot", online: "Online 1v1", ready: "Ready", statusOnline: "Online", statusOffline: "Offline",
     mode2v1: "2v1", mode2v2: "2v2", mode3v3: "3v3", mode4v4: "4v4",
-    bossMode: "Boss Fight (Max 5)", bossSub: "Squad vs Colossal Boss",
+    bossMode: "Boss Fight (Max 5)", bossSub: "You + 4 Allies vs 5000 Jon Boss",
     offlineWarn: "Reconnecting.... Online connection is required for all modes.",
     roomTitle: "Multiplayer Room (Max 5)", createRoom: "Create Room", shareCode: "Room Code:", join: "Join",
     bagInfoTitle: "Victory Loot Bags",
@@ -4243,8 +4243,8 @@ const BOSS_TEMPLATES = [
     name: "OMEGA MECH TITAN",
     color: "#f43f5e",
     glow: "#e11d48",
-    baseJon: 2400,
-    speed: 285,
+    baseJon: 5000,
+    speed: 255,
     img: "image_352ba3.jpg",
     style: "mech"
   },
@@ -4253,8 +4253,8 @@ const BOSS_TEMPLATES = [
     name: "VOID LEVIATHAN CORE",
     color: "#c084fc",
     glow: "#9333ea",
-    baseJon: 2650,
-    speed: 315,
+    baseJon: 5000,
+    speed: 275,
     img: "image_352be2.jpg",
     style: "leviathan"
   },
@@ -4263,8 +4263,8 @@ const BOSS_TEMPLATES = [
     name: "SOLAR DREADNOUGHT",
     color: "#fb923c",
     glow: "#ea580c",
-    baseJon: 2900,
-    speed: 300,
+    baseJon: 5000,
+    speed: 265,
     img: "image_352bc0.jpg",
     style: "dreadnought"
   }
@@ -5420,14 +5420,23 @@ function buildLocalUsernameSuggestions(base) {
   return out;
 }
 
-async function postJsonWithRetry(url, payload) {
+async function postJsonWithRetry(url, payload, retryOnNetworkError = false) {
   const send = () => fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    cache: "no-store",
+    credentials: "same-origin",
     body: JSON.stringify(payload)
   });
-  let res = await send();
-  if (res.status === 502 || res.status === 503) {
+  let res;
+  try {
+    res = await send();
+  } catch (err) {
+    if (!retryOnNetworkError) throw err;
+    await new Promise(resolve => setTimeout(resolve, 650));
+    res = await send();
+  }
+  if (res.status === 502 || res.status === 503 || res.status === 504) {
     await new Promise(resolve => setTimeout(resolve, 750));
     res = await send();
   }
@@ -6283,7 +6292,16 @@ let lastRelayStateSentAt = 0;
 const seenNetEventIds = new Set();
 
 // Always generate a unique per-tab ticketId so duplicated tabs never collide
-let myMatchTicketId = "t_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10) + "_" + Math.floor(Math.random() * 1e5).toString(36);
+function generateMatchTicketId() {
+  return "t_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10) + "_" + Math.floor(Math.random() * 1e5).toString(36);
+}
+let myMatchTicketId = generateMatchTicketId();
+function ensureMatchTicketId() {
+  if (!/^[a-zA-Z0-9_-]{8,64}$/.test(String(myMatchTicketId || ""))) {
+    myMatchTicketId = generateMatchTicketId();
+  }
+  return myMatchTicketId;
+}
 let randomMatchStatus = "idle"; // idle | waiting | matched
 let randomMatchPollTimer = null;
 let randomMatchClockTimer = null;
@@ -6348,9 +6366,15 @@ async function pingGameServer() {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch("/api/ping", { cache: "no-store", signal: controller.signal });
+    const res = await fetch("/api/ping", { cache: "no-store", credentials: "same-origin", signal: controller.signal });
     clearTimeout(timer);
-    if (res.ok) {
+    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    let okJson = false;
+    if (res.ok && ct.includes("application/json")) {
+      const data = await res.json().catch(() => null);
+      okJson = Boolean(data && data.ok === true);
+    }
+    if (okJson) {
       serverPingFailCount = 0;
       const wasDown = !serverOnline || isReconnectingNetwork;
       serverOnline = true;
@@ -6730,27 +6754,29 @@ async function handleRandomMatchFound(assign) {
   randomMatchStatus = "matched";
   randomMatchRole = assign.role || "host";
   const opp = assign.opponent || {};
-  remoteFighterId = opp.fighter === "black" ? "hydro" : (FIGHTERS[opp.fighter] ? opp.fighter : "hydro");
+  remoteFighterId = opp.fighter === "black" ? "hydro" : (FIGHTERS[opp.fighter] ? opp.fighter : (FIGHTERS.hydro ? "hydro" : "red"));
   remoteUpgradeLv = Number(opp.upgrade) || 0;
   remotePlayerName = String(opp.playerName || opp.username || "Player").slice(0, 24);
   remoteUsername = String(opp.username || "");
   remoteWins = Number(opp.wins) || 0;
   if (assign.zone && ZONES[assign.zone]) selectedZone = assign.zone;
 
+  const ticketId = ensureMatchTicketId();
   cleanupPeer();
   isOnlineHost = randomMatchRole === "host";
-  activeRoomCode = assign.roomCode;
-  isOnlineConnected = true;
+  activeRoomCode = String(assign.roomCode || "").trim().toUpperCase();
+  isOnlineConnected = Boolean(activeRoomCode);
   activeOpponentPeerSeen = true;
   lastPeerPacketAt = Date.now();
   setupBroadcastFallback(activeRoomCode);
   startRoomRelay(activeRoomCode);
+  const myUpgrade = (saveData.upgrades && saveData.upgrades[selectedFighter]) || 0;
   sendPeerPacket({
     type: "hello",
     fighter: selectedFighter,
-    upgrade: saveData.upgrades[selectedFighter] || 0,
+    upgrade: myUpgrade,
     zone: selectedZone,
-    playerName: saveData.playerName || currentLogin || `Player_${myMatchTicketId.slice(-4).toUpperCase()}`,
+    playerName: saveData.playerName || currentLogin || `Player_${ticketId.slice(-4).toUpperCase()}`,
     username: currentLogin || "",
     wins: Number(saveData.wins) || 0
   });
@@ -6779,7 +6805,7 @@ async function handleRandomMatchFound(assign) {
     } catch (e) {}
   })();
 
-  renderMenu();
+  try { renderMenu(); } catch (e) {}
   updateRandomMatchUI();
   showToast(`Matched vs ${remotePlayerName}!`);
 }
@@ -6820,46 +6846,78 @@ async function startRandomMatchmaking() {
       timerEl.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
     }, 500);
 
-    const myDisplayName = (saveData.playerName || currentLogin || `Player_${myMatchTicketId.slice(-4).toUpperCase()}`).slice(0, 24);
+    const ticketId = ensureMatchTicketId();
+    const myDisplayName = String(saveData.playerName || currentLogin || `Player_${ticketId.slice(-4).toUpperCase()}`).slice(0, 24);
     const joinPayload = {
-      ticketId: myMatchTicketId,
+      ticketId,
       username: currentLogin || "",
       playerName: myDisplayName,
-      fighter: selectedFighter,
-      upgrade: saveData.upgrades[selectedFighter] || 0,
+      fighter: selectedFighter || "red",
+      upgrade: (saveData.upgrades && saveData.upgrades[selectedFighter]) || 0,
       wins: Number(saveData.wins) || 0,
-      zone: selectedZone
+      zone: selectedZone || "zone1"
     };
 
+    let joinData = null;
     try {
-      const res = await fetch("/api/matchmaking/join", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(joinPayload)
-      });
-      if (!res.ok) throw new Error("Matchmaking HTTP " + res.status);
-      const data = await res.json();
-      if (data.status === "matched") {
-        await handleRandomMatchFound(data);
-        return;
+      const { res, data, isJson } = await postJsonWithRetry("/api/matchmaking/join", joinPayload, true);
+      if (!res.ok) {
+        const srvMsg = isJson && data && typeof data.error === "string" ? data.error : "";
+        const err = new Error(srvMsg || `HTTP ${res.status}`);
+        err._httpStatus = res.status;
+        err._hasServerMsg = Boolean(srvMsg);
+        throw err;
       }
-      if (statusEl) {
-        statusEl.textContent = `Searching for random player... (${Math.max(1, Number(data.queueCount) || 1)} in queue)`;
+      if (!isJson || !data) {
+        const err = new Error("Matchmaking server unavailable. Refresh the page and try again.");
+        err._isNonJson = true;
+        throw err;
       }
+      joinData = data;
     } catch (e) {
+      console.warn("[matchmaking] join failed:", e);
       stopRandomMatchTimers();
       randomMatchStatus = "idle";
       updateRandomMatchUI();
-      if (statusEl) statusEl.textContent = "Could not join matchmaking. Tap Find Random Player to try again.";
+      if (statusEl) {
+        if (e && e._isNonJson) {
+          statusEl.textContent = "Matchmaking server unavailable. Please refresh the page and try again.";
+        } else if (e && e._httpStatus) {
+          statusEl.textContent = e._hasServerMsg
+            ? `${e.message}. Tap Find Random Player to try again.`
+            : `Could not join matchmaking (HTTP ${e._httpStatus}). Tap Find Random Player to try again.`;
+        } else {
+          statusEl.textContent = "Could not reach matchmaking server. Tap Find Random Player to try again.";
+        }
+      }
       void pingGameServer();
       return;
+    }
+
+    if (joinData.status === "matched") {
+      try {
+        await handleRandomMatchFound(joinData);
+      } catch (matchErr) {
+        console.warn("[matchmaking] match setup failed:", matchErr);
+        stopRandomMatchTimers();
+        randomMatchStatus = "idle";
+        updateRandomMatchUI();
+        if (statusEl) statusEl.textContent = "Found a player, but match setup failed. Tap Find Random Player to retry.";
+      }
+      return;
+    }
+    if (statusEl) {
+      statusEl.textContent = `Searching for random player... (${Math.max(1, Number(joinData.queueCount) || 1)} in queue)`;
     }
 
     randomMatchPollTimer = setInterval(async () => {
       if (randomMatchStatus !== "waiting") { stopRandomMatchTimers(); return; }
       try {
-        const res = await fetch(`/api/matchmaking/status?ticketId=${encodeURIComponent(myMatchTicketId)}`, { cache: "no-store" });
+        const activeTicket = ensureMatchTicketId();
+        const res = await fetch(`/api/matchmaking/status?ticketId=${encodeURIComponent(activeTicket)}`, { cache: "no-store", credentials: "same-origin" });
         if (!res.ok) return;
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (!ct.includes("application/json")) return;
         const data = await res.json();
         if (data.status === "matched") {
           await handleRandomMatchFound(data);
@@ -6869,16 +6927,15 @@ async function startRandomMatchmaking() {
           }
         } else if (data.status === "idle") {
           // Re-enqueue seamlessly if server restarted, and handle an immediate match response
-          const reRes = await fetch("/api/matchmaking/join", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...joinPayload, fighter: selectedFighter, zone: selectedZone, upgrade: saveData.upgrades[selectedFighter] || 0 })
-          });
-          if (reRes.ok) {
-            const reData = await reRes.json();
-            if (reData.status === "matched") {
-              await handleRandomMatchFound(reData);
-            }
+          const { res: reRes, data: reData, isJson: reIsJson } = await postJsonWithRetry("/api/matchmaking/join", {
+            ...joinPayload,
+            ticketId: activeTicket,
+            fighter: selectedFighter || "red",
+            zone: selectedZone || "zone1",
+            upgrade: (saveData.upgrades && saveData.upgrades[selectedFighter]) || 0
+          }, true);
+          if (reRes.ok && reIsJson && reData && reData.status === "matched") {
+            await handleRandomMatchFound(reData);
           }
         }
       } catch (e) {}
@@ -6889,29 +6946,37 @@ async function startRandomMatchmaking() {
 }
 
 function setupBroadcastFallback(code) {
-  if (typeof BroadcastChannel === "undefined") return;
-  bcChannel = new BroadcastChannel("animvs-room-" + code);
+  if (typeof BroadcastChannel === "undefined" || !code) return;
+  try {
+    bcChannel = new BroadcastChannel("animvs-room-" + code);
+  } catch (e) {
+    bcChannel = null;
+    return;
+  }
   bcChannel.onmessage = ev => {
     const data = ev.data;
     if (!data || data._senderHost === isOnlineHost) return;
+    const peerTxt = document.getElementById("peer-status-text");
     if (data.type === "bc_ping" && isOnlineHost && !isOnlineConnected) {
       isOnlineConnected = true;
       activeOpponentPeerSeen = true;
       lastPeerPacketAt = Date.now();
       isReconnectingPeer = false;
       updateReconnectingOverlay();
-      document.getElementById("peer-status-text").textContent = t("peerConnected");
+      if (peerTxt) peerTxt.textContent = t("peerConnected");
       updateFightButtonState();
-      bcChannel.postMessage({
-        _senderHost: isOnlineHost,
-        type: "bc_pong",
-        fighter: selectedFighter,
-        upgrade: saveData.upgrades[selectedFighter] || 0,
-        zone: selectedZone,
-        playerName: saveData.playerName || currentLogin || "Player",
-        username: currentLogin || "",
-        wins: Number(saveData.wins) || 0
-      });
+      try {
+        bcChannel.postMessage({
+          _senderHost: isOnlineHost,
+          type: "bc_pong",
+          fighter: selectedFighter,
+          upgrade: (saveData.upgrades && saveData.upgrades[selectedFighter]) || 0,
+          zone: selectedZone,
+          playerName: saveData.playerName || currentLogin || "Player",
+          username: currentLogin || "",
+          wins: Number(saveData.wins) || 0
+        });
+      } catch (e) {}
     } else if (data.type === "bc_pong" && !isOnlineHost && !isOnlineConnected) {
       isOnlineConnected = true;
       activeOpponentPeerSeen = true;
@@ -6924,12 +6989,12 @@ function setupBroadcastFallback(code) {
       if (data.username !== undefined) remoteUsername = String(data.username || "");
       if (data.wins !== undefined) remoteWins = Number(data.wins) || 0;
       if (data.zone) selectedZone = data.zone;
-      document.getElementById("peer-status-text").textContent = t("peerConnected");
+      if (peerTxt) peerTxt.textContent = t("peerConnected");
       updateFightButtonState();
       sendPeerPacket({
         type: "hello",
         fighter: selectedFighter,
-        upgrade: saveData.upgrades[selectedFighter] || 0,
+        upgrade: (saveData.upgrades && saveData.upgrades[selectedFighter]) || 0,
         zone: selectedZone,
         playerName: saveData.playerName || currentLogin || "Player",
         username: currentLogin || "",
@@ -6940,7 +7005,7 @@ function setupBroadcastFallback(code) {
     }
   };
   if (!isOnlineHost) {
-    bcChannel.postMessage({ _senderHost: false, type: "bc_ping" });
+    try { bcChannel.postMessage({ _senderHost: false, type: "bc_ping" }); } catch (e) {}
   }
 }
 
@@ -9668,8 +9733,8 @@ function createFighterEntity(slot, fighterId, upgradeLv, isBot, team = 0, spawnX
 }
 
 function createBossEntity(slot, bossTemplate, difficultyLv) {
-  const maxJon = Math.round(bossTemplate.baseJon * (1 + difficultyLv * 0.25));
-  const dmgMult = 1.25 + difficultyLv * 0.18;
+  const maxJon = bossTemplate.baseJon || 5000;
+  const dmgMult = 0.72 + difficultyLv * 0.06;
   const fakeCfg = {
     id: bossTemplate.id,
     nameKey: bossTemplate.name,
@@ -9678,7 +9743,7 @@ function createBossEntity(slot, bossTemplate, difficultyLv) {
     glow: bossTemplate.glow,
     speed: bossTemplate.speed,
     jumpForce: -620,
-    basicDmg: 58,
+    basicDmg: 40,
     secretReqLv: 0,
     secretKey: "OMEGA NOVA",
     abilities: { z: "Titan Slam", x: "Plasma Barrage", c: "Vortex Pull", f: "Meteor Rain", q: "Core Annihilation" }
@@ -9897,11 +9962,15 @@ function launchCombatEngine(isOnline, modeOverride = null) {
   let nextSlot = 1;
 
   if (matchMode === "boss") {
-    // Boss Fight (Max 5 total: Player + up to 3 Allies vs 1 Colossal Non-Stickman Boss)
-    const allyCount = 2; // 3 heroes vs 1 boss = 4 active (under Max 5 cap)
-    for (let a = 0; a < allyCount; a++) {
+    // Boss Fight: Player + 4 Allies (3 active + 1 reserve reinforcement so max 5 are active on screen) vs 1 Boss (5000 Jon)
+    const activeAllies = 3;
+    const totalAllies = 4;
+    for (let a = 0; a < activeAllies; a++) {
       const allyId = pickRandomId(selectedFighter);
-      fighters.push(createFighterEntity(nextSlot++, allyId, Math.max(1, botLv), true, 0, 140 + a * 65));
+      fighters.push(createFighterEntity(nextSlot++, allyId, Math.max(1, botLv), true, 0, 95 + a * 58));
+    }
+    for (let r = activeAllies; r < totalAllies; r++) {
+      reserveQueue.push({ team: 0, fighterId: pickRandomId(selectedFighter), lv: Math.max(1, botLv) });
     }
     const bossTpl = BOSS_TEMPLATES[Math.floor(Math.random() * BOSS_TEMPLATES.length)];
     fighters.push(createBossEntity(nextSlot++, bossTpl, botLv));
@@ -10056,8 +10125,8 @@ function executeBossAction(boss, target, act) {
   if (!ignoreCd && boss.cd[act] > 0) return;
 
   boss.facing = target.x >= boss.x ? 1 : -1;
-  const rageMult = boss.bossEnraged ? 1.25 : 1.0;
-  const cdScale = ignoreCd ? 0 : (boss.bossEnraged ? 0.8 : 1.0);
+  const rageMult = boss.bossEnraged ? 1.12 : 1.0;
+  const cdScale = ignoreCd ? 0 : (boss.bossEnraged ? 0.88 : 1.0);
 
   if (act === "dash") {
     boss.cd.dash = boss.maxCd.dash * cdScale;
@@ -11426,7 +11495,7 @@ function dealDamage(attacker, defender, amount, knockVx, knockVy) {
   }
   if (defender.armCutTimer > 0) remaining = Math.round(remaining * 0.55);
   if (defender.isBoss && remaining > 0) {
-    remaining = Math.max(1, Math.round(remaining * (defender.bossEnraged ? 0.78 : 0.85)));
+    remaining = Math.max(1, Math.round(remaining * (defender.bossEnraged ? 0.95 : 1.0)));
   }
 
   if (defender.turtlePet && defender.turtlePet.hp > 0 && remaining > 0) {

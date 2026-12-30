@@ -1592,97 +1592,103 @@ async function startServer() {
   });
 
   app.post('/api/matchmaking/join', (req, res) => {
-    const now = Date.now();
-    pruneMatchmakingState(now);
+    try {
+      const now = Date.now();
+      pruneMatchmakingState(now);
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
 
-    const ticketId = typeof req.body?.ticketId === 'string' ? req.body.ticketId.trim() : '';
-    if (!TICKET_RE.test(ticketId)) {
-      res.status(400).json({error: 'Invalid matchmaking ticket'});
-      return;
-    }
+      const ticketId = typeof body.ticketId === 'string' ? body.ticketId.trim() : '';
+      if (!TICKET_RE.test(ticketId)) {
+        res.status(400).json({error: 'Invalid matchmaking ticket'});
+        return;
+      }
 
-    const existingAssign = matchmakingAssignments.get(ticketId);
-    if (existingAssign) {
-      res.json({status: 'matched', ...existingAssign});
-      return;
-    }
+      const existingAssign = matchmakingAssignments.get(ticketId);
+      if (existingAssign) {
+        res.json({status: 'matched', ...existingAssign});
+        return;
+      }
 
-    const cleanUser = sanitizeUsername(req.body?.username);
-    const username = USERNAME_RE.test(cleanUser) ? cleanUser : '';
-    const fallbackName = username || `Player_${ticketId.slice(-4).toUpperCase()}`;
-    const playerName = sanitizeDisplayName(req.body?.playerName, fallbackName);
-    const rawFighter = typeof req.body?.fighter === 'string' ? req.body.fighter.trim().toLowerCase() : 'red';
-    const fighter = VALID_FIGHTER_SET.has(rawFighter) ? rawFighter : 'red';
-    const rawZone = typeof req.body?.zone === 'string' ? req.body.zone.trim().toLowerCase() : 'zone1';
-    const zone = VALID_ZONE_SET.has(rawZone) ? rawZone : 'zone1';
-    const upgrade = Math.max(0, Math.min(10, Math.floor(Number(req.body?.upgrade) || 0)));
-    const wins = Math.max(0, Math.min(9_999_999, Math.floor(Number(req.body?.wins) || 0)));
+      const cleanUser = sanitizeUsername(body.username);
+      const username = USERNAME_RE.test(cleanUser) ? cleanUser : '';
+      const fallbackName = username || `Player_${ticketId.slice(-4).toUpperCase()}`;
+      const playerName = sanitizeDisplayName(body.playerName, fallbackName);
+      const rawFighter = typeof body.fighter === 'string' ? body.fighter.trim().toLowerCase() : 'red';
+      const fighter = VALID_FIGHTER_SET.has(rawFighter) ? rawFighter : 'red';
+      const rawZone = typeof body.zone === 'string' ? body.zone.trim().toLowerCase() : 'zone1';
+      const zone = VALID_ZONE_SET.has(rawZone) ? rawZone : 'zone1';
+      const upgrade = Math.max(0, Math.min(10, Math.floor(Number(body.upgrade) || 0)));
+      const wins = Math.max(0, Math.min(9_999_999, Math.floor(Number(body.wins) || 0)));
 
-    // Refresh if already queued
-    const existingIdx = matchmakingQueue.findIndex(e => e.ticketId === ticketId);
-    if (existingIdx >= 0) {
-      const e = matchmakingQueue[existingIdx];
-      e.username = username;
-      e.playerName = playerName;
-      e.fighter = fighter;
-      e.upgrade = upgrade;
-      e.wins = wins;
-      e.zone = zone;
-      e.lastHeartbeat = now;
-      res.json({status: 'waiting', queueCount: matchmakingQueue.length});
-      return;
-    }
+      // Refresh if already queued
+      const existingIdx = matchmakingQueue.findIndex(e => e.ticketId === ticketId);
+      if (existingIdx >= 0) {
+        const e = matchmakingQueue[existingIdx];
+        e.username = username;
+        e.playerName = playerName;
+        e.fighter = fighter;
+        e.upgrade = upgrade;
+        e.wins = wins;
+        e.zone = zone;
+        e.lastHeartbeat = now;
+        res.json({status: 'waiting', queueCount: matchmakingQueue.length});
+        return;
+      }
 
-    // Match oldest waiting opponent with a distinct ticketId (prevents same-tab self-match while allowing multi-device/tab tests)
-    const oppIdx = matchmakingQueue.findIndex(e => e.ticketId !== ticketId);
-    if (oppIdx >= 0) {
-      const opp = matchmakingQueue.splice(oppIdx, 1)[0];
-      const roomCode = generateServerRoomCode();
-      const chosenZone = opp.zone || zone || 'zone1';
+      // Match oldest waiting opponent with a distinct ticketId (prevents same-tab self-match while allowing multi-device/tab tests)
+      const oppIdx = matchmakingQueue.findIndex(e => e.ticketId !== ticketId);
+      if (oppIdx >= 0) {
+        const opp = matchmakingQueue.splice(oppIdx, 1)[0];
+        const roomCode = generateServerRoomCode();
+        const chosenZone = opp.zone || zone || 'zone1';
 
-      const oppAssign: MatchAssignment = {
-        ticketId: opp.ticketId,
-        role: 'host',
-        roomCode,
-        zone: chosenZone,
-        opponent: {username, playerName, fighter, upgrade, wins},
-        matchedAt: now,
-      };
-      const meAssign: MatchAssignment = {
+        const oppAssign: MatchAssignment = {
+          ticketId: opp.ticketId,
+          role: 'host',
+          roomCode,
+          zone: chosenZone,
+          opponent: {username, playerName, fighter, upgrade, wins},
+          matchedAt: now,
+        };
+        const meAssign: MatchAssignment = {
+          ticketId,
+          role: 'guest',
+          roomCode,
+          zone: chosenZone,
+          opponent: {
+            username: opp.username,
+            playerName: opp.playerName,
+            fighter: opp.fighter,
+            upgrade: opp.upgrade,
+            wins: opp.wins,
+          },
+          matchedAt: now,
+        };
+
+        matchmakingAssignments.set(opp.ticketId, oppAssign);
+        matchmakingAssignments.set(ticketId, meAssign);
+        roomRelays.set(roomCode, {seq: 0, events: [], updatedAt: now});
+
+        res.json({status: 'matched', ...meAssign});
+        return;
+      }
+
+      matchmakingQueue.push({
         ticketId,
-        role: 'guest',
-        roomCode,
-        zone: chosenZone,
-        opponent: {
-          username: opp.username,
-          playerName: opp.playerName,
-          fighter: opp.fighter,
-          upgrade: opp.upgrade,
-          wins: opp.wins,
-        },
-        matchedAt: now,
-      };
-
-      matchmakingAssignments.set(opp.ticketId, oppAssign);
-      matchmakingAssignments.set(ticketId, meAssign);
-      roomRelays.set(roomCode, {seq: 0, events: [], updatedAt: now});
-
-      res.json({status: 'matched', ...meAssign});
-      return;
+        username,
+        playerName,
+        fighter,
+        upgrade,
+        wins,
+        zone,
+        createdAt: now,
+        lastHeartbeat: now,
+      });
+      res.json({status: 'waiting', queueCount: matchmakingQueue.length});
+    } catch (err) {
+      console.error('[matchmaking/join] error:', err);
+      res.status(500).json({error: 'Matchmaking server error'});
     }
-
-    matchmakingQueue.push({
-      ticketId,
-      username,
-      playerName,
-      fighter,
-      upgrade,
-      wins,
-      zone,
-      createdAt: now,
-      lastHeartbeat: now,
-    });
-    res.json({status: 'waiting', queueCount: matchmakingQueue.length});
   });
 
   app.get('/api/matchmaking/status', (req, res) => {
