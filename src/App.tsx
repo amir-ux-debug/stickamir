@@ -29,9 +29,9 @@ import {
   type GooglePopupResult,
 } from './firebase';
 
-const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=45';
+const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=46';
 
-const README_CONTENT = `# Stickman Arena — Gravitron & Boss Fight
+const README_CONTENT = `# Stickman arena
 
 A fast-paced 2D HTML5 Canvas stickman fighting game featuring elemental & gravity fighters, multi-fighter team brawls, colossal boss raids, upgradeable secret moves, mystery loot bags, and peer-to-peer online multiplayer rooms.
 
@@ -60,7 +60,7 @@ A fast-paced 2D HTML5 Canvas stickman fighting game featuring elemental & gravit
 
 const LICENSE_CONTENT = `MIT License
 
-Copyright (c) 2026 Stickman Arena Contributors
+Copyright (c) 2026 Stickman arena Contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -431,7 +431,7 @@ export default function App() {
       [
         `git init -b main`,
         `git add .`,
-        `git commit -m "Initial commit: Stickman Arena"`,
+        `git commit -m "Initial commit: Stickman arena"`,
         `git remote add origin https://github.com/${cleanUser}/${cleanRepo}.git`,
         `git push -u origin main`,
       ].join('\n'),
@@ -485,7 +485,7 @@ export default function App() {
               <Gamepad2 className="h-4 w-4" />
             </div>
             <span className="truncate text-sm font-bold tracking-wide text-slate-100">
-              Stickman Arena
+              Stickman arena
             </span>
           </div>
 
@@ -534,7 +534,7 @@ export default function App() {
         <iframe
           ref={iframeRef}
           src={GAME_ASSET_PATH}
-          title="Stickman Arena — Gravitron & Boss Fight"
+          title="Stickman arena"
           className={`h-full w-full border-0 ${activeTab === 'play' ? 'block' : 'hidden'}`}
           allow="autoplay; fullscreen; identity-credentials-get"
         />
@@ -552,7 +552,7 @@ export default function App() {
                       <span>Repository Ready</span>
                     </div>
                     <h1 className="mt-2 text-xl font-bold text-white sm:text-2xl">
-                      Publish Stickman Arena to GitHub
+                      Publish Stickman arena to GitHub
                     </h1>
                     <p className="mt-1 text-sm text-slate-400">
                       This project is pre-configured with README.md, LICENSE, .gitignore, and GitHub Pages automation. Download the standalone files or push with Git below.
@@ -750,7 +750,7 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5 text-sky-400" />
                 <h2 id="app-privacy-title" className="text-base font-bold text-white">
-                  Privacy Policy — Stickman Arena
+                  Privacy Policy — Stickman arena
                 </h2>
               </div>
               <button

@@ -1792,7 +1792,7 @@ async function startServer() {
 
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, '0.0.0.0', () => {
-    console.log(`Stickman Arena server listening on http://0.0.0.0:${port}`);
+    console.log(`Stickman arena server listening on http://0.0.0.0:${port}`);
   });
 }
 
