@@ -29,7 +29,7 @@ import {
   type GooglePopupResult,
 } from './firebase';
 
-const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=47';
+const GAME_ASSET_PATH = './assets/aistudio/index_d99e411b.html?v=48';
 
 const README_CONTENT = `# Stickman arena
 

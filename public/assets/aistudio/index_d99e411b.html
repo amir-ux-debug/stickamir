@@ -2203,6 +2203,30 @@
       box-shadow: 0 0 12px rgba(250, 204, 21, 0.5);
     }
 
+    .profile-avatar-opt.locked-avatar {
+      position: relative;
+      opacity: 0.52;
+      filter: grayscale(0.65);
+      border-style: dashed;
+      cursor: pointer;
+    }
+
+    .profile-avatar-opt .avatar-bag-tag {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(2, 6, 23, 0.88);
+      color: #d8b4fe;
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      line-height: 1.25;
+      text-align: center;
+      padding: 1px 0;
+    }
+
     .profile-badges-wrap {
       display: flex;
       flex-wrap: wrap;
@@ -4297,11 +4321,21 @@ const ZONES = {
   }
 };
 
+const PROFILE_AVATARS = {
+  pfp_noir: { id: "pfp_noir", name: "Noir Suit", img: "image_bde2cdaf.png", color: "#e2e8f0" },
+  pfp_bear: { id: "pfp_bear", name: "Flower Bear", img: "image_d29e773b.png", color: "#c4b5fd" },
+  pfp_mask: { id: "pfp_mask", name: "Shadow Mask", img: "image_0fcf4eb9.png", color: "#ef4444" }
+};
+const ALL_PROFILE_AVATAR_IDS = Object.keys(PROFILE_AVATARS);
+
 const BAG_LOOT_TABLE = [
-  { type: "coins", amount: 5, weight: 50 },
-  { type: "coins", amount: 10, weight: 20 },
-  { type: "coins", amount: 20, weight: 10 },
-  { type: "coins", amount: 40, weight: 5 },
+  { type: "coins", amount: 5, weight: 46 },
+  { type: "coins", amount: 10, weight: 18 },
+  { type: "coins", amount: 20, weight: 9 },
+  { type: "coins", amount: 40, weight: 4 },
+  { type: "avatar", id: "pfp_noir", weight: 3.5 },
+  { type: "avatar", id: "pfp_bear", weight: 3.5 },
+  { type: "avatar", id: "pfp_mask", weight: 3.5 },
   { type: "fighter", id: "hydro", weight: 1.5 },
   { type: "fighter", id: "red", weight: 1.5 },
   { type: "fighter", id: "green", weight: 0.8 },
@@ -4330,6 +4364,7 @@ const DEFAULT_SAVE = {
   bags: 1,
   unlockedFighters: ["red"],
   unlockedZones: ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"],
+  unlockedAvatars: [],
   upgrades: { red: 0, hydro: 0, green: 0, yellow: 0, purple: 0, surgeon: 0, fatman: 0, dune: 0, phantom: 0, titanium: 0, clown: 0, necromancer: 0, prism: 0 },
   fatmanPriceInit: true,
   fatmanFreeGranted: false,
@@ -4529,10 +4564,21 @@ function normalizeLoadedProfile(loaded, hadSavedData, loginKey = null) {
     loaded.fatmanPriceInit = true;
   }
 
+  if (!Array.isArray(loaded.unlockedAvatars)) loaded.unlockedAvatars = [];
+  loaded.unlockedAvatars = Array.from(new Set(loaded.unlockedAvatars.filter(id => Boolean(PROFILE_AVATARS[id]))));
+  if (sanitizeUserKey(loginKey) === ADMIN_LOGIN) {
+    ALL_PROFILE_AVATAR_IDS.forEach(id => {
+      if (!loaded.unlockedAvatars.includes(id)) loaded.unlockedAvatars.push(id);
+    });
+  }
+
   const avatar = typeof loaded.avatarFighter === "string" ? loaded.avatarFighter.trim().toLowerCase() : "";
-  loaded.avatarFighter = (FIGHTERS[avatar] && loaded.unlockedFighters.includes(avatar))
+  const validSpecialAvatar = Boolean(PROFILE_AVATARS[avatar] && (loaded.unlockedAvatars.includes(avatar) || sanitizeUserKey(loginKey) === ADMIN_LOGIN));
+  loaded.avatarFighter = validSpecialAvatar
     ? avatar
-    : (loaded.unlockedFighters.find(id => FIGHTERS[id]) || "red");
+    : (FIGHTERS[avatar] && loaded.unlockedFighters.includes(avatar))
+      ? avatar
+      : (loaded.unlockedFighters.find(id => FIGHTERS[id]) || "red");
 
   return loaded;
 }
@@ -4875,6 +4921,7 @@ async function flushAccountCloudSync(keepalive = false) {
         bags: Number(profileSnap.bags) || 0,
         unlockedFighters: Array.isArray(profileSnap.unlockedFighters) ? profileSnap.unlockedFighters : ["red"],
         unlockedZones: Array.isArray(profileSnap.unlockedZones) ? profileSnap.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"],
+        unlockedAvatars: Array.isArray(profileSnap.unlockedAvatars) ? profileSnap.unlockedAvatars : [],
         upgrades: profileSnap.upgrades || {},
         highestRankClaimed: Number(profileSnap.highestRankClaimed) || 0,
         friends: Array.isArray(profileSnap.friends) ? profileSnap.friends : [],
@@ -4951,6 +4998,11 @@ function mergeServerProfile(serverProfile, localProfile, loginKey) {
     chosen.highestRankClaimed = Math.max(Number(serverProfile.highestRankClaimed) || 0, Number(localProfile.highestRankClaimed) || 0);
     const mergedAdj = new Set([...(serverProfile.appliedAdjIds || []), ...(localProfile.appliedAdjIds || [])]);
     chosen.appliedAdjIds = Array.from(mergedAdj).slice(-100);
+    const mergedAvatars = new Set([
+      ...(Array.isArray(serverProfile.unlockedAvatars) ? serverProfile.unlockedAvatars : []),
+      ...(Array.isArray(localProfile.unlockedAvatars) ? localProfile.unlockedAvatars : [])
+    ]);
+    chosen.unlockedAvatars = Array.from(mergedAvatars).filter(id => Boolean(PROFILE_AVATARS[id]));
     chosen.fatmanFreeGranted = Boolean(serverProfile.fatmanFreeGranted || localProfile.fatmanFreeGranted);
     chosen.clownFreeGranted = Boolean(serverProfile.clownFreeGranted || localProfile.clownFreeGranted);
     chosen.proBags50Granted = Boolean(serverProfile.proBags50Granted || localProfile.proBags50Granted);
@@ -7944,6 +7996,7 @@ async function syncPlayerRecord(username, playerName, wins, roomCode = "", touch
         bags: Number(saveData.bags) || 0,
         unlockedFighters: Array.isArray(saveData.unlockedFighters) ? saveData.unlockedFighters : ["red"],
         unlockedZones: Array.isArray(saveData.unlockedZones) ? saveData.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"],
+        unlockedAvatars: Array.isArray(saveData.unlockedAvatars) ? saveData.unlockedAvatars : [],
         upgrades: saveData.upgrades || {},
         highestRankClaimed: Number(saveData.highestRankClaimed) || 0,
         friends: Array.isArray(saveData.friends) ? saveData.friends : [],
@@ -8735,18 +8788,53 @@ function buildZoneChipsHtml(unlockedZones) {
   }).join("");
 }
 
-function selectProfileAvatar(fighterId) {
-  if (!FIGHTERS[fighterId] || !saveData.unlockedFighters.includes(fighterId)) return;
-  editingProfileAvatar = fighterId;
+function getUnlockedProfileAvatarsList() {
+  const base = Array.isArray(saveData.unlockedAvatars) ? saveData.unlockedAvatars.filter(id => Boolean(PROFILE_AVATARS[id])) : [];
+  if (isAdminUser()) {
+    return Array.from(new Set([...ALL_PROFILE_AVATAR_IDS, ...base]));
+  }
+  return Array.from(new Set(base));
+}
+
+function getAvatarMeta(avatarId) {
+  const id = typeof avatarId === "string" ? avatarId.trim().toLowerCase() : "";
+  if (PROFILE_AVATARS[id]) {
+    const p = PROFILE_AVATARS[id];
+    return { id: p.id, img: p.img, color: p.color, name: p.name, isSpecial: true };
+  }
+  const f = FIGHTERS[id] || FIGHTERS.red;
+  return { id: f.id, img: f.img, color: f.color, name: t(f.nameKey), isSpecial: false };
+}
+
+function canUseProfileAvatar(avatarId) {
+  const id = typeof avatarId === "string" ? avatarId.trim().toLowerCase() : "";
+  if (PROFILE_AVATARS[id]) {
+    return isAdminUser() || getUnlockedProfileAvatarsList().includes(id);
+  }
+  return Boolean(FIGHTERS[id] && Array.isArray(saveData.unlockedFighters) && saveData.unlockedFighters.includes(id));
+}
+
+function selectProfileAvatar(avatarId) {
+  if (!canUseProfileAvatar(avatarId)) {
+    if (PROFILE_AVATARS[avatarId]) {
+      showToast("Unlock this profile picture from a Mystery Bag!");
+    }
+    return;
+  }
+  editingProfileAvatar = avatarId;
+  const meta = getAvatarMeta(avatarId);
   const preview = document.getElementById("profile-hero-avatar-img");
   const previewBox = document.getElementById("profile-hero-avatar-box");
-  if (preview) preview.src = FIGHTERS[fighterId].img;
+  if (preview) {
+    preview.src = meta.img;
+    preview.alt = meta.name;
+  }
   if (previewBox) {
-    previewBox.style.borderColor = FIGHTERS[fighterId].color;
-    previewBox.style.boxShadow = `0 0 14px ${FIGHTERS[fighterId].color}66`;
+    previewBox.style.borderColor = meta.color;
+    previewBox.style.boxShadow = `0 0 14px ${meta.color}66`;
   }
   document.querySelectorAll(".profile-avatar-opt").forEach(btn => {
-    btn.classList.toggle("selected", btn.dataset.fid === fighterId);
+    btn.classList.toggle("selected", btn.dataset.fid === avatarId);
   });
 }
 
@@ -8758,7 +8846,7 @@ function savePersonalProfile() {
 
   if (cleanName) saveData.playerName = cleanName;
   saveData.bio = cleanBio;
-  if (editingProfileAvatar && FIGHTERS[editingProfileAvatar] && saveData.unlockedFighters.includes(editingProfileAvatar)) {
+  if (editingProfileAvatar && canUseProfileAvatar(editingProfileAvatar)) {
     saveData.avatarFighter = editingProfileAvatar;
   }
   saveData.profileUpdatedAt = Date.now();
@@ -8779,9 +8867,10 @@ function openProfileModal() {
   const { rank, text: rankProgText, pct: rankPct } = buildProfileRankProgress(wins);
   const unlockedFighters = Array.isArray(saveData.unlockedFighters) && saveData.unlockedFighters.length > 0 ? saveData.unlockedFighters : ["red"];
   const unlockedZones = Array.isArray(saveData.unlockedZones) && saveData.unlockedZones.length > 0 ? saveData.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"];
-  const avatarId = (FIGHTERS[saveData.avatarFighter] && unlockedFighters.includes(saveData.avatarFighter)) ? saveData.avatarFighter : unlockedFighters[0];
+  const unlockedAvatars = getUnlockedProfileAvatarsList();
+  const avatarId = canUseProfileAvatar(saveData.avatarFighter) ? saveData.avatarFighter : unlockedFighters[0];
   editingProfileAvatar = avatarId;
-  const avatarCfg = FIGHTERS[avatarId] || FIGHTERS.red;
+  const avatarCfg = getAvatarMeta(avatarId);
   const totalFighters = Object.keys(FIGHTERS).length;
   const totalZones = Object.keys(ZONES).length;
   const safeDisplayName = escapeHtml(saveData.playerName || (currentLogin || "Player1"));
@@ -8792,7 +8881,7 @@ function openProfileModal() {
   document.getElementById("hub-modal-body").innerHTML = `
     <div class="profile-hero">
       <div class="profile-avatar-lg" id="profile-hero-avatar-box" style="border-color:${escapeHtml(avatarCfg.color)}; box-shadow:0 0 14px ${escapeHtml(avatarCfg.color)}66;">
-        <img id="profile-hero-avatar-img" src="${escapeHtml(avatarCfg.img)}" alt="${escapeHtml(t(avatarCfg.nameKey))}" />
+        <img id="profile-hero-avatar-img" src="${escapeHtml(avatarCfg.img)}" alt="${escapeHtml(avatarCfg.name)}" />
       </div>
       <div style="flex:1; min-width:0;">
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -8825,6 +8914,15 @@ function openProfileModal() {
 
     <div class="profile-section-card">
       <div class="profile-section-title">${escapeHtml(t("profileAvatarLabel"))}</div>
+      <div style="font-size:0.72rem; color:#d8b4fe; font-weight:700; margin-top:2px;">Mystery Bag Profile Pictures</div>
+      <div class="profile-avatar-picker">
+        ${ALL_PROFILE_AVATAR_IDS.map(pid => {
+          const pc = PROFILE_AVATARS[pid];
+          const unlocked = unlockedAvatars.includes(pid);
+          return `<button type="button" class="profile-avatar-opt ${pid === avatarId ? "selected" : ""} ${unlocked ? "" : "locked-avatar"}" data-fid="${escapeHtml(pid)}" onclick="selectProfileAvatar(this.dataset.fid)" title="${escapeHtml(pc.name)}${unlocked ? "" : " (Mystery Bag)"}"><img src="${escapeHtml(pc.img)}" alt="${escapeHtml(pc.name)}" />${unlocked ? "" : `<span class="avatar-bag-tag">Bag</span>`}</button>`;
+        }).join("")}
+      </div>
+      <div style="font-size:0.72rem; color:#94a3b8; font-weight:700; margin-top:4px;">Fighters</div>
       <div class="profile-avatar-picker">
         ${unlockedFighters.map(fid => {
           const fc = FIGHTERS[fid];
@@ -8863,8 +8961,11 @@ function renderPublicProfileCard(profile) {
   const { rank, text: rankProgText, pct: rankPct } = buildProfileRankProgress(wins);
   const unlockedFighters = Array.isArray(profile.unlockedFighters) && profile.unlockedFighters.length > 0 ? profile.unlockedFighters : ["red"];
   const unlockedZones = Array.isArray(profile.unlockedZones) && profile.unlockedZones.length > 0 ? profile.unlockedZones : ["zone1", "zone4", "desert", "graveyard", "castle", "crystal_cave"];
-  const avatarId = (FIGHTERS[profile.avatarFighter] && unlockedFighters.includes(profile.avatarFighter)) ? profile.avatarFighter : (unlockedFighters[0] || "red");
-  const avatarCfg = FIGHTERS[avatarId] || FIGHTERS.red;
+  const rawProfileAvatar = typeof profile.avatarFighter === "string" ? profile.avatarFighter.trim().toLowerCase() : "";
+  const avatarId = PROFILE_AVATARS[rawProfileAvatar]
+    ? rawProfileAvatar
+    : (FIGHTERS[rawProfileAvatar] && unlockedFighters.includes(rawProfileAvatar)) ? rawProfileAvatar : (unlockedFighters[0] || "red");
+  const avatarCfg = getAvatarMeta(avatarId);
   const totalFighters = Object.keys(FIGHTERS).length;
   const totalZones = Object.keys(ZONES).length;
   const safeUser = escapeHtml(clean);
@@ -8876,7 +8977,7 @@ function renderPublicProfileCard(profile) {
   document.getElementById("hub-modal-body").innerHTML = `
     <div class="profile-hero">
       <div class="profile-avatar-lg" style="border-color:${escapeHtml(avatarCfg.color)}; box-shadow:0 0 14px ${escapeHtml(avatarCfg.color)}66;">
-        <img src="${escapeHtml(avatarCfg.img)}" alt="${escapeHtml(t(avatarCfg.nameKey))}" />
+        <img src="${escapeHtml(avatarCfg.img)}" alt="${escapeHtml(avatarCfg.name)}" />
       </div>
       <div style="flex:1; min-width:0;">
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -9409,6 +9510,27 @@ function rollBag() {
         const dupCoins = 80;
         saveData.coins += dupCoins;
         label = `${zName} (+${dupCoins} Coins)`;
+        subLabel = t("dupConvert").replace("{coins}", dupCoins);
+        accentColor = "#facc15";
+        rTitle.style.color = "#facc15";
+      }
+    } else if (chosen.type === "avatar") {
+      const av = PROFILE_AVATARS[chosen.id];
+      const avName = av ? av.name : "Profile Picture";
+      imgSrc = av ? av.img : "../icons/crown.jpg";
+      fallbackText = avName;
+      accentColor = (av && av.color) || "#c4b5fd";
+      if (!Array.isArray(saveData.unlockedAvatars)) saveData.unlockedAvatars = [];
+      const alreadyOwned = saveData.unlockedAvatars.includes(chosen.id) || isAdminUser();
+      if (!alreadyOwned) {
+        saveData.unlockedAvatars.push(chosen.id);
+        label = avName;
+        subLabel = "New Profile Picture!";
+        rTitle.style.color = accentColor;
+      } else {
+        const dupCoins = 120;
+        saveData.coins += dupCoins;
+        label = `${avName} (+${dupCoins} Coins)`;
         subLabel = t("dupConvert").replace("{coins}", dupCoins);
         accentColor = "#facc15";
         rTitle.style.color = "#facc15";

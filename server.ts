@@ -33,6 +33,7 @@ interface PlayerRecord {
   bags: number;
   unlockedFighters: string[];
   unlockedZones: string[];
+  unlockedAvatars?: string[];
   upgrades: Record<string, number>;
   highestRankClaimed: number;
   friends: FriendEntry[];
@@ -111,6 +112,8 @@ const VALID_FIGHTER_IDS = [
 const VALID_FIGHTER_SET = new Set<string>(VALID_FIGHTER_IDS);
 const VALID_ZONE_IDS = ['zone1', 'zone2', 'zone3', 'zone4', 'desert', 'graveyard', 'castle', 'crystal_cave'] as const;
 const VALID_ZONE_SET = new Set<string>(VALID_ZONE_IDS);
+const VALID_PROFILE_AVATAR_IDS = ['pfp_noir', 'pfp_bear', 'pfp_mask'] as const;
+const VALID_PROFILE_AVATAR_SET = new Set<string>(VALID_PROFILE_AVATAR_IDS);
 const DEFAULT_ZONES = ['zone1', 'zone4', 'desert', 'graveyard', 'castle', 'crystal_cave'];
 const VALID_ADJUSTMENT_TYPES = new Set<string>([
   'give_coins',
@@ -172,8 +175,30 @@ function sanitizeBio(raw: unknown): string {
   return raw.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 140);
 }
 
-function sanitizeAvatarFighter(raw: unknown, unlockedFighters?: string[]): string {
+function sanitizeAvatarsList(raw: unknown, isAdminUser = false): string[] {
+  const out: string[] = [];
+  if (isAdminUser) {
+    for (const id of VALID_PROFILE_AVATAR_IDS) out.push(id);
+  }
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (typeof item !== 'string') continue;
+      const clean = item.trim().toLowerCase();
+      if (VALID_PROFILE_AVATAR_SET.has(clean) && !out.includes(clean)) {
+        out.push(clean);
+      }
+    }
+  }
+  return out.slice(0, 20);
+}
+
+function sanitizeAvatarFighter(raw: unknown, unlockedFighters?: string[], unlockedAvatars?: string[], isAdminUser = false): string {
   const candidate = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  if (VALID_PROFILE_AVATAR_SET.has(candidate)) {
+    if (isAdminUser || (unlockedAvatars && unlockedAvatars.includes(candidate))) {
+      return candidate;
+    }
+  }
   if (VALID_FIGHTER_SET.has(candidate)) {
     if (!unlockedFighters || unlockedFighters.includes(candidate)) {
       return candidate;
@@ -311,6 +336,9 @@ function applySpecialAccountGrants(rec: PlayerRecord): PlayerRecord {
       rec.proCoins1000Granted = true;
     }
   }
+  if (rec.username === ADMIN_USERNAME) {
+    rec.unlockedAvatars = sanitizeAvatarsList(rec.unlockedAvatars, true);
+  }
   return rec;
 }
 
@@ -327,6 +355,7 @@ function createDefaultPlayerRecord(username: string, playerName: string, created
     bags: 1,
     unlockedFighters: ['red'],
     unlockedZones: [...DEFAULT_ZONES],
+    unlockedAvatars: username === ADMIN_USERNAME ? [...VALID_PROFILE_AVATAR_IDS] : [],
     upgrades: createDefaultUpgrades(),
     highestRankClaimed: 0,
     friends: [],
@@ -359,6 +388,7 @@ function buildClientProfilePayload(rec: PlayerRecord) {
     bags: rec.bags,
     unlockedFighters: [...rec.unlockedFighters],
     unlockedZones: [...rec.unlockedZones],
+    unlockedAvatars: sanitizeAvatarsList(rec.unlockedAvatars, rec.username === ADMIN_USERNAME),
     upgrades: {...rec.upgrades},
     highestRankClaimed: rec.highestRankClaimed,
     friends: rec.friends.map(f => ({...f})),
@@ -538,6 +568,7 @@ function loadPlayersFromDisk(): void {
           const unlockedFighters = Array.isArray(item.unlockedFighters)
             ? sanitizeFightersList(item.unlockedFighters)
             : ['red'];
+          const unlockedAvatars = sanitizeAvatarsList(item.unlockedAvatars, item.username === ADMIN_USERNAME);
           const wins = Math.max(0, Math.min(9_999_999, Math.floor(Number(item.wins) || 0)));
           const losses = Math.max(0, Math.min(9_999_999, Math.floor(Number(item.losses) || 0)));
           const matchesPlayed = Math.max(wins + losses, Math.min(9_999_999, Math.floor(Number(item.matchesPlayed) || 0)));
@@ -545,7 +576,7 @@ function loadPlayersFromDisk(): void {
           const rec: PlayerRecord = {
             username: item.username,
             playerName: typeof item.playerName === 'string' && item.playerName.trim() ? item.playerName.trim().slice(0, 24) : item.username,
-            avatarFighter: sanitizeAvatarFighter(item.avatarFighter, unlockedFighters),
+            avatarFighter: sanitizeAvatarFighter(item.avatarFighter, unlockedFighters, unlockedAvatars, item.username === ADMIN_USERNAME),
             bio: sanitizeBio(item.bio),
             wins,
             losses,
@@ -558,6 +589,7 @@ function loadPlayersFromDisk(): void {
               : 1,
             unlockedFighters,
             unlockedZones: sanitizeZonesList(item.unlockedZones),
+            unlockedAvatars,
             upgrades: sanitizeUpgrades(item.upgrades),
             highestRankClaimed: Math.max(0, Math.min(25, Math.floor(Number(item.highestRankClaimed) || 0))),
             friends: sanitizeFriendsList(item.friends),
@@ -1133,7 +1165,7 @@ async function startServer() {
         }
       } else {
         updated.unlockedFighters = updated.unlockedFighters.filter(id => id !== fighterId);
-        updated.avatarFighter = sanitizeAvatarFighter(updated.avatarFighter, updated.unlockedFighters);
+        updated.avatarFighter = sanitizeAvatarFighter(updated.avatarFighter, updated.unlockedFighters, updated.unlockedAvatars, updated.username === ADMIN_USERNAME);
       }
       updated.pendingAdjustments.push({
         id: adjId,
@@ -1309,8 +1341,18 @@ async function startServer() {
           ? sanitizeBio(req.body.bio)
           : base.bio;
 
+    const isAdminAccount = username === ADMIN_USERNAME || Boolean(sess && sess.isAdmin && sess.username === username);
+    const nextUnlockedAvatars = sanitizeAvatarsList(
+      [
+        ...(Array.isArray(base.unlockedAvatars) ? base.unlockedAvatars : []),
+        ...(profileObj && Array.isArray(profileObj.unlockedAvatars) ? profileObj.unlockedAvatars : []),
+        ...(Array.isArray(req.body?.unlockedAvatars) ? req.body.unlockedAvatars : []),
+      ],
+      isAdminAccount,
+    );
+
     const rawAvatar = profileObj?.avatarFighter ?? req.body?.avatarFighter ?? base.avatarFighter;
-    const nextAvatar = sanitizeAvatarFighter(rawAvatar, nextUnlockedFighters);
+    const nextAvatar = sanitizeAvatarFighter(rawAvatar, nextUnlockedFighters, nextUnlockedAvatars, isAdminAccount);
 
     const nextHighestRank = profileObj && profileObj.highestRankClaimed !== undefined
       ? Math.max(base.highestRankClaimed, Math.min(25, Math.floor(Number(profileObj.highestRankClaimed) || 0)))
@@ -1339,6 +1381,7 @@ async function startServer() {
       bags: nextBags,
       unlockedFighters: nextUnlockedFighters,
       unlockedZones: nextUnlockedZones,
+      unlockedAvatars: nextUnlockedAvatars,
       upgrades: nextUpgrades,
       highestRankClaimed: nextHighestRank,
       friends: nextFriends,
